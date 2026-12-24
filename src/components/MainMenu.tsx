@@ -9,7 +9,6 @@ interface MainMenuProps {
   chaptersDone: number
   onContinue: () => void
   onNewGame: (episodeId: string) => void
-  onReplayIntro: () => void
   onOpenSaveLoad: () => void
   onOpenOptions: () => void
   onQuit: () => void
@@ -21,7 +20,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   chaptersDone,
   onContinue,
   onNewGame,
-  onReplayIntro,
   onOpenSaveLoad,
   onOpenOptions,
   onQuit,
@@ -76,16 +74,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               onClick={() => handleNew(EPISODES[0])}
             >
               <span>✦ 새로하기 (CASE 01)</span>
-            </button>
-            <button
-              type="button"
-              className="menu-nav-btn"
-              onClick={() => {
-                retroAudio.playClick()
-                onReplayIntro()
-              }}
-            >
-              <span>🎬 인트로 스토리</span>
             </button>
             <button
               type="button"

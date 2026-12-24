@@ -150,6 +150,7 @@ async function run() {
     await page.getByRole('heading', { name: 'project-classified' }).waitFor()
     const iconOk = await page.locator('.menu-icon-img').evaluate((img) => img.complete && img.naturalWidth > 0)
     assert.equal(iconOk, true, '커스텀 기밀노트 아이콘 로딩 실패')
+    assert.equal(await page.locator('.menu-nav-btn', { hasText: '인트로 스토리' }).count(), 0, '메인 메뉴에 별도 인트로 버튼이 없어야 함')
 
     await page.locator('.menu-nav-btn', { hasText: '에피소드 선택' }).click()
     await page.getByText('지도에서 지워진 수몰 마을').waitFor()

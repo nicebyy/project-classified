@@ -416,7 +416,6 @@ export default function App() {
           chaptersDone={save.solvedChapters.length}
           onContinue={continueGame}
           onNewGame={startNewGame}
-          onReplayIntro={() => setScreen('intro')}
           onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}
           onOpenOptions={() => setShowOptions(true)}
           onQuit={handleQuit}
