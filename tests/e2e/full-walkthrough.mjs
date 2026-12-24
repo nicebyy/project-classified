@@ -170,14 +170,14 @@ async function run() {
     await page.getByRole('button', { name: '다음 →' }).click()
     await page.getByText('7년 뒤, 형 서민수가 남긴 백업').waitFor()
     await page.getByRole('button', { name: '다음 →' }).click()
-    await page.getByText('수신된 초대: 버디톡 99 · 이수진 기자').waitFor()
+    await page.getByText('수신된 의뢰: 버디톡 99 · 이수진 기자').waitFor()
     await page.getByRole('button', { name: /데스크탑 접속/ }).click()
 
     await page.getByText('사건 파일: EP.01 령하 1143 kHz').waitFor()
     await page.locator('.msg-name', { hasText: '이수진 기자' }).waitFor()
-    await page.locator('.msg-tut-pill', { hasText: '튜토리얼 0/5' }).waitFor()
-    await page.getByRole('button', { name: '? 지금 힌트 줘' }).click()
-    await page.locator('.msg-bubble--hint', { hasText: '제1장 힌트' }).waitFor()
+    await page.locator('.msg-tut-pill', { hasText: '가이드 0/5' }).waitFor()
+    await page.getByRole('button', { name: '? 현재 힌트 요청' }).click()
+    await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
     console.log('✓ project-classified Main Menu, custom icon, 4-slide Intro & BuddyTalk 99 tutorial OK')
 
     // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4

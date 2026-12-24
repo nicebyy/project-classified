@@ -32,7 +32,7 @@ import {
 import { isBlankValueCorrect } from './utils/validation'
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
-  messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진(sujin_92)님과 공동 조사 중' },
+  messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진 기자(sujin_92)님과 공동 취재 중' },
   wiki: { label: '령하 위키', icon: '🌐', title: 'Internet Explorer — 령하 기록보관소 (1999)' },
   bbs: { label: '한울통신', icon: '💻', title: '한울통신(HANUL-NET) 전파/무선연구회 백업' },
   docs: { label: '문서함', icon: '📁', title: '관공서·기관 스캔 문서함 (1979~1999)' },
@@ -342,7 +342,7 @@ export default function App() {
       setScreen('playing')
     } else {
       setScreen('playing')
-      pushToast('버디톡 99: 이수진(sujin_92)님이 대화를 요청했습니다.')
+      pushToast('버디톡 99: 이수진 기자(sujin_92)님이 공동 취재 대화를 요청했습니다.')
     }
   }
 
