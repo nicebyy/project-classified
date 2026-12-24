@@ -145,12 +145,23 @@ async function run() {
       }
     })
 
-    // 1. Boot screen -> Start game
+    // 1. Main Menu -> Episode Selector -> Options -> Start new game
     await page.goto(URL, { waitUntil: 'networkidle' })
-    await page.getByText('정파(停波) 후 13분: 1143 kHz').waitFor()
-    await page.getByRole('button', { name: /접속 및 조사 시작/ }).click()
-    await page.getByText('사건 파일: 령하 1143 kHz').waitFor()
-    console.log('✓ Boot screen → Desktop OS transition OK')
+    await page.getByText('기록보관소 99').waitFor()
+    await page.locator('.menu-nav-btn', { hasText: '에피소드 선택' }).click()
+    await page.getByText('지도에서 지워진 수몰 마을').waitFor()
+    await page.getByText('개장 하루 전 폐쇄된 국립 요양원').waitFor()
+    await page.getByRole('button', { name: '← 돌아가기' }).click()
+
+    await page.locator('.menu-nav-btn', { hasText: '환경 설정' }).click()
+    await page.locator('.modal-window', { hasText: '환경 설정 (옵션)' }).waitFor()
+    await page.getByRole('button', { name: '크게 (15px)' }).click()
+    await page.getByRole('button', { name: '보통 (13px)' }).click()
+    await page.getByRole('button', { name: '확인 / 닫기' }).click()
+
+    await page.locator('.menu-nav-btn', { hasText: '새로하기 (EP.01)' }).click()
+    await page.getByText('사건 파일: EP.01 령하 1143 kHz').waitFor()
+    console.log('✓ Main Menu, Episode Selector, Options modal → Desktop OS transition OK')
 
     // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
@@ -305,12 +316,22 @@ async function run() {
     await page.getByText('기록된 결론:').waitFor()
     console.log('✓ Open Ending sequence (2000-01-01 02:17:00 → CARRIER DETECTED → Credits) OK!')
 
-    // 10. Reload persistence check (resumes straight into Desktop OS at 100%)
+    // 10. Reload persistence check (Main Menu shows Continue 6/6장 · 100%)
     await page.reload({ waitUntil: 'networkidle' })
+    await page.locator('.menu-nav-btn', { hasText: '▶ 이어하기' }).waitFor()
+    await page.locator('.menu-nav-btn', { hasText: '100%' }).waitFor()
+    await page.locator('.menu-nav-btn', { hasText: '▶ 이어하기' }).click()
     await page.locator('.desktop-hud', { hasText: '6 / 6장' }).waitFor()
     await page.locator('.desktop-hud', { hasText: '100%' }).waitFor()
     await page.locator('.desktop-hud', { hasText: '7 / 7명' }).waitFor()
-    console.log('✓ localStorage reload persistence verified (Desktop resumed at 6/6장, 100%, 7/7명)!')
+    console.log('✓ localStorage reload persistence verified (Main Menu 이어하기 → 6/6장, 100%, 7/7명)!')
+
+    // 10b. Manual Save Slot 01 check
+    await page.locator('.tray-btn[title="저장 / 불러오기"]').click()
+    await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByRole('button', { name: '저장' }).click()
+    await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByText('100%').waitFor()
+    await page.locator('.modal-footer').getByRole('button', { name: '닫기' }).click()
+    console.log('✓ Manual Save SLOT 01 verified (100%)!')
 
     // 11. Reset check via Start menu
     page.once('dialog', (dialog) => dialog.accept())
@@ -319,6 +340,12 @@ async function run() {
     await page.locator('.desktop-hud', { hasText: '0 / 6장' }).waitFor()
     await page.locator('.desktop-hud', { hasText: '0%' }).waitFor()
     console.log('✓ Start menu fresh reset verified (0 / 6장, 0%)!')
+
+    // 12. Load back from Manual Save Slot 01 to verify 100% restored
+    await page.locator('.tray-btn[title="저장 / 불러오기"]').click()
+    await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByRole('button', { name: '불러오기' }).click()
+    await page.locator('.desktop-hud', { hasText: '100%' }).waitFor()
+    console.log('✓ Manual Save SLOT 01 reload verified (0% → 100%)!')
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`)
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`)

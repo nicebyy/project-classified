@@ -3,6 +3,7 @@
 class RetroAudioEngine {
   private ctx: AudioContext | null = null
   private muted = false
+  private masterVolume = 0.8
   private activeNodes: AudioNode[] = []
   private timers: number[] = []
 
@@ -11,12 +12,21 @@ class RetroAudioEngine {
     if (m) this.stopAll()
   }
 
+  public setVolume(percent: number) {
+    const clamped = Math.max(0, Math.min(100, percent))
+    this.masterVolume = clamped / 100
+  }
+
+  public getVolume() {
+    return Math.round(this.masterVolume * 100)
+  }
+
   public isMuted() {
     return this.muted
   }
 
   private ensureCtx(): AudioContext | null {
-    if (this.muted) return null
+    if (this.muted || this.masterVolume <= 0) return null
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       if (!AudioCtx) return null
@@ -53,13 +63,14 @@ class RetroAudioEngine {
   ) {
     const ctx = this.ensureCtx()
     if (!ctx) return
+    const vol = Math.max(0.0002, gainLevel * this.masterVolume)
     const now = ctx.currentTime + startOffset
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(freq, now)
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(gainLevel, now + 0.015)
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
     osc.connect(gain)
     gain.connect(ctx.destination)

@@ -1,0 +1,52 @@
+name: Build & Release (main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint & Unit tests
+        run: |
+          npm run lint
+          npm run test
+
+      - name: Build Windows portable .exe
+        run: npm run build:exe -- --publish never
+
+      - name: Compute release tag
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json | ConvertFrom-Json
+          $tag = "v$($pkg.version)-build.$($env:GITHUB_RUN_NUMBER)"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "name=정파 후 13분: 1143 kHz ($tag)" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.name }}
+          generate_release_notes: true
+          make_latest: "true"
+          files: |
+            release/Ryeongha-1143kHz-Portable.exe

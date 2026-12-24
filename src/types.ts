@@ -190,6 +190,7 @@ export interface WindowState {
 }
 
 export interface GameSave {
+  episodeId?: string
   started: boolean
   collectedClues: string[]
   visitedWiki: string[]
@@ -205,4 +206,57 @@ export interface GameSave {
   solvedRelations: string[]
   endingChoice: string | null
   endingSeen: boolean
+}
+
+export interface EpisodeMeta {
+  id: string
+  code: string
+  title: string
+  subtitle: string
+  era: string
+  location: string
+  status: 'playable' | 'coming_soon'
+  playtime: string
+  summary: string
+  coverImage?: string
+}
+
+export type DisplayMode = 'windowed' | 'fullscreen'
+export type CrtIntensity = 'low' | 'mid' | 'high'
+export type TextScale = 'normal' | 'large'
+
+export interface GameSettings {
+  muted: boolean
+  masterVolume: number // 0 to 100
+  displayMode: DisplayMode
+  windowWidth: number
+  windowHeight: number
+  crtEnabled: boolean
+  crtIntensity: CrtIntensity
+  textScale: TextScale
+}
+
+export interface SaveSlotRecord {
+  slot: 1 | 2 | 3
+  savedAt: string
+  episodeId: string
+  episodeTitle: string
+  progressPct: number
+  chaptersDone: number
+  cluesCount: number
+  data: GameSave
+}
+
+export interface ElectronAPI {
+  isElectron: boolean
+  setFullscreen: (flag: boolean) => Promise<boolean>
+  isFullscreen: () => Promise<boolean>
+  setWindowSize: (width: number, height: number) => Promise<boolean>
+  quit: () => Promise<void>
+}
+
+declare global {
+  interface Window {
+    electronAPI?: ElectronAPI
+  }
 }

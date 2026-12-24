@@ -1,7 +1,9 @@
 {
   "name": "project-classified",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "정파 후 13분: 1143 kHz — 1999년 한국어 레트로 데스크탑 로스트위키류 추리 게임",
+  "author": "nicebyy",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -22,9 +24,11 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "build/icon.*"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         "portable"
       ],

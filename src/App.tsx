@@ -6,32 +6,28 @@ import { MediaApp } from './components/apps/MediaApp'
 import { ReportApp } from './components/apps/ReportApp'
 import { WikiApp } from './components/apps/WikiApp'
 import { EndingOverlay } from './components/EndingOverlay'
+import { MainMenu } from './components/MainMenu'
+import { OptionsModal } from './components/OptionsModal'
+import { SaveLoadModal } from './components/SaveLoadModal'
 import { WindowFrame } from './components/WindowFrame'
 import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from './data/clues'
+import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
-import type { AppId, GameSave, WindowState } from './types'
+import type { AppId, DisplayMode, GameSave, GameSettings, SaveSlotRecord, WindowState } from './types'
 import { retroAudio } from './utils/audio'
+import {
+  clearAutosave,
+  computeProgressPct,
+  createFreshSave,
+  formatKoreanNow,
+  loadAutosave,
+  loadSaveSlots,
+  loadSettings,
+  persistAutosave,
+  persistSaveSlots,
+  persistSettings,
+} from './utils/storage'
 import { isBlankValueCorrect } from './utils/validation'
-
-const SAVE_KEY = 'ryeongha_1143khz_save_v1'
-
-const DEFAULT_SAVE: GameSave = {
-  started: false,
-  collectedClues: [...STARTER_CLUE_IDS],
-  visitedWiki: ['main'],
-  unlockedWiki: [],
-  unlockedDocs: [],
-  readBbs: [],
-  readDocs: [],
-  readMails: [],
-  draftAnswers: {},
-  solvedBlanks: [],
-  solvedChapters: [],
-  relationAnswers: {},
-  solvedRelations: [],
-  endingChoice: null,
-  endingSeen: false,
-}
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
   wiki: { label: '령하 위키', icon: '🌐', title: 'Internet Explorer — 령하 기록보관소 (1999)' },
@@ -51,47 +47,39 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
   mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 220, y: 72, w: 660, h: 440 },
 }
 
-function loadSave(): GameSave {
-  try {
-    const raw = window.localStorage.getItem(SAVE_KEY)
-    if (!raw) return DEFAULT_SAVE
-    const parsed = JSON.parse(raw) as Partial<GameSave>
-    return {
-      ...DEFAULT_SAVE,
-      ...parsed,
-      collectedClues: Array.from(new Set([...STARTER_CLUE_IDS, ...(parsed.collectedClues || [])])),
-    }
-  } catch {
-    return DEFAULT_SAVE
-  }
-}
-
 export default function App() {
-  const [save, setSave] = useState<GameSave>(loadSave)
+  const [screen, setScreen] = useState<'menu' | 'playing'>('menu')
+  const [save, setSave] = useState<GameSave>(() => loadAutosave() || createFreshSave('ep01_ryeongha', false))
+  const [slots, setSlots] = useState<(SaveSlotRecord | null)[]>(loadSaveSlots)
+  const [settings, setSettings] = useState<GameSettings>(loadSettings)
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(INITIAL_WINDOWS)
   const [activeApp, setActiveApp] = useState<AppId>('wiki')
   const [wikiArticleId, setWikiArticleId] = useState<string>('main')
-  const [crtOn, setCrtOn] = useState(true)
-  const [muted, setMuted] = useState(false)
   const [startOpen, setStartOpen] = useState(false)
+  const [showOptions, setShowOptions] = useState(false)
+  const [showSaveLoad, setShowSaveLoad] = useState<'none' | 'both' | 'loadOnly'>('none')
   const [showEnding, setShowEnding] = useState(false)
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([])
   const [radioStatus, setRadioStatus] = useState<'NO SIGNAL' | 'CHIME TEST' | 'STATIC'>('NO SIGNAL')
   const topZRef = useRef(20)
   const toastIdRef = useRef(1)
 
-  // Autosave
+  // Persist autosave whenever progress changes during/after play
   useEffect(() => {
-    try {
-      window.localStorage.setItem(SAVE_KEY, JSON.stringify(save))
-    } catch {
-      // ignore storage errors
-    }
+    persistAutosave(save)
   }, [save])
 
+  // Persist settings & sync audio engine
   useEffect(() => {
-    retroAudio.setMuted(muted)
-  }, [muted])
+    persistSettings(settings)
+    retroAudio.setMuted(settings.muted)
+    retroAudio.setVolume(settings.masterVolume)
+  }, [settings])
+
+  // Apply text scale class on root
+  useEffect(() => {
+    document.documentElement.classList.toggle('text-large', settings.textScale === 'large')
+  }, [settings.textScale])
 
   const pushToast = useCallback((text: string) => {
     const id = toastIdRef.current++
@@ -100,6 +88,49 @@ export default function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id))
     }, 3400)
   }, [])
+
+  const updateSettings = useCallback((patch: Partial<GameSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }))
+  }, [])
+
+  const applyDisplayMode = useCallback(
+    async (mode: DisplayMode) => {
+      updateSettings({ displayMode: mode })
+      if (window.electronAPI?.isElectron) {
+        await window.electronAPI.setFullscreen(mode === 'fullscreen')
+      } else {
+        try {
+          if (mode === 'fullscreen' && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen()
+          } else if (mode === 'windowed' && document.fullscreenElement) {
+            await document.exitFullscreen()
+          }
+        } catch {
+          // browser may reject fullscreen
+        }
+      }
+    },
+    [updateSettings]
+  )
+
+  const applyWindowSize = useCallback(
+    async (w: number, h: number) => {
+      updateSettings({ displayMode: 'windowed', windowWidth: w, windowHeight: h })
+      if (window.electronAPI?.isElectron) {
+        await window.electronAPI.setWindowSize(w, h)
+      }
+    },
+    [updateSettings]
+  )
+
+  const handleQuit = useCallback(() => {
+    if (window.electronAPI?.isElectron) {
+      window.electronAPI.quit()
+    } else {
+      window.close()
+      pushToast('웹 브라우저에서는 탭을 닫아 종료해 주세요.')
+    }
+  }, [pushToast])
 
   const focusWindow = useCallback((id: AppId) => {
     topZRef.current += 1
@@ -228,7 +259,6 @@ export default function App() {
             ? [...save.solvedChapters, chapterId]
             : save.solvedChapters
 
-        // Auto-canonize solved draft strings to clean clue labels
         const nextDrafts = { ...save.draftAnswers }
         for (const b of ch.blanks) {
           if (newSolved.includes(b.id)) {
@@ -279,335 +309,459 @@ export default function App() {
     return avail.filter((m) => !save.readMails.includes(m.id)).length
   }, [save.solvedChapters, save.readMails])
 
-  const totalBlanks = REPORT_CHAPTERS.reduce((s, c) => s + c.blanks.length, 0)
-  const overallPct = Math.round(
-    ((save.solvedBlanks.length + save.solvedRelations.length) /
-      (totalBlanks + RELATION_SLOTS.length)) *
-      100
-  )
+  const overallPct = computeProgressPct(save)
+  const hasProgress =
+    save.started || save.solvedBlanks.length > 0 || save.collectedClues.length > STARTER_CLUE_IDS.length
 
-  const handleResetGame = () => {
+  const startNewGame = (episodeId = 'ep01_ryeongha') => {
     retroAudio.stopAll()
-    window.localStorage.removeItem(SAVE_KEY)
-    setSave({ ...DEFAULT_SAVE, started: true })
+    clearAutosave()
+    const fresh = createFreshSave(episodeId, true)
+    setSave(fresh)
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
     setShowEnding(false)
+    setStartOpen(false)
+    setScreen('playing')
     pushToast('새 조사를 시작합니다.')
   }
 
-  const handleBootStart = (fresh: boolean) => {
-    retroAudio.playChime4(0.065)
-    if (fresh) {
-      window.localStorage.removeItem(SAVE_KEY)
-      setSave({ ...DEFAULT_SAVE, started: true })
-      setWindows(INITIAL_WINDOWS)
-      setWikiArticleId('main')
-    } else {
-      setSave((prev) => ({ ...prev, started: true }))
-    }
+  const continueGame = () => {
+    setSave((prev) => ({ ...prev, started: true }))
+    setScreen('playing')
     setStartOpen(false)
   }
 
-  const openWindowsList = (Object.values(windows) as WindowState[]).filter((w) => w.isOpen)
-
-  if (!save.started) {
-    const hasProgress = save.solvedBlanks.length > 0 || save.collectedClues.length > STARTER_CLUE_IDS.length
-    return (
-      <div className="boot-screen">
-        {crtOn && <div className="crt-overlay" />}
-        <div className="boot-box">
-          <div className="boot-kicker">RYEONGHA ARCHIVE OS 99 · AM 1143 kHz</div>
-          <h1 className="boot-title">정파(停波) 후 13분: 1143 kHz</h1>
-          <p className="boot-sub">
-            1992년 여름, 강원도 산간 마을 령하군. 꺼져 있어야 할 중계소에서 20일간 매일 새벽 2시 17분부터 딱 13분간
-            정체불명의 난수방송이 송출됐다. 7년 뒤인 1999년 12월, 당신은 실종된 동생을 쫓던 형 서민수의 미완성 위키와
-            PC통신·공문서 백업을 넘겨받았다.
-          </p>
-          <div className="boot-meta">
-            • 위키(토론·변경 이력 Diff) · 한울통신(PC통신) · 관공서 문서함 · 전파/모스/지도 자료실<br />
-            • 강조된 단서를 클릭해 수집 → [조사 보고서] 빈칸을 채워 진실을 검증하세요<br />
-            • 오디오 지원: 1983 4음 차임벨 &amp; 실제 CW 모스 부호 재생 (자동 저장)
-          </div>
-          <div className="boot-actions">
-            <button type="button" className="win98-btn win98-btn-primary" onClick={() => handleBootStart(false)}>
-              {hasProgress ? `이어서 조사하기 (진척도 ${overallPct}%)` : '접속 및 조사 시작 →'}
-            </button>
-            {hasProgress && (
-              <button type="button" className="win98-btn" onClick={() => handleBootStart(true)}>
-                처음부터 새로 시작
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    )
+  const saveToSlot = (slot: 1 | 2 | 3) => {
+    const ep = EPISODES.find((e) => e.id === (save.episodeId || 'ep01_ryeongha')) || EPISODES[0]
+    const record: SaveSlotRecord = {
+      slot,
+      savedAt: formatKoreanNow(),
+      episodeId: ep.id,
+      episodeTitle: `${ep.code} ${ep.title}`,
+      progressPct: computeProgressPct(save),
+      chaptersDone: save.solvedChapters.length,
+      cluesCount: save.collectedClues.length,
+      data: { ...save, started: true },
+    }
+    setSlots((prev) => {
+      const next = [...prev]
+      next[slot - 1] = record
+      persistSaveSlots(next)
+      return next
+    })
+    pushToast(`SLOT 0${slot}에 저장했습니다. (${record.progressPct}%)`)
   }
+
+  const loadFromSlot = (slot: 1 | 2 | 3) => {
+    const rec = slots[slot - 1]
+    if (!rec) return
+    setSave({ ...rec.data, started: true })
+    setWindows(INITIAL_WINDOWS)
+    setWikiArticleId('main')
+    setShowSaveLoad('none')
+    setShowEnding(false)
+    setScreen('playing')
+    pushToast(`SLOT 0${slot} 기록을 불러왔습니다. (${rec.progressPct}%)`)
+  }
+
+  const deleteSlot = (slot: 1 | 2 | 3) => {
+    setSlots((prev) => {
+      const next = [...prev]
+      next[slot - 1] = null
+      persistSaveSlots(next)
+      return next
+    })
+    pushToast(`SLOT 0${slot} 저장 데이터를 삭제했습니다.`)
+  }
+
+  const loadAutoIntoGame = () => {
+    setShowSaveLoad('none')
+    setSave((prev) => ({ ...prev, started: true }))
+    setScreen('playing')
+    pushToast(`자동 저장 기록을 불러왔습니다. (${overallPct}%)`)
+  }
+
+  const openWindowsList = (Object.values(windows) as WindowState[]).filter((w) => w.isOpen)
+  const crtClass = `crt-overlay crt-overlay--${settings.crtIntensity}`
 
   return (
     <>
-      {crtOn && <div className="crt-overlay" />}
+      {settings.crtEnabled && <div className={crtClass} />}
 
-      {/* Desktop */}
-      <div className="desktop" onMouseDown={() => setStartOpen(false)}>
-        <div className="desktop-icons">
-          {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="desktop-icon"
-              onClick={() => openApp(id)}
-              onDoubleClick={() => openApp(id)}
-            >
-              <div className="desktop-icon-glyph desktop-icon-badge">
-                {APP_META[id].icon}
-                {id === 'mail' && unreadMailCount > 0 && (
-                  <span className="desktop-badge">{unreadMailCount}</span>
-                )}
-                {id === 'report' && save.solvedChapters.length === 6 && (
-                  <span className="desktop-badge">!</span>
-                )}
+      {screen === 'menu' ? (
+        <MainMenu
+          hasProgress={hasProgress}
+          progressPct={overallPct}
+          chaptersDone={save.solvedChapters.length}
+          onContinue={continueGame}
+          onNewGame={startNewGame}
+          onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}
+          onOpenOptions={() => setShowOptions(true)}
+          onQuit={handleQuit}
+        />
+      ) : (
+        <>
+          {/* Desktop */}
+          <div className="desktop" onMouseDown={() => setStartOpen(false)}>
+            <div className="desktop-icons">
+              {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="desktop-icon"
+                  onClick={() => openApp(id)}
+                  onDoubleClick={() => openApp(id)}
+                >
+                  <div className="desktop-icon-glyph desktop-icon-badge">
+                    {APP_META[id].icon}
+                    {id === 'mail' && unreadMailCount > 0 && (
+                      <span className="desktop-badge">{unreadMailCount}</span>
+                    )}
+                    {id === 'report' && save.solvedChapters.length === 6 && (
+                      <span className="desktop-badge">!</span>
+                    )}
+                  </div>
+                  <div className="desktop-icon-label">{APP_META[id].label}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* Status HUD */}
+            <div className="desktop-hud">
+              <div className="desktop-hud-title">📁 사건 파일: EP.01 령하 1143 kHz</div>
+              <div>보고서 완료: <strong>{save.solvedChapters.length} / 6장</strong> ({overallPct}%)</div>
+              <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
+              <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
+              {save.solvedChapters.length === 6 && (
+                <div style={{ color: '#fef08a', marginTop: 4 }}>
+                  ★ [조사 보고서]에서 최종 결말 확인 가능!
+                </div>
+              )}
+            </div>
+
+            {/* Mini AM 1143 kHz Radio Widget */}
+            <div className="radio-widget">
+              <div className="radio-widget-bar">
+                <span>AM 1143 kHz 수신기</span>
+                <span>HL-R3</span>
               </div>
-              <div className="desktop-icon-label">{APP_META[id].label}</div>
-            </button>
-          ))}
-        </div>
+              <div className="radio-lcd">
+                <div className="radio-freq">1143 kHz</div>
+                <div className="radio-status">
+                  {save.solvedChapters.length === 6 ? 'CARRIER STANDBY (02:17)' : radioStatus}
+                </div>
+              </div>
+              <div className="radio-widget-btns">
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => {
+                    setRadioStatus('CHIME TEST')
+                    retroAudio.playChime4()
+                    collectClue('code_4note')
+                    window.setTimeout(() => setRadioStatus('NO SIGNAL'), 2400)
+                  }}
+                >
+                  ♪ 시그널
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => {
+                    setRadioStatus('STATIC')
+                    retroAudio.playStaticBurst(1.6, 0.05)
+                    window.setTimeout(() => setRadioStatus('NO SIGNAL'), 1700)
+                  }}
+                >
+                  잡음
+                </button>
+              </div>
+            </div>
 
-        {/* Status HUD */}
-        <div className="desktop-hud">
-          <div className="desktop-hud-title">📁 사건 파일: 령하 1143 kHz</div>
-          <div>보고서 완료: <strong>{save.solvedChapters.length} / 6장</strong> ({overallPct}%)</div>
-          <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
-          <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
-          {save.solvedChapters.length === 6 && (
-            <div style={{ color: '#fef08a', marginTop: 4 }}>
-              ★ [조사 보고서]에서 최종 결말 확인 가능!
+            {/* Windows */}
+            <WindowFrame
+              win={windows.wiki}
+              isActive={activeApp === 'wiki'}
+              icon={APP_META.wiki.icon}
+              onFocus={() => focusWindow('wiki')}
+              onClose={() => closeWindow('wiki')}
+              onMinimize={() => minimizeWindow('wiki')}
+              onToggleMaximize={() => toggleMaximize('wiki')}
+              onMove={(x, y) => moveWindow('wiki', x, y)}
+            >
+              <WikiApp
+                currentArticleId={wikiArticleId}
+                onNavigate={navigateWiki}
+                collectedClues={save.collectedClues}
+                visitedWiki={save.visitedWiki}
+                unlockedWiki={save.unlockedWiki}
+                solvedChapters={save.solvedChapters}
+                onCollectClue={collectClue}
+                onUnlockWiki={unlockWiki}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.bbs}
+              isActive={activeApp === 'bbs'}
+              icon={APP_META.bbs.icon}
+              onFocus={() => focusWindow('bbs')}
+              onClose={() => closeWindow('bbs')}
+              onMinimize={() => minimizeWindow('bbs')}
+              onToggleMaximize={() => toggleMaximize('bbs')}
+              onMove={(x, y) => moveWindow('bbs', x, y)}
+            >
+              <BbsApp
+                collectedClues={save.collectedClues}
+                solvedChapters={save.solvedChapters}
+                readBbs={save.readBbs}
+                onCollectClue={collectClue}
+                onMarkRead={markBbsRead}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.docs}
+              isActive={activeApp === 'docs'}
+              icon={APP_META.docs.icon}
+              onFocus={() => focusWindow('docs')}
+              onClose={() => closeWindow('docs')}
+              onMinimize={() => minimizeWindow('docs')}
+              onToggleMaximize={() => toggleMaximize('docs')}
+              onMove={(x, y) => moveWindow('docs', x, y)}
+            >
+              <DocsApp
+                collectedClues={save.collectedClues}
+                unlockedDocs={save.unlockedDocs}
+                readDocs={save.readDocs}
+                onCollectClue={collectClue}
+                onUnlockDoc={unlockDoc}
+                onMarkRead={markDocRead}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.media}
+              isActive={activeApp === 'media'}
+              icon={APP_META.media.icon}
+              onFocus={() => focusWindow('media')}
+              onClose={() => closeWindow('media')}
+              onMinimize={() => minimizeWindow('media')}
+              onToggleMaximize={() => toggleMaximize('media')}
+              onMove={(x, y) => moveWindow('media', x, y)}
+            >
+              <MediaApp collectedClues={save.collectedClues} onCollectClue={collectClue} />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.report}
+              isActive={activeApp === 'report'}
+              icon={APP_META.report.icon}
+              onFocus={() => focusWindow('report')}
+              onClose={() => closeWindow('report')}
+              onMinimize={() => minimizeWindow('report')}
+              onToggleMaximize={() => toggleMaximize('report')}
+              onMove={(x, y) => moveWindow('report', x, y)}
+            >
+              <ReportApp
+                collectedClues={save.collectedClues}
+                draftAnswers={save.draftAnswers}
+                solvedBlanks={save.solvedBlanks}
+                solvedChapters={save.solvedChapters}
+                relationAnswers={save.relationAnswers}
+                solvedRelations={save.solvedRelations}
+                onUpdateDraft={updateDraft}
+                onVerifyChapter={verifyChapter}
+                onUpdateRelation={updateRelation}
+                onTriggerEnding={() => setShowEnding(true)}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.mail}
+              isActive={activeApp === 'mail'}
+              icon={APP_META.mail.icon}
+              onFocus={() => focusWindow('mail')}
+              onClose={() => closeWindow('mail')}
+              onMinimize={() => minimizeWindow('mail')}
+              onToggleMaximize={() => toggleMaximize('mail')}
+              onMove={(x, y) => moveWindow('mail', x, y)}
+            >
+              <MailApp
+                collectedClues={save.collectedClues}
+                solvedChapters={save.solvedChapters}
+                readMails={save.readMails}
+                onMarkMailRead={markMailRead}
+              />
+            </WindowFrame>
+          </div>
+
+          {/* Start Menu */}
+          {startOpen && (
+            <div className="start-menu">
+              <div className="start-menu-banner">령하OS 99</div>
+              <div className="start-menu-items">
+                {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
+                  <button key={id} type="button" className="start-menu-item" onClick={() => openApp(id)}>
+                    {APP_META[id].icon} &nbsp;{APP_META[id].label}
+                  </button>
+                ))}
+                <div className="start-menu-sep" />
+                <button
+                  type="button"
+                  className="start-menu-item"
+                  onClick={() => {
+                    setStartOpen(false)
+                    setShowSaveLoad('both')
+                  }}
+                >
+                  💾 &nbsp;저장 / 불러오기
+                </button>
+                <button
+                  type="button"
+                  className="start-menu-item"
+                  onClick={() => {
+                    setStartOpen(false)
+                    setShowOptions(true)
+                  }}
+                >
+                  ⚙ &nbsp;환경 설정 (옵션)
+                </button>
+                <button
+                  type="button"
+                  className="start-menu-item"
+                  onClick={() => {
+                    setStartOpen(false)
+                    setScreen('menu')
+                  }}
+                >
+                  🏠 &nbsp;메인 메뉴로
+                </button>
+                <div className="start-menu-sep" />
+                <button
+                  type="button"
+                  className="start-menu-item"
+                  onClick={() => {
+                    setStartOpen(false)
+                    if (window.confirm('저장된 자동 진행 기록을 모두 초기화할까요?')) {
+                      startNewGame(save.episodeId || 'ep01_ryeongha')
+                    }
+                  }}
+                >
+                  ↻ &nbsp;처음부터 다시 시작
+                </button>
+                <button
+                  type="button"
+                  className="start-menu-item"
+                  onClick={() => {
+                    setStartOpen(false)
+                    handleQuit()
+                  }}
+                >
+                  ✕ &nbsp;게임 종료
+                </button>
+              </div>
             </div>
           )}
-        </div>
 
-        {/* Mini AM 1143 kHz Radio Widget */}
-        <div className="radio-widget">
-          <div className="radio-widget-bar">
-            <span>AM 1143 kHz 수신기</span>
-            <span>HL-R3</span>
-          </div>
-          <div className="radio-lcd">
-            <div className="radio-freq">1143 kHz</div>
-            <div className="radio-status">
-              {save.solvedChapters.length === 6 ? 'CARRIER STANDBY (02:17)' : radioStatus}
-            </div>
-          </div>
-          <div className="radio-widget-btns">
+          {/* Taskbar */}
+          <div className="taskbar">
             <button
               type="button"
-              className="win98-btn"
-              onClick={() => {
-                setRadioStatus('CHIME TEST')
-                retroAudio.playChime4()
-                collectClue('code_4note')
-                window.setTimeout(() => setRadioStatus('NO SIGNAL'), 2400)
-              }}
-            >
-              ♪ 시그널
-            </button>
-            <button
-              type="button"
-              className="win98-btn"
-              onClick={() => {
-                setRadioStatus('STATIC')
-                retroAudio.playStaticBurst(1.6, 0.05)
-                window.setTimeout(() => setRadioStatus('NO SIGNAL'), 1700)
-              }}
-            >
-              잡음
-            </button>
-          </div>
-        </div>
-
-        {/* Windows */}
-        <WindowFrame
-          win={windows.wiki}
-          isActive={activeApp === 'wiki'}
-          icon={APP_META.wiki.icon}
-          onFocus={() => focusWindow('wiki')}
-          onClose={() => closeWindow('wiki')}
-          onMinimize={() => minimizeWindow('wiki')}
-          onToggleMaximize={() => toggleMaximize('wiki')}
-          onMove={(x, y) => moveWindow('wiki', x, y)}
-        >
-          <WikiApp
-            currentArticleId={wikiArticleId}
-            onNavigate={navigateWiki}
-            collectedClues={save.collectedClues}
-            visitedWiki={save.visitedWiki}
-            unlockedWiki={save.unlockedWiki}
-            solvedChapters={save.solvedChapters}
-            onCollectClue={collectClue}
-            onUnlockWiki={unlockWiki}
-          />
-        </WindowFrame>
-
-        <WindowFrame
-          win={windows.bbs}
-          isActive={activeApp === 'bbs'}
-          icon={APP_META.bbs.icon}
-          onFocus={() => focusWindow('bbs')}
-          onClose={() => closeWindow('bbs')}
-          onMinimize={() => minimizeWindow('bbs')}
-          onToggleMaximize={() => toggleMaximize('bbs')}
-          onMove={(x, y) => moveWindow('bbs', x, y)}
-        >
-          <BbsApp
-            collectedClues={save.collectedClues}
-            solvedChapters={save.solvedChapters}
-            readBbs={save.readBbs}
-            onCollectClue={collectClue}
-            onMarkRead={markBbsRead}
-          />
-        </WindowFrame>
-
-        <WindowFrame
-          win={windows.docs}
-          isActive={activeApp === 'docs'}
-          icon={APP_META.docs.icon}
-          onFocus={() => focusWindow('docs')}
-          onClose={() => closeWindow('docs')}
-          onMinimize={() => minimizeWindow('docs')}
-          onToggleMaximize={() => toggleMaximize('docs')}
-          onMove={(x, y) => moveWindow('docs', x, y)}
-        >
-          <DocsApp
-            collectedClues={save.collectedClues}
-            unlockedDocs={save.unlockedDocs}
-            readDocs={save.readDocs}
-            onCollectClue={collectClue}
-            onUnlockDoc={unlockDoc}
-            onMarkRead={markDocRead}
-          />
-        </WindowFrame>
-
-        <WindowFrame
-          win={windows.media}
-          isActive={activeApp === 'media'}
-          icon={APP_META.media.icon}
-          onFocus={() => focusWindow('media')}
-          onClose={() => closeWindow('media')}
-          onMinimize={() => minimizeWindow('media')}
-          onToggleMaximize={() => toggleMaximize('media')}
-          onMove={(x, y) => moveWindow('media', x, y)}
-        >
-          <MediaApp collectedClues={save.collectedClues} onCollectClue={collectClue} />
-        </WindowFrame>
-
-        <WindowFrame
-          win={windows.report}
-          isActive={activeApp === 'report'}
-          icon={APP_META.report.icon}
-          onFocus={() => focusWindow('report')}
-          onClose={() => closeWindow('report')}
-          onMinimize={() => minimizeWindow('report')}
-          onToggleMaximize={() => toggleMaximize('report')}
-          onMove={(x, y) => moveWindow('report', x, y)}
-        >
-          <ReportApp
-            collectedClues={save.collectedClues}
-            draftAnswers={save.draftAnswers}
-            solvedBlanks={save.solvedBlanks}
-            solvedChapters={save.solvedChapters}
-            relationAnswers={save.relationAnswers}
-            solvedRelations={save.solvedRelations}
-            onUpdateDraft={updateDraft}
-            onVerifyChapter={verifyChapter}
-            onUpdateRelation={updateRelation}
-            onTriggerEnding={() => setShowEnding(true)}
-          />
-        </WindowFrame>
-
-        <WindowFrame
-          win={windows.mail}
-          isActive={activeApp === 'mail'}
-          icon={APP_META.mail.icon}
-          onFocus={() => focusWindow('mail')}
-          onClose={() => closeWindow('mail')}
-          onMinimize={() => minimizeWindow('mail')}
-          onToggleMaximize={() => toggleMaximize('mail')}
-          onMove={(x, y) => moveWindow('mail', x, y)}
-        >
-          <MailApp
-            collectedClues={save.collectedClues}
-            solvedChapters={save.solvedChapters}
-            readMails={save.readMails}
-            onMarkMailRead={markMailRead}
-          />
-        </WindowFrame>
-      </div>
-
-      {/* Start Menu */}
-      {startOpen && (
-        <div className="start-menu">
-          <div className="start-menu-banner">령하OS 99</div>
-          <div className="start-menu-items">
-            {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
-              <button key={id} type="button" className="start-menu-item" onClick={() => openApp(id)}>
-                {APP_META[id].icon} &nbsp;{APP_META[id].label}
-              </button>
-            ))}
-            <div className="start-menu-sep" />
-            <button type="button" className="start-menu-item" onClick={() => { setCrtOn((p) => !p); setStartOpen(false) }}>
-              🖥 CRT 주사선 {crtOn ? '끄기' : '켜기'}
-            </button>
-            <button type="button" className="start-menu-item" onClick={() => { setMuted((p) => !p); setStartOpen(false) }}>
-              {muted ? '🔊 소리 켜기' : '🔇 음소거'}
-            </button>
-            <div className="start-menu-sep" />
-            <button type="button" className="start-menu-item" onClick={() => { setStartOpen(false); if (window.confirm('저장된 조사 기록을 모두 초기화할까요?')) handleResetGame() }}>
-              ↻ 처음부터 다시 시작
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Taskbar */}
-      <div className="taskbar">
-        <button
-          type="button"
-          className={`win98-btn start-btn ${startOpen ? 'is-pressed' : ''}`}
-          onClick={() => { retroAudio.playClick(); setStartOpen((p) => !p) }}
-        >
-          <span>🪟</span> 시작
-        </button>
-        <div className="taskbar-windows">
-          {openWindowsList.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              className={`win98-btn taskbar-win-btn ${activeApp === w.id && !w.isMinimized ? 'is-pressed' : ''}`}
+              className={`win98-btn start-btn ${startOpen ? 'is-pressed' : ''}`}
               onClick={() => {
                 retroAudio.playClick()
-                if (activeApp === w.id && !w.isMinimized) {
-                  minimizeWindow(w.id)
-                } else {
-                  focusWindow(w.id)
-                }
+                setStartOpen((p) => !p)
               }}
             >
-              {APP_META[w.id].icon} {APP_META[w.id].label}
+              <span>🪟</span> 시작
             </button>
-          ))}
-        </div>
-        <div className="taskbar-tray">
-          <button type="button" className="tray-btn" onClick={() => setCrtOn((p) => !p)} title="CRT 효과 토글">
-            🖥
-          </button>
-          <button type="button" className="tray-btn" onClick={() => setMuted((p) => !p)} title={muted ? '음소거 해제' : '음소거'}>
-            {muted ? '🔇' : '🔊'}
-          </button>
-          <span className="tray-clock">
-            {save.solvedChapters.length === 6 ? '1999-12-31 23:59' : '1999-12-30 23:41'}
-          </span>
-        </div>
-      </div>
+            <div className="taskbar-windows">
+              {openWindowsList.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  className={`win98-btn taskbar-win-btn ${activeApp === w.id && !w.isMinimized ? 'is-pressed' : ''}`}
+                  onClick={() => {
+                    retroAudio.playClick()
+                    if (activeApp === w.id && !w.isMinimized) {
+                      minimizeWindow(w.id)
+                    } else {
+                      focusWindow(w.id)
+                    }
+                  }}
+                >
+                  {APP_META[w.id].icon} {APP_META[w.id].label}
+                </button>
+              ))}
+            </div>
+            <div className="taskbar-tray">
+              <button
+                type="button"
+                className="tray-btn"
+                onClick={() => setShowSaveLoad('both')}
+                title="저장 / 불러오기"
+              >
+                💾
+              </button>
+              <button
+                type="button"
+                className="tray-btn"
+                onClick={() => setShowOptions(true)}
+                title="환경 설정"
+              >
+                ⚙
+              </button>
+              <button
+                type="button"
+                className="tray-btn"
+                onClick={() => updateSettings({ muted: !settings.muted })}
+                title={settings.muted ? '음소거 해제' : '음소거'}
+              >
+                {settings.muted ? '🔇' : '🔊'}
+              </button>
+              <span className="tray-clock">
+                {save.solvedChapters.length === 6 ? '1999-12-31 23:59' : '1999-12-30 23:41'}
+              </span>
+            </div>
+          </div>
+
+          {/* Ending Overlay */}
+          {showEnding && (
+            <EndingOverlay
+              savedChoice={save.endingChoice}
+              onSelectChoice={(choice) => setSave((prev) => ({ ...prev, endingChoice: choice, endingSeen: true }))}
+              onCloseToDesktop={() => setShowEnding(false)}
+              onResetGame={() => startNewGame(save.episodeId || 'ep01_ryeongha')}
+            />
+          )}
+        </>
+      )}
+
+      {/* Global Modals */}
+      {showOptions && (
+        <OptionsModal
+          settings={settings}
+          onChange={updateSettings}
+          onClose={() => setShowOptions(false)}
+          onApplyDisplayMode={applyDisplayMode}
+          onApplyWindowSize={applyWindowSize}
+        />
+      )}
+
+      {showSaveLoad !== 'none' && (
+        <SaveLoadModal
+          mode={showSaveLoad}
+          currentSave={save}
+          slots={slots}
+          onSaveSlot={saveToSlot}
+          onLoadSlot={loadFromSlot}
+          onDeleteSlot={deleteSlot}
+          onLoadAutosave={loadAutoIntoGame}
+          onClose={() => setShowSaveLoad('none')}
+        />
+      )}
 
       {/* Toast notifications */}
       <div className="toast-container">
@@ -617,16 +771,6 @@ export default function App() {
           </div>
         ))}
       </div>
-
-      {/* Ending Overlay */}
-      {showEnding && (
-        <EndingOverlay
-          savedChoice={save.endingChoice}
-          onSelectChoice={(choice) => setSave((prev) => ({ ...prev, endingChoice: choice, endingSeen: true }))}
-          onCloseToDesktop={() => setShowEnding(false)}
-          onResetGame={handleResetGame}
-        />
-      )}
     </>
   )
 }
