@@ -2796,3 +2796,290 @@ html.text-large .report-paragraph {
   background: #808080;
   border-bottom: 1px solid #fff;
 }
+
+/* ── Intro Sequence Overlay ── */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: #050706;
+  color: #eef4ee;
+  z-index: 9400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.intro-card {
+  width: min(820px, 95vw);
+  border: 2px solid #445a4a;
+  background: #0d1410;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.intro-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #080d0a;
+  border-bottom: 1px solid #2b3e31;
+}
+
+.intro-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #86efac;
+  margin-right: 12px;
+}
+
+.intro-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.intro-image-wrap {
+  position: relative;
+  height: 310px;
+  background: #000;
+  overflow: hidden;
+}
+
+.intro-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.08) brightness(0.84);
+}
+
+.intro-quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 20px 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: #fef08a;
+}
+
+.intro-text-box {
+  padding: 20px 24px 14px;
+}
+
+.intro-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: #f8faf8;
+}
+
+.intro-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.78;
+  color: #d2ded4;
+}
+
+.intro-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px 16px;
+  border-top: 1px dashed #2e4234;
+}
+
+.intro-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.intro-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #334155;
+}
+
+.intro-dot.is-done {
+  background: #4ade80;
+}
+
+.intro-dot.is-active {
+  background: #fef08a;
+  box-shadow: 0 0 8px rgba(254, 240, 138, 0.8);
+}
+
+.intro-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.intro-next-btn {
+  padding: 6px 14px;
+}
+
+/* ── BuddyTalk 99 Messenger App ── */
+.msg-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+}
+
+.msg-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: linear-gradient(90deg, #1b4332, #2d6a4f);
+  color: #fff;
+  border: 2px inset #606060;
+  flex-shrink: 0;
+}
+
+.msg-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: #fef08a;
+  color: #1b4332;
+  font-weight: 700;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff;
+  flex-shrink: 0;
+}
+
+.msg-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.msg-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.msg-status {
+  font-size: 11px;
+  color: #b7e4c7;
+}
+
+.msg-tut-pill {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #b7e4c7;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.msg-checklist {
+  background: #fef9c3;
+  border: 1px solid #ca8a04;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  flex-shrink: 0;
+}
+
+.msg-checklist-title {
+  font-weight: 700;
+  color: #854d0e;
+  margin-bottom: 3px;
+}
+
+.msg-check-item {
+  color: #3f3f46;
+}
+
+.msg-check-item.is-done {
+  color: #15803d;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.msg-chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #e9eff5;
+  border: 2px inset #808080;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msg-system-line {
+  text-align: center;
+  font-size: 11px;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.65);
+  padding: 3px 8px;
+  border-radius: 10px;
+  margin: 0 auto;
+}
+
+.msg-bubble-row {
+  display: flex;
+}
+
+.msg-bubble-row--sujin {
+  justify-content: flex-start;
+}
+
+.msg-bubble {
+  max-width: 92%;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  padding: 7px 10px;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.msg-bubble--hint {
+  background: #fffbeb;
+  border-color: #d97706;
+}
+
+.msg-bubble-meta {
+  font-size: 10.5px;
+  color: #334155;
+  margin-bottom: 2px;
+}
+
+.msg-bubble-text {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: #111827;
+}
+
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.msg-actions .win98-btn {
+  font-size: 11px;
+  padding: 4px 7px;
+}

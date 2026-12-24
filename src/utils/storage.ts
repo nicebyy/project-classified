@@ -21,6 +21,8 @@ export function createFreshSave(episodeId = 'ep01_ryeongha', started = true): Ga
   return {
     episodeId,
     started,
+    introSeen: false,
+    visitedApps: [],
     collectedClues: [...STARTER_CLUE_IDS],
     visitedWiki: ['main'],
     unlockedWiki: [],

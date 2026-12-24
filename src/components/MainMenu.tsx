@@ -9,6 +9,7 @@ interface MainMenuProps {
   chaptersDone: number
   onContinue: () => void
   onNewGame: (episodeId: string) => void
+  onReplayIntro: () => void
   onOpenSaveLoad: () => void
   onOpenOptions: () => void
   onQuit: () => void
@@ -20,6 +21,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   chaptersDone,
   onContinue,
   onNewGame,
+  onReplayIntro,
   onOpenSaveLoad,
   onOpenOptions,
   onQuit,
@@ -46,11 +48,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         {/* Left Navigation Column */}
         <aside className="menu-left">
           <div className="menu-brand">
-            <img src="./app-icon.png" alt="Project Classified" className="menu-icon-img" />
+            <img src="./app-icon.png" alt="project-classified" className="menu-icon-img" />
             <div>
-              <div className="menu-kicker">PROJECT CLASSIFIED</div>
-              <h1 className="menu-title">기록보관소 99</h1>
-              <div className="menu-version">ARCHIVE EDITION · v0.1.0</div>
+              <div className="menu-kicker">ARCHIVE MYSTERY</div>
+              <h1 className="menu-title">project-classified</h1>
+              <div className="menu-version">DESKTOP EDITION · v0.2.0</div>
             </div>
           </div>
 
@@ -73,7 +75,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               className={`menu-nav-btn ${!hasProgress ? 'menu-nav-btn--primary' : ''}`}
               onClick={() => handleNew(EPISODES[0])}
             >
-              <span>✦ 새로하기 (EP.01)</span>
+              <span>✦ 새로하기 (CASE 01)</span>
+            </button>
+            <button
+              type="button"
+              className="menu-nav-btn"
+              onClick={() => {
+                retroAudio.playClick()
+                onReplayIntro()
+              }}
+            >
+              <span>🎬 인트로 스토리</span>
             </button>
             <button
               type="button"
@@ -121,7 +133,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
           <div className="menu-footer-note">
             AM 1143 kHz · STANDBY<br />
-            © nicebyy / Project Classified
+            © nicebyy / project-classified
           </div>
         </aside>
 

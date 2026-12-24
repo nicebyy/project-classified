@@ -1,4 +1,4 @@
-export type AppId = 'wiki' | 'bbs' | 'docs' | 'media' | 'report' | 'mail'
+export type AppId = 'wiki' | 'bbs' | 'docs' | 'media' | 'report' | 'mail' | 'messenger'
 
 export type ClueCategory = '인물' | '지명' | '날짜' | '코드' | '장비' | '사건'
 
@@ -192,6 +192,8 @@ export interface WindowState {
 export interface GameSave {
   episodeId?: string
   started: boolean
+  introSeen?: boolean
+  visitedApps?: AppId[]
   collectedClues: string[]
   visitedWiki: string[]
   unlockedWiki: string[]

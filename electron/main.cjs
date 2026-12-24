@@ -24,7 +24,7 @@ function createWindow() {
     height: 820,
     minWidth: 1024,
     minHeight: 680,
-    title: '정파 후 13분: 1143 kHz — 령하 기록보관소 (1999)',
+    title: 'project-classified',
     icon: resolveIconPath(),
     backgroundColor: '#060908',
     autoHideMenuBar: true,

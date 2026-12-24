@@ -145,9 +145,12 @@ async function run() {
       }
     })
 
-    // 1. Main Menu -> Episode Selector -> Options -> Start new game
+    // 1. Main Menu -> Episode Selector -> Options -> New Game -> 4-slide Intro -> Desktop OS + BuddyTalk 99
     await page.goto(URL, { waitUntil: 'networkidle' })
-    await page.getByText('기록보관소 99').waitFor()
+    await page.getByRole('heading', { name: 'project-classified' }).waitFor()
+    const iconOk = await page.locator('.menu-icon-img').evaluate((img) => img.complete && img.naturalWidth > 0)
+    assert.equal(iconOk, true, '커스텀 기밀노트 아이콘 로딩 실패')
+
     await page.locator('.menu-nav-btn', { hasText: '에피소드 선택' }).click()
     await page.getByText('지도에서 지워진 수몰 마을').waitFor()
     await page.getByText('개장 하루 전 폐쇄된 국립 요양원').waitFor()
@@ -159,9 +162,22 @@ async function run() {
     await page.getByRole('button', { name: '보통 (13px)' }).click()
     await page.getByRole('button', { name: '확인 / 닫기' }).click()
 
-    await page.locator('.menu-nav-btn', { hasText: '새로하기 (EP.01)' }).click()
+    await page.locator('.menu-nav-btn', { hasText: '새로하기 (CASE 01)' }).click()
+    await page.getByText('꺼져 있어야 할 중계소의 13분').waitFor()
+    await page.getByRole('button', { name: '다음 →' }).click()
+    await page.getByText('공식 결론: “북한 대남 난수 혼선”').waitFor()
+    await page.getByRole('button', { name: '다음 →' }).click()
+    await page.getByText('7년 뒤, 형 서민수가 남긴 백업').waitFor()
+    await page.getByRole('button', { name: '다음 →' }).click()
+    await page.getByText('수신된 초대: 버디톡 99 · 이수진 기자').waitFor()
+    await page.getByRole('button', { name: /데스크탑 접속/ }).click()
+
     await page.getByText('사건 파일: EP.01 령하 1143 kHz').waitFor()
-    console.log('✓ Main Menu, Episode Selector, Options modal → Desktop OS transition OK')
+    await page.locator('.msg-name', { hasText: '이수진 기자' }).waitFor()
+    await page.locator('.msg-tut-pill', { hasText: '튜토리얼 0/5' }).waitFor()
+    await page.getByRole('button', { name: '? 지금 힌트 줘' }).click()
+    await page.locator('.msg-bubble--hint', { hasText: '제1장 힌트' }).waitFor()
+    console.log('✓ project-classified Main Menu, custom icon, 4-slide Intro & BuddyTalk 99 tutorial OK')
 
     // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
@@ -333,13 +349,14 @@ async function run() {
     await page.locator('.modal-footer').getByRole('button', { name: '닫기' }).click()
     console.log('✓ Manual Save SLOT 01 verified (100%)!')
 
-    // 11. Reset check via Start menu
+    // 11. Reset check via Start menu (shows Intro -> Skip -> 0/6장, 0%)
     page.once('dialog', (dialog) => dialog.accept())
     await page.locator('.start-btn').click()
     await page.locator('.start-menu-item', { hasText: '처음부터 다시 시작' }).click()
+    await page.getByRole('button', { name: /건너뛰기/ }).click()
     await page.locator('.desktop-hud', { hasText: '0 / 6장' }).waitFor()
     await page.locator('.desktop-hud', { hasText: '0%' }).waitFor()
-    console.log('✓ Start menu fresh reset verified (0 / 6장, 0%)!')
+    console.log('✓ Start menu fresh reset + Intro skip verified (0 / 6장, 0%)!')
 
     // 12. Load back from Manual Save Slot 01 to verify 100% restored
     await page.locator('.tray-btn[title="저장 / 불러오기"]').click()

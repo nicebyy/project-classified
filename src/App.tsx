@@ -3,9 +3,11 @@ import { BbsApp } from './components/apps/BbsApp'
 import { DocsApp } from './components/apps/DocsApp'
 import { MailApp } from './components/apps/MailApp'
 import { MediaApp } from './components/apps/MediaApp'
+import { MessengerApp } from './components/apps/MessengerApp'
 import { ReportApp } from './components/apps/ReportApp'
 import { WikiApp } from './components/apps/WikiApp'
 import { EndingOverlay } from './components/EndingOverlay'
+import { IntroSequence } from './components/IntroSequence'
 import { MainMenu } from './components/MainMenu'
 import { OptionsModal } from './components/OptionsModal'
 import { SaveLoadModal } from './components/SaveLoadModal'
@@ -30,6 +32,7 @@ import {
 import { isBlankValueCorrect } from './utils/validation'
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
+  messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진(sujin_92)님과 공동 조사 중' },
   wiki: { label: '령하 위키', icon: '🌐', title: 'Internet Explorer — 령하 기록보관소 (1999)' },
   bbs: { label: '한울통신', icon: '💻', title: '한울통신(HANUL-NET) 전파/무선연구회 백업' },
   docs: { label: '문서함', icon: '📁', title: '관공서·기관 스캔 문서함 (1979~1999)' },
@@ -38,9 +41,12 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
   mail: { label: '편지·수첩', icon: '✉', title: '편지함 & 단서 수첩' },
 }
 
+const ALL_APPS: AppId[] = ['messenger', 'wiki', 'bbs', 'docs', 'media', 'report', 'mail']
+
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 12, x: 126, y: 18, w: 720, h: 500 },
-  report: { id: 'report', title: APP_META.report.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 92, w: 720, h: 510 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 15, x: 130, y: 24, w: 430, h: 560 },
+  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 12, x: 570, y: 18, w: 690, h: 500 },
+  report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 92, w: 720, h: 510 },
   bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 155, y: 48, w: 690, h: 460 },
   docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 190, y: 58, w: 730, h: 500 },
   media: { id: 'media', title: APP_META.media.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 170, y: 40, w: 760, h: 530 },
@@ -48,12 +54,12 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'menu' | 'playing'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'intro' | 'playing'>('menu')
   const [save, setSave] = useState<GameSave>(() => loadAutosave() || createFreshSave('ep01_ryeongha', false))
   const [slots, setSlots] = useState<(SaveSlotRecord | null)[]>(loadSaveSlots)
   const [settings, setSettings] = useState<GameSettings>(loadSettings)
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(INITIAL_WINDOWS)
-  const [activeApp, setActiveApp] = useState<AppId>('wiki')
+  const [activeApp, setActiveApp] = useState<AppId>('messenger')
   const [wikiArticleId, setWikiArticleId] = useState<string>('main')
   const [startOpen, setStartOpen] = useState(false)
   const [showOptions, setShowOptions] = useState(false)
@@ -139,6 +145,10 @@ export default function App() {
       ...prev,
       [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: z },
     }))
+    setSave((prev) => {
+      const visited = prev.visitedApps || []
+      return visited.includes(id) ? prev : { ...prev, visitedApps: [...visited, id] }
+    })
     setActiveApp(id)
     setStartOpen(false)
   }, [])
@@ -320,10 +330,20 @@ export default function App() {
     setSave(fresh)
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
+    setActiveApp('messenger')
     setShowEnding(false)
     setStartOpen(false)
-    setScreen('playing')
-    pushToast('새 조사를 시작합니다.')
+    setScreen('intro')
+  }
+
+  const finishIntro = () => {
+    setSave((prev) => ({ ...prev, started: true, introSeen: true }))
+    if (hasProgress && save.introSeen) {
+      setScreen('playing')
+    } else {
+      setScreen('playing')
+      pushToast('버디톡 99: 이수진(sujin_92)님이 대화를 요청했습니다.')
+    }
   }
 
   const continueGame = () => {
@@ -396,16 +416,19 @@ export default function App() {
           chaptersDone={save.solvedChapters.length}
           onContinue={continueGame}
           onNewGame={startNewGame}
+          onReplayIntro={() => setScreen('intro')}
           onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}
           onOpenOptions={() => setShowOptions(true)}
           onQuit={handleQuit}
         />
+      ) : screen === 'intro' ? (
+        <IntroSequence onFinish={finishIntro} />
       ) : (
         <>
           {/* Desktop */}
           <div className="desktop" onMouseDown={() => setStartOpen(false)}>
             <div className="desktop-icons">
-              {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
+              {ALL_APPS.map((id) => (
                 <button
                   key={id}
                   type="button"
@@ -417,6 +440,9 @@ export default function App() {
                     {APP_META[id].icon}
                     {id === 'mail' && unreadMailCount > 0 && (
                       <span className="desktop-badge">{unreadMailCount}</span>
+                    )}
+                    {id === 'messenger' && !save.solvedChapters.includes(1) && (
+                      <span className="desktop-badge">N</span>
                     )}
                     {id === 'report' && save.solvedChapters.length === 6 && (
                       <span className="desktop-badge">!</span>
@@ -595,6 +621,25 @@ export default function App() {
                 onMarkMailRead={markMailRead}
               />
             </WindowFrame>
+
+            <WindowFrame
+              win={windows.messenger}
+              isActive={activeApp === 'messenger'}
+              icon={APP_META.messenger.icon}
+              onFocus={() => focusWindow('messenger')}
+              onClose={() => closeWindow('messenger')}
+              onMinimize={() => minimizeWindow('messenger')}
+              onToggleMaximize={() => toggleMaximize('messenger')}
+              onMove={(x, y) => moveWindow('messenger', x, y)}
+            >
+              <MessengerApp
+                collectedClues={save.collectedClues}
+                visitedApps={save.visitedApps || []}
+                draftAnswers={save.draftAnswers}
+                solvedChapters={save.solvedChapters}
+                onOpenApp={openApp}
+              />
+            </WindowFrame>
           </div>
 
           {/* Start Menu */}
@@ -602,7 +647,7 @@ export default function App() {
             <div className="start-menu">
               <div className="start-menu-banner">령하OS 99</div>
               <div className="start-menu-items">
-                {(['wiki', 'bbs', 'docs', 'media', 'report', 'mail'] as AppId[]).map((id) => (
+                {ALL_APPS.map((id) => (
                   <button key={id} type="button" className="start-menu-item" onClick={() => openApp(id)}>
                     {APP_META[id].icon} &nbsp;{APP_META[id].label}
                   </button>

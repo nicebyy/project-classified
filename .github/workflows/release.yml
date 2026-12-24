@@ -39,7 +39,7 @@ jobs:
           $pkg = Get-Content package.json | ConvertFrom-Json
           $tag = "v$($pkg.version)-build.$($env:GITHUB_RUN_NUMBER)"
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          "name=정파 후 13분: 1143 kHz ($tag)" >> $env:GITHUB_OUTPUT
+          "name=project-classified ($tag)" >> $env:GITHUB_OUTPUT
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -49,4 +49,4 @@ jobs:
           generate_release_notes: true
           make_latest: "true"
           files: |
-            release/Ryeongha-1143kHz-Portable.exe
+            release/project-classified.exe
