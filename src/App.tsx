@@ -10,6 +10,7 @@ import { EndingOverlay } from './components/EndingOverlay'
 import { IntroSequence } from './components/IntroSequence'
 import { MainMenu } from './components/MainMenu'
 import { OptionsModal } from './components/OptionsModal'
+import { PauseMenuModal } from './components/PauseMenuModal'
 import { SaveLoadModal } from './components/SaveLoadModal'
 import { WindowFrame } from './components/WindowFrame'
 import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from './data/clues'
@@ -62,6 +63,7 @@ export default function App() {
   const [activeApp, setActiveApp] = useState<AppId>('messenger')
   const [wikiArticleId, setWikiArticleId] = useState<string>('main')
   const [startOpen, setStartOpen] = useState(false)
+  const [showPauseMenu, setShowPauseMenu] = useState(false)
   const [showOptions, setShowOptions] = useState(false)
   const [showSaveLoad, setShowSaveLoad] = useState<'none' | 'both' | 'loadOnly'>('none')
   const [showEnding, setShowEnding] = useState(false)
@@ -69,6 +71,30 @@ export default function App() {
   const [radioStatus, setRadioStatus] = useState<'NO SIGNAL' | 'CHIME TEST' | 'STATIC'>('NO SIGNAL')
   const topZRef = useRef(20)
   const toastIdRef = useRef(1)
+
+  // Global ESC key: close top-most modal or toggle centered Pause Menu in-game
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (showOptions) {
+        e.preventDefault()
+        setShowOptions(false)
+        return
+      }
+      if (showSaveLoad !== 'none') {
+        e.preventDefault()
+        setShowSaveLoad('none')
+        return
+      }
+      if (screen === 'playing' && !showEnding) {
+        e.preventDefault()
+        setStartOpen(false)
+        setShowPauseMenu((p) => !p)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [screen, showEnding, showOptions, showSaveLoad])
 
   // Persist autosave whenever progress changes during/after play
   useEffect(() => {
@@ -380,6 +406,7 @@ export default function App() {
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
     setShowSaveLoad('none')
+    setShowPauseMenu(false)
     setShowEnding(false)
     setScreen('playing')
     pushToast(`SLOT 0${slot} 기록을 불러왔습니다. (${rec.progressPct}%)`)
@@ -397,6 +424,7 @@ export default function App() {
 
   const loadAutoIntoGame = () => {
     setShowSaveLoad('none')
+    setShowPauseMenu(false)
     setSave((prev) => ({ ...prev, started: true }))
     setScreen('playing')
     pushToast(`자동 저장 기록을 불러왔습니다. (${overallPct}%)`)
@@ -641,7 +669,7 @@ export default function App() {
             </WindowFrame>
           </div>
 
-          {/* Start Menu */}
+          {/* Start Menu (In-universe programs only) */}
           {startOpen && (
             <div className="start-menu">
               <div className="start-menu-banner">령하OS 99</div>
@@ -651,60 +679,6 @@ export default function App() {
                     {APP_META[id].icon} &nbsp;{APP_META[id].label}
                   </button>
                 ))}
-                <div className="start-menu-sep" />
-                <button
-                  type="button"
-                  className="start-menu-item"
-                  onClick={() => {
-                    setStartOpen(false)
-                    setShowSaveLoad('both')
-                  }}
-                >
-                  💾 &nbsp;저장 / 불러오기
-                </button>
-                <button
-                  type="button"
-                  className="start-menu-item"
-                  onClick={() => {
-                    setStartOpen(false)
-                    setShowOptions(true)
-                  }}
-                >
-                  ⚙ &nbsp;환경 설정 (옵션)
-                </button>
-                <button
-                  type="button"
-                  className="start-menu-item"
-                  onClick={() => {
-                    setStartOpen(false)
-                    setScreen('menu')
-                  }}
-                >
-                  🏠 &nbsp;메인 메뉴로
-                </button>
-                <div className="start-menu-sep" />
-                <button
-                  type="button"
-                  className="start-menu-item"
-                  onClick={() => {
-                    setStartOpen(false)
-                    if (window.confirm('저장된 자동 진행 기록을 모두 초기화할까요?')) {
-                      startNewGame(save.episodeId || 'ep01_ryeongha')
-                    }
-                  }}
-                >
-                  ↻ &nbsp;처음부터 다시 시작
-                </button>
-                <button
-                  type="button"
-                  className="start-menu-item"
-                  onClick={() => {
-                    setStartOpen(false)
-                    handleQuit()
-                  }}
-                >
-                  ✕ &nbsp;게임 종료
-                </button>
               </div>
             </div>
           )}
@@ -743,19 +717,15 @@ export default function App() {
             <div className="taskbar-tray">
               <button
                 type="button"
-                className="tray-btn"
-                onClick={() => setShowSaveLoad('both')}
-                title="저장 / 불러오기"
+                className="tray-esc-btn"
+                onClick={() => {
+                  retroAudio.playClick()
+                  setStartOpen(false)
+                  setShowPauseMenu(true)
+                }}
+                title="게임 메뉴 열기 (ESC)"
               >
-                💾
-              </button>
-              <button
-                type="button"
-                className="tray-btn"
-                onClick={() => setShowOptions(true)}
-                title="환경 설정"
-              >
-                ⚙
+                ESC 메뉴
               </button>
               <button
                 type="button"
@@ -781,6 +751,29 @@ export default function App() {
             />
           )}
         </>
+      )}
+
+      {/* Centered ESC Pause Menu */}
+      {showPauseMenu && !showOptions && showSaveLoad === 'none' && screen === 'playing' && (
+        <PauseMenuModal
+          episodeLabel="CASE 01 · 정파 후 13분: 1143 kHz"
+          progressPct={overallPct}
+          chaptersDone={save.solvedChapters.length}
+          onResume={() => setShowPauseMenu(false)}
+          onOpenSaveLoad={() => setShowSaveLoad('both')}
+          onOpenOptions={() => setShowOptions(true)}
+          onRestart={() => {
+            if (window.confirm('저장된 자동 진행 기록을 모두 초기화할까요?')) {
+              setShowPauseMenu(false)
+              startNewGame(save.episodeId || 'ep01_ryeongha')
+            }
+          }}
+          onGoMainMenu={() => {
+            setShowPauseMenu(false)
+            setScreen('menu')
+          }}
+          onQuit={handleQuit}
+        />
       )}
 
       {/* Global Modals */}

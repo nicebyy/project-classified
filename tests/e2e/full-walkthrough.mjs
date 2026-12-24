@@ -343,27 +343,38 @@ async function run() {
     await page.locator('.desktop-hud', { hasText: '7 / 7명' }).waitFor()
     console.log('✓ localStorage reload persistence verified (Main Menu 이어하기 → 6/6장, 100%, 7/7명)!')
 
-    // 10b. Manual Save Slot 01 check
-    await page.locator('.tray-btn[title="저장 / 불러오기"]').click()
+    // 10b. Verify Start menu only contains in-universe apps (no meta actions)
+    await page.locator('.start-btn').click()
+    assert.equal(await page.locator('.start-menu-item', { hasText: '환경 설정' }).count(), 0, '시작 메뉴에 환경 설정이 없어야 함')
+    assert.equal(await page.locator('.start-menu-item', { hasText: '게임 종료' }).count(), 0, '시작 메뉴에 게임 종료가 없어야 함')
+    await page.keyboard.press('Escape')
+    await page.locator('.pause-modal').waitFor()
+    console.log('✓ Start menu cleaned & ESC centered Pause Menu opened OK!')
+
+    // 10c. Manual Save Slot 01 via ESC Pause Menu
+    await page.locator('.pause-modal').getByRole('button', { name: /저장 \/ 불러오기/ }).click()
     await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByRole('button', { name: '저장' }).click()
     await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByText('100%').waitFor()
-    await page.locator('.modal-footer').getByRole('button', { name: '닫기' }).click()
-    console.log('✓ Manual Save SLOT 01 verified (100%)!')
+    await page.keyboard.press('Escape') // closes SaveLoadModal
+    await page.locator('.pause-modal').waitFor() // back to Pause Menu
+    await page.keyboard.press('Escape') // closes Pause Menu
+    console.log('✓ Manual Save SLOT 01 via ESC Pause Menu verified (100%)!')
 
-    // 11. Reset check via Start menu (shows Intro -> Skip -> 0/6장, 0%)
+    // 11. Reset check via ESC Pause Menu (shows Intro -> Skip -> 0/6장, 0%)
     page.once('dialog', (dialog) => dialog.accept())
-    await page.locator('.start-btn').click()
-    await page.locator('.start-menu-item', { hasText: '처음부터 다시 시작' }).click()
+    await page.keyboard.press('Escape')
+    await page.locator('.pause-modal').getByRole('button', { name: /처음부터 다시 시작/ }).click()
     await page.getByRole('button', { name: /건너뛰기/ }).click()
     await page.locator('.desktop-hud', { hasText: '0 / 6장' }).waitFor()
     await page.locator('.desktop-hud', { hasText: '0%' }).waitFor()
-    console.log('✓ Start menu fresh reset + Intro skip verified (0 / 6장, 0%)!')
+    console.log('✓ ESC Pause Menu fresh reset + Intro skip verified (0 / 6장, 0%)!')
 
-    // 12. Load back from Manual Save Slot 01 to verify 100% restored
-    await page.locator('.tray-btn[title="저장 / 불러오기"]').click()
+    // 12. Load back from Manual Save Slot 01 via ESC Pause Menu
+    await page.keyboard.press('Escape')
+    await page.locator('.pause-modal').getByRole('button', { name: /저장 \/ 불러오기/ }).click()
     await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByRole('button', { name: '불러오기' }).click()
     await page.locator('.desktop-hud', { hasText: '100%' }).waitFor()
-    console.log('✓ Manual Save SLOT 01 reload verified (0% → 100%)!')
+    console.log('✓ Manual Save SLOT 01 reload via ESC Pause Menu verified (0% → 100%)!')
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`)
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`)
