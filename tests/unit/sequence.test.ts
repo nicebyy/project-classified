@@ -1,0 +1,235 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { BBS_POSTS } from '../../src/data/bbsPosts'
+import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from '../../src/data/clues'
+import { OFFICIAL_DOCS } from '../../src/data/officialDocs'
+import {
+  BROADCAST_LOGS,
+  decodeMagnoliaCode,
+  MORSE_SAMPLES,
+  PHOTO_RECORDS,
+  TRIANGULATION_POSTS,
+} from '../../src/data/radioAndMap'
+import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from '../../src/data/reports'
+import { WIKI_ARTICLES } from '../../src/data/wikiArticles'
+import { isBlankValueCorrect } from '../../src/utils/validation'
+
+function extractClueTokens(text: string): string[] {
+  return [...text.matchAll(/\{\{clue:([^|}]+)\|/g)].map((m) => m[1].trim())
+}
+
+function extractWikiLinks(text: string): string[] {
+  return [...text.matchAll(/\[\[([^|\]]+)\|/g)].map((m) => m[1].trim())
+}
+
+describe('데이터 무결성 & 참조 검증', () => {
+  it('모든 ID가 중복 없이 고유해야 한다', () => {
+    const checkUnique = (ids: string[], label: string) => {
+      const seen = new Set<string>()
+      const dupes: string[] = []
+      for (const id of ids) {
+        if (seen.has(id)) dupes.push(id)
+        seen.add(id)
+      }
+      expect(dupes, `${label} 중복 ID`).toEqual([])
+    }
+
+    checkUnique(CLUES.map((c) => c.id), 'CLUES')
+    checkUnique(WIKI_ARTICLES.map((a) => a.id), 'WIKI_ARTICLES')
+    checkUnique(BBS_POSTS.map((p) => p.id), 'BBS_POSTS')
+    checkUnique(OFFICIAL_DOCS.map((d) => d.id), 'OFFICIAL_DOCS')
+    checkUnique(REPORT_CHAPTERS.map((c) => String(c.id)), 'REPORT_CHAPTERS')
+    checkUnique(
+      REPORT_CHAPTERS.flatMap((c) => c.blanks.map((b) => b.id)),
+      'REPORT_BLANKS'
+    )
+    checkUnique(RELATION_SLOTS.map((r) => r.id), 'RELATION_SLOTS')
+    checkUnique(INITIAL_MAILS.map((m) => m.id), 'INITIAL_MAILS')
+  })
+
+  it('모든 {{clue:...}} 토큰과 autoClues/clueId가 유효한 단서 ID를 가리켜야 한다', () => {
+    const missing: string[] = []
+    for (const a of WIKI_ARTICLES) {
+      for (const id of extractClueTokens(a.body)) {
+        if (!CLUE_MAP[id]) missing.push(`wiki:${a.id}:${id}`)
+      }
+      for (const id of a.autoClues || []) {
+        if (!CLUE_MAP[id]) missing.push(`wiki-auto:${a.id}:${id}`)
+      }
+    }
+    for (const p of BBS_POSTS) {
+      for (const id of extractClueTokens(p.body)) {
+        if (!CLUE_MAP[id]) missing.push(`bbs:${p.id}:${id}`)
+      }
+    }
+    for (const d of OFFICIAL_DOCS) {
+      for (const id of extractClueTokens(d.body)) {
+        if (!CLUE_MAP[id]) missing.push(`doc:${d.id}:${id}`)
+      }
+    }
+    for (const s of MORSE_SAMPLES) {
+      if (s.clueId && !CLUE_MAP[s.clueId]) missing.push(`morse:${s.id}:${s.clueId}`)
+    }
+    for (const ph of PHOTO_RECORDS) {
+      if (ph.clueId && !CLUE_MAP[ph.clueId]) missing.push(`photo:${ph.id}:${ph.clueId}`)
+    }
+    for (const r of RELATION_SLOTS) {
+      if (!CLUE_MAP[r.clueId]) missing.push(`rel:${r.id}:${r.clueId}`)
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('모든 위키 [[링크]]가 실제 존재하는 문서를 가리켜야 한다', () => {
+    const wikiIds = new Set(WIKI_ARTICLES.map((a) => a.id))
+    const broken: string[] = []
+    for (const a of WIKI_ARTICLES) {
+      for (const target of extractWikiLinks(a.body)) {
+        if (!wikiIds.has(target)) broken.push(`${a.id} -> ${target}`)
+      }
+    }
+    expect(broken).toEqual([])
+  })
+
+  it('모든 보고서 문단 segment와 blank 목록이 정확히 1:1 대응해야 한다', () => {
+    for (const ch of REPORT_CHAPTERS) {
+      const segBlankIds = ch.segments
+        .filter((s) => s.type === 'blank')
+        .map((s) => s.blankId)
+      const listBlankIds = ch.blanks.map((b) => b.id)
+      expect(segBlankIds, `Ch${ch.id} 빈칸 불일치`).toEqual(listBlankIds)
+      expect(ch.blanks.length).toBeGreaterThanOrEqual(6)
+    }
+  })
+
+  it('모든 현장 사진 파일이 public/images에 존재해야 한다', () => {
+    for (const p of PHOTO_RECORDS) {
+      const rel = p.image.replace(/^\.\//, '')
+      const fullPath = path.resolve(process.cwd(), 'public', rel)
+      expect(fs.existsSync(fullPath), `사진 없음: ${fullPath}`).toBe(true)
+    }
+  })
+})
+
+describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증', () => {
+  it('1장 → 6장 진행 시 각 장에 필요한 모든 단서가 해당 장 완료 전 수집 가능해야 한다', () => {
+    const solvedChapters = new Set<number>()
+    const collectAccessibleClues = () => {
+      const found = new Set<string>(STARTER_CLUE_IDS)
+
+      // Always collectible via Media/Radio/Map/Photos/Wiki Diff/Chime
+      found.add('code_4note') // radio widget chime
+      found.add('evt_telemetry') // decoder badge
+      found.add('coord_e7') // 3-post triangulation
+      found.add('vent_shaft') // 3-post triangulation
+      found.add('b2_control') // cutaway B2
+      found.add('b3_vault') // cutaway B3
+      found.add('date_0715') // broadcast log click
+      found.add('date_0722')
+      found.add('date_0729')
+      found.add('date_0731')
+      found.add('date_0802')
+      found.add('code_sensor_03')
+      found.add('evt_y2k_rollover')
+      found.add('code_area_033') // wiki diff click
+      found.add('date_1999_1230')
+      found.add('evt_wiki_wipe')
+
+      for (const s of MORSE_SAMPLES) if (s.clueId) found.add(s.clueId)
+      for (const ph of PHOTO_RECORDS) if (ph.clueId) found.add(ph.clueId)
+
+      // Wiki articles accessible at current solvedChapters (assuming player finds password 0217)
+      for (const a of WIKI_ARTICLES) {
+        if (a.unlockChapter !== undefined && !solvedChapters.has(a.unlockChapter)) continue
+        for (const cid of extractClueTokens(a.body)) found.add(cid)
+        for (const cid of a.autoClues || []) found.add(cid)
+      }
+      // BBS posts accessible at current solvedChapters
+      for (const p of BBS_POSTS) {
+        if (p.unlockChapter !== undefined && !solvedChapters.has(p.unlockChapter)) continue
+        for (const cid of extractClueTokens(p.body)) found.add(cid)
+      }
+      // Official docs (assuming player finds 0217 from BBS #12 / Doc #12)
+      for (const d of OFFICIAL_DOCS) {
+        if (d.unlockChapter !== undefined && !solvedChapters.has(d.unlockChapter)) continue
+        for (const cid of extractClueTokens(d.body)) found.add(cid)
+      }
+      return found
+    }
+
+    // Verify password 0217 is discoverable before unlocking password-gated items
+    const initialBbsAndDocs =
+      BBS_POSTS.filter((p) => !p.unlockChapter).map((p) => p.body).join('\n') +
+      OFFICIAL_DOCS.filter((d) => !d.password).map((d) => d.body).join('\n')
+    expect(initialBbsAndDocs).toContain('0217')
+
+    for (const ch of REPORT_CHAPTERS) {
+      const accessible = collectAccessibleClues()
+      for (const b of ch.blanks) {
+        const canSolve = b.acceptedClueIds.some((cid) => accessible.has(cid))
+        expect(canSolve, `Ch${ch.id} 빈칸 ${b.id} 단서 수집 불가!`).toBe(true)
+      }
+      solvedChapters.add(ch.id)
+    }
+
+    // Verify all 7 relationship tree clues are collectible after completing chapters
+    const allAccessible = collectAccessibleClues()
+    for (const rel of RELATION_SLOTS) {
+      expect(allAccessible.has(rel.clueId), `관계도 ${rel.id} (${rel.clueId}) 수집 불가`).toBe(true)
+    }
+  })
+
+  it('모든 챕터 unlocksMailId 및 unlockChapter 참조가 유효해야 한다', () => {
+    const mailIds = new Set(INITIAL_MAILS.map((m) => m.id))
+    const chIds = new Set(REPORT_CHAPTERS.map((c) => c.id))
+    for (const ch of REPORT_CHAPTERS) {
+      if (ch.unlocksMailId) {
+        expect(mailIds.has(ch.unlocksMailId), `존재하지 않는 메일: ${ch.unlocksMailId}`).toBe(true)
+      }
+    }
+    for (const m of INITIAL_MAILS) {
+      if (m.unlockChapter !== undefined) {
+        expect(chIds.has(m.unlockChapter)).toBe(true)
+      }
+    }
+    for (const a of WIKI_ARTICLES) {
+      if (a.unlockChapter !== undefined) expect(chIds.has(a.unlockChapter)).toBe(true)
+    }
+    for (const p of BBS_POSTS) {
+      if (p.unlockChapter !== undefined) expect(chIds.has(p.unlockChapter)).toBe(true)
+    }
+    expect(TRIANGULATION_POSTS).toHaveLength(3)
+  })
+})
+
+describe('정답 검증기 및 난수 해독기 로직', () => {
+  it('44개 모든 빈칸이 정답 라벨·별칭을 통과시키고 오답/빈값을 거부한다', () => {
+    for (const ch of REPORT_CHAPTERS) {
+      for (const b of ch.blanks) {
+        const clue = CLUE_MAP[b.acceptedClueIds[0]]
+        expect(isBlankValueCorrect(b, clue.label), `${b.id} canonical`).toBe(true)
+        expect(isBlankValueCorrect(b, `  ${clue.label}  `), `${b.id} trimmed`).toBe(true)
+        for (const alias of clue.aliases || []) {
+          expect(isBlankValueCorrect(b, alias), `${b.id} alias ${alias}`).toBe(true)
+        }
+        expect(isBlankValueCorrect(b, ''), `${b.id} empty`).toBe(false)
+        expect(isBlankValueCorrect(b, '완전틀린단어999'), `${b.id} wrong`).toBe(false)
+      }
+    }
+  })
+
+  it('목련 4자리 상태 코드 해독기가 4개 세트와 오류 입력을 정확히 판독한다', () => {
+    expect(BROADCAST_LOGS).toHaveLength(20)
+    expect(decodeMagnoliaCode('0218').summary).toContain('지하 B2 제어실')
+    expect(decodeMagnoliaCode('0218').summary).toContain('18cm')
+    expect(decodeMagnoliaCode('0344').summary).toContain('지하 B3 구역')
+    expect(decodeMagnoliaCode('2114').summary).toContain('산소 농도: 21%')
+    expect(decodeMagnoliaCode('9840').summary).toContain('침수경보')
+    expect(decodeMagnoliaCode('0499').summary).toContain('영구 차단')
+    expect(decodeMagnoliaCode('1803').summary).toContain('18일차')
+    expect(decodeMagnoliaCode('1803').summary).toContain('03명')
+    expect(decodeMagnoliaCode('9999').valid).toBe(true)
+    expect(decodeMagnoliaCode('12ab').valid).toBe(false)
+    expect(decodeMagnoliaCode('12').valid).toBe(false)
+  })
+})

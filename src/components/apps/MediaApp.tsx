@@ -1,0 +1,392 @@
+import React, { useState } from 'react'
+import {
+  BROADCAST_LOGS,
+  decodeMagnoliaCode,
+  MORSE_SAMPLES,
+  MORSE_TABLE,
+  PHOTO_RECORDS,
+  TARGET_POINT,
+  TRIANGULATION_POSTS,
+} from '../../data/radioAndMap'
+import { retroAudio } from '../../utils/audio'
+
+interface MediaAppProps {
+  collectedClues: string[]
+  onCollectClue: (id: string) => void
+}
+
+type Tab = 'logs' | 'morse' | 'map' | 'photos'
+
+export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClue }) => {
+  const [tab, setTab] = useState<Tab>('logs')
+  const [codeInput, setCodeInput] = useState('1803')
+  const [decodeResult, setDecodeResult] = useState(() => decodeMagnoliaCode('1803'))
+  const [playingMorseId, setPlayingMorseId] = useState<string | null>(null)
+  const [revealedMorse, setRevealedMorse] = useState<string[]>([])
+  const [activePosts, setActivePosts] = useState<string[]>([])
+  const [selectedFloor, setSelectedFloor] = useState<'B1' | 'B2' | 'B3'>('B2')
+  const [selectedPhotoId, setSelectedPhotoId] = useState(PHOTO_RECORDS[0].id)
+
+  const handleDecode = (val: string) => {
+    setCodeInput(val)
+    setDecodeResult(decodeMagnoliaCode(val))
+    retroAudio.playClick()
+  }
+
+  const togglePost = (id: string) => {
+    retroAudio.playClick()
+    setActivePosts((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      if (next.length === 3) {
+        retroAudio.playSuccess()
+        onCollectClue('coord_e7')
+        onCollectClue('vent_shaft')
+      }
+      return next
+    })
+  }
+
+  const playSample = (id: string, morse: string, wpm: number, freqHz: number) => {
+    if (playingMorseId === id) {
+      retroAudio.stopAll()
+      setPlayingMorseId(null)
+      return
+    }
+    setPlayingMorseId(id)
+    retroAudio.playMorse(morse, wpm, freqHz, () => setPlayingMorseId(null))
+  }
+
+  const selectedPhoto = PHOTO_RECORDS.find((p) => p.id === selectedPhotoId) || PHOTO_RECORDS[0]
+  const triangulated = activePosts.length === 3
+
+  return (
+    <div className="media-app">
+      <div className="media-tabs">
+        <button type="button" className={`media-tab ${tab === 'logs' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('logs') }}>
+          📻 1143 kHz 로그 &amp; 해독기
+        </button>
+        <button type="button" className={`media-tab ${tab === 'morse' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('morse') }}>
+          ··— CW 모스 분석기
+        </button>
+        <button type="button" className={`media-tab ${tab === 'map' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('map') }}>
+          🗺 삼각측량 지도 &amp; 단면도
+        </button>
+        <button type="button" className={`media-tab ${tab === 'photos' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('photos') }}>
+          📷 현장 사진 (5)
+        </button>
+      </div>
+
+      <div className="media-body">
+        {tab === 'logs' && (
+          <div className="logs-pane">
+            <div className="decoder-box">
+              <div className="decoder-title">목련 제3예비망 4자리 상태 코드 해독기</div>
+              <div className="decoder-row">
+                <input
+                  type="text"
+                  maxLength={4}
+                  className="win98-input decoder-input"
+                  value={codeInput}
+                  onChange={(e) => setCodeInput(e.target.value)}
+                  placeholder="4자리 숫자"
+                />
+                <button type="button" className="win98-btn win98-btn-primary" onClick={() => handleDecode(codeInput)}>
+                  해독
+                </button>
+                <button type="button" className="win98-btn" onClick={() => { retroAudio.playChime4(); onCollectClue('code_4note') }}>
+                  ♪ 1983 4음 차임벨 재생
+                </button>
+                <button
+                  type="button"
+                  className={`clue-token clue-token--wiki ${collectedClues.includes('evt_telemetry') ? 'is-collected' : ''}`}
+                  onClick={() => onCollectClue('evt_telemetry')}
+                >
+                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}상태 계측 보고
+                </button>
+              </div>
+              <div className="decoder-result">{decodeResult.summary}</div>
+            </div>
+
+            <div className="log-table-wrap">
+              <table className="rt-table log-table">
+                <thead>
+                  <tr>
+                    <th>일</th>
+                    <th>일자</th>
+                    <th>구역/수위</th>
+                    <th>산소/PCB</th>
+                    <th>UPS/상태</th>
+                    <th>일차/인원</th>
+                    <th>관측 메모</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {BROADCAST_LOGS.map((l) => (
+                    <tr key={l.day} className={l.anomaly ? 'is-anomaly' : ''}>
+                      <td>{String(l.day).padStart(2, '0')}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="log-date-btn"
+                          onClick={() => {
+                            if (l.date === '1992-07-15') onCollectClue('date_0715')
+                            if (l.date === '1992-07-22') onCollectClue('date_0722')
+                            if (l.date === '1992-07-29') onCollectClue('date_0729')
+                            if (l.date === '1992-07-31') { onCollectClue('date_0731'); onCollectClue('code_sensor_03') }
+                            if (l.date === '1992-08-02') { onCollectClue('date_0802'); onCollectClue('evt_y2k_rollover') }
+                            handleDecode(l.code4)
+                          }}
+                        >
+                          {l.date}
+                        </button>
+                      </td>
+                      <td><button type="button" className="code-chip" onClick={() => handleDecode(l.code1)}>{l.code1}</button></td>
+                      <td><button type="button" className="code-chip" onClick={() => handleDecode(l.code2)}>{l.code2}</button></td>
+                      <td><button type="button" className="code-chip" onClick={() => handleDecode(l.code3)}>{l.code3}</button></td>
+                      <td>
+                        <button
+                          type="button"
+                          className={`code-chip ${l.code4.endsWith('03') ? 'is-danger' : ''}`}
+                          onClick={() => {
+                            handleDecode(l.code4)
+                            if (l.code4.endsWith('03')) onCollectClue('code_sensor_03')
+                          }}
+                        >
+                          {l.code4}
+                        </button>
+                      </td>
+                      <td className="log-note-cell">
+                        {l.hasCw && <span className="cw-badge">CW</span>}
+                        {l.note}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {tab === 'morse' && (
+          <div className="morse-pane">
+            <div className="morse-list">
+              {MORSE_SAMPLES.map((s) => {
+                const isPlaying = playingMorseId === s.id
+                const revealed = revealedMorse.includes(s.id)
+                return (
+                  <div key={s.id} className="morse-card">
+                    <div className="morse-card-top">
+                      <div>
+                        <div className="morse-title">{s.title}</div>
+                        <div className="morse-meta">{s.date} · {s.style}</div>
+                      </div>
+                      <div className="morse-actions">
+                        <button
+                          type="button"
+                          className={`win98-btn ${isPlaying ? 'is-pressed' : 'win98-btn-primary'}`}
+                          onClick={() => playSample(s.id, s.morse, s.wpm, s.freqHz)}
+                        >
+                          {isPlaying ? '■ 정지' : '▶ 오디오 재생'}
+                        </button>
+                        <button
+                          type="button"
+                          className="win98-btn"
+                          onClick={() => {
+                            retroAudio.playSuccess()
+                            if (!revealed) setRevealedMorse((p) => [...p, s.id])
+                            if (s.clueId) onCollectClue(s.clueId)
+                          }}
+                        >
+                          {revealed ? '해독됨 ✓' : '해독 결과 보기'}
+                        </button>
+                      </div>
+                    </div>
+                    <div className={`morse-wave ${isPlaying ? 'is-playing' : ''}`}>
+                      <code>{s.morse}</code>
+                    </div>
+                    {revealed && (
+                      <div className="morse-decoded">
+                        <strong>평문:</strong> <code>{s.decodedText}</code> — {s.hint}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="morse-ref">
+              <div className="morse-ref-title">국제 모스 부호 참고표</div>
+              <div className="morse-grid">
+                {MORSE_TABLE.map(([ch, code]) => (
+                  <div key={ch} className="morse-grid-item">
+                    <strong>{ch}</strong> <span>{code}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'map' && (
+          <div className="map-pane">
+            <div className="map-col">
+              <div className="map-head">
+                <strong>령하산 삼각측량 지도</strong>
+                <span>3개 수신소를 모두 클릭하면 교차 좌표(격자)가 드러납니다.</span>
+              </div>
+              <div className="map-svg-wrap">
+                <svg viewBox="0 0 100 100" className="topo-svg">
+                  {/* Grid */}
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <g key={i}>
+                      <line x1={i * 10} y1={0} x2={i * 10} y2={100} stroke="#b6c4b0" strokeWidth="0.25" />
+                      <line x1={0} y1={i * 10} x2={100} y2={i * 10} stroke="#b6c4b0" strokeWidth="0.25" />
+                    </g>
+                  ))}
+                  {/* Grid labels */}
+                  {['A','B','C','D','E','F','G','H','I','J'].map((col, idx) => (
+                    <text key={col} x={idx * 10 + 5} y={4.5} fontSize="2.8" fill="#496045" textAnchor="middle">{col}</text>
+                  ))}
+                  {[1,2,3,4,5,6,7,8,9,10].map((r, idx) => (
+                    <text key={r} x={2.4} y={idx * 10 + 6} fontSize="2.6" fill="#496045">{r}</text>
+                  ))}
+
+                  {/* Contour ellipses */}
+                  <ellipse cx="50" cy="36" rx="34" ry="26" fill="none" stroke="#89a180" strokeWidth="0.5" strokeDasharray="1.5 1.2" />
+                  <ellipse cx="50" cy="35" rx="24" ry="18" fill="none" stroke="#6f8d65" strokeWidth="0.6" />
+                  <ellipse cx="50" cy="34" rx="14" ry="10" fill="none" stroke="#53734a" strokeWidth="0.7" />
+                  <text x="50" y="42" fontSize="2.6" fill="#375130" textAnchor="middle">HL-R3 중계동 (1,100m)</text>
+                  <rect x="48.5" y="37" width="3" height="3" fill="#444" />
+
+                  {/* Reservoir */}
+                  <path d="M 38 78 Q 50 72 62 79 Q 58 88 46 87 Q 36 85 38 78 Z" fill="#9bc2cf" stroke="#5c8a99" strokeWidth="0.5" />
+                  <text x="50" y="83.5" fontSize="2.4" fill="#1e4959" textAnchor="middle">령하저수지</text>
+
+                  {/* Bearing Rays */}
+                  {TRIANGULATION_POSTS.filter((p) => activePosts.includes(p.id)).map((p) => (
+                    <line
+                      key={`ray-${p.id}`}
+                      x1={p.x}
+                      y1={p.y}
+                      x2={TARGET_POINT.x}
+                      y2={TARGET_POINT.y}
+                      stroke="#b91c1c"
+                      strokeWidth="0.7"
+                      strokeDasharray="2 1"
+                    />
+                  ))}
+
+                  {/* Target revealed */}
+                  {triangulated && (
+                    <g>
+                      <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="3.6" fill="rgba(185,28,28,0.22)" stroke="#b91c1c" strokeWidth="0.7" />
+                      <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="1.2" fill="#b91c1c" />
+                      <text x={TARGET_POINT.x} y={TARGET_POINT.y - 5} fontSize="3.1" fontWeight="bold" fill="#8b0000" textAnchor="middle">
+                        ★ 격자 E-7 (상부 수직구)
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Listening Posts */}
+                  {TRIANGULATION_POSTS.map((p) => {
+                    const active = activePosts.includes(p.id)
+                    return (
+                      <g key={p.id} style={{ cursor: 'pointer' }} onClick={() => togglePost(p.id)}>
+                        <circle cx={p.x} cy={p.y} r="2.8" fill={active ? '#b91c1c' : '#1d4ed8'} stroke="#fff" strokeWidth="0.7" />
+                        <text x={p.x} y={p.y + 6.2} fontSize="2.5" fill="#111" textAnchor="middle" fontWeight="bold">
+                          {p.name.split(' ')[0]}
+                        </text>
+                      </g>
+                    )
+                  })}
+                </svg>
+              </div>
+              <div className="post-btn-row">
+                {TRIANGULATION_POSTS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`win98-btn ${activePosts.includes(p.id) ? 'is-pressed' : ''}`}
+                    onClick={() => togglePost(p.id)}
+                  >
+                    {activePosts.includes(p.id) ? '✓ ' : ''}{p.name} ({p.bearing})
+                  </button>
+                ))}
+              </div>
+              {triangulated && (
+                <div className="tri-success">
+                  ★ 교차 완료! 격자 <strong>E-7</strong> — 정규 중계동 180m 북쪽 수풀의 <strong>상부 보수 수직구</strong>가 확인되었습니다. (단서 자동 수집)
+                </div>
+              )}
+            </div>
+
+            <div className="cutaway-col">
+              <div className="map-head">
+                <strong>제3중계소 지하 단면도</strong>
+                <span>층을 클릭해 구조 설명을 확인하세요.</span>
+              </div>
+              <div className="floor-stack">
+                <button type="button" className={`floor-btn ${selectedFloor === 'B1' ? 'is-active' : ''}`} onClick={() => setSelectedFloor('B1')}>
+                  <strong>지상 / B1</strong> — HL-R3 중계동 &amp; 예비 UPS
+                </button>
+                <button type="button" className={`floor-btn ${selectedFloor === 'B2' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B2'); onCollectClue('b2_control') }}>
+                  <strong>지하 B2 (은폐)</strong> — 제어실 · CW TEST 접점 · 냉각제 탱크
+                </button>
+                <button type="button" className={`floor-btn floor-b3 ${selectedFloor === 'B3' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B3'); onCollectClue('b3_vault') }}>
+                  <strong>지하 B3 (도면 누락)</strong> — 방음 녹음실 · ???
+                </button>
+              </div>
+              <div className="floor-detail">
+                {selectedFloor === 'B1' && (
+                  <p>공식 등기상 유일한 시설. 매일 02:17~02:30(13분) 주 송신기 냉각 중 <strong>예비 UPS</strong> 릴레이가 B2 회선과 자동 연결된다. 1992년 7월 22일 북쪽 격자 E-7 <strong>상부 보수 수직구(14m)</strong>가 용접 봉쇄됐다.</p>
+                )}
+                {selectedFloor === 'B2' && (
+                  <p>1983년 서류상 철거됐으나 실제 남아 있던 전시 30일 자급용 <strong>지하 B2 제어실</strong>. 유압 방화문 고장으로 7월 14일 장태식이 고립됐고, 7월 21일 박도현이 수직구로 진입한 공간. <strong>PCB 냉각제</strong> 누출로 산소가 급감했다.</p>
+                )}
+                {selectedFloor === 'B3' && (
+                  <p>1983년 B2보다 먼저 막힌 최하층 방음실. 1992년 7월 31일 인원 감지 코드가 <code>02 → 03</code>으로 뛰고 구역이 <code>03</code>으로 찍혔다. 8월 2일 9초 음성의 공간 잔향도 이곳과 닮았다.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'photos' && (
+          <div className="photos-pane">
+            <div className="photo-list">
+              {PHOTO_RECORDS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`photo-list-item ${p.id === selectedPhoto.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    retroAudio.playClick()
+                    setSelectedPhotoId(p.id)
+                    if (p.clueId) onCollectClue(p.clueId)
+                  }}
+                >
+                  <div className="photo-item-code">{p.code}</div>
+                  <div className="photo-item-title">{p.title}</div>
+                </button>
+              ))}
+            </div>
+            <div className="photo-viewer">
+              <div className="photo-frame">
+                <img src={selectedPhoto.image} alt={selectedPhoto.title} className="archival-img" />
+                <div className="photo-stamp-overlay">{selectedPhoto.code} · {selectedPhoto.date}</div>
+              </div>
+              <div className="photo-caption-box">
+                <h3>{selectedPhoto.title}</h3>
+                <div className="photo-source">출처: {selectedPhoto.source}</div>
+                <p>{selectedPhoto.caption}</p>
+                <div className="photo-hidden">
+                  <strong>🔍 확대 분석 메모:</strong> {selectedPhoto.hiddenDetail}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

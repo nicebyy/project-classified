@@ -1,0 +1,208 @@
+export type AppId = 'wiki' | 'bbs' | 'docs' | 'media' | 'report' | 'mail'
+
+export type ClueCategory = '인물' | '지명' | '날짜' | '코드' | '장비' | '사건'
+
+export interface Clue {
+  id: string
+  label: string
+  category: ClueCategory
+  shortDesc: string
+  /** Optional alternate text forms accepted when typing manually */
+  aliases?: string[]
+  /** If true, already unlocked when starting the game */
+  starter?: boolean
+}
+
+export interface WikiTalkComment {
+  author: string
+  date: string
+  text: string
+}
+
+export interface WikiDiffLine {
+  type: 'same' | 'removed' | 'added'
+  text: string
+}
+
+export interface WikiArticle {
+  id: string
+  title: string
+  category: string
+  lastEdited: string
+  editor: string
+  body: string // supports [[id|label]] links and {{clue:id|label}} collectible clues
+  talk?: WikiTalkComment[]
+  diffMeta?: {
+    date: string
+    editor: string
+    ipOrRegion: string
+    summary: string
+    lines: WikiDiffLine[]
+  }
+  /** Locked until player enters this password (case/space insensitive) */
+  password?: {
+    answer: string
+    hint: string
+    label: string
+  }
+  /** Locked until a specific chapter is solved */
+  unlockChapter?: number
+  /** Clue IDs automatically flagged when this article is viewed */
+  autoClues?: string[]
+}
+
+export interface BbsPost {
+  id: string
+  board: '전파연구' | '자유게시판' | '쪽지함'
+  number: number
+  title: string
+  author: string
+  handle: string
+  date: string
+  views: number
+  body: string // supports {{clue:id|label}}
+  unlockChapter?: number
+  isPrivate?: boolean
+}
+
+export interface OfficialDocTable {
+  headers: string[]
+  rows: string[][]
+}
+
+export interface OfficialDoc {
+  id: string
+  code: string
+  title: string
+  agency: string
+  date: string
+  classification: '일반' | '대외비' | '폐기보류' | '비공개사본' | '개인기록'
+  stamp: string
+  category: '체신·전파' | '행정·토목' | '보건·기상' | '인사·사건' | '목련사업'
+  body: string // supports {{clue:id|label}} and [REDACTED:설명]
+  table?: OfficialDocTable
+  footnote?: string
+  unlockChapter?: number
+  password?: {
+    answer: string
+    hint: string
+  }
+}
+
+export interface BroadcastLog {
+  day: number
+  date: string
+  code1: string // 구역+수위
+  code2: string // 공기/산소+압력
+  code3: string // 전원+상태
+  code4: string // 인원카운트 (XXYY)
+  note: string
+  hasCw?: boolean
+  cwAuthor?: string
+  anomaly?: boolean
+}
+
+export interface MorseSample {
+  id: string
+  date: string
+  title: string
+  style: string
+  wpm: number
+  freqHz: number
+  morse: string // space separated letters, ' / ' between words
+  decodedText: string
+  hint: string
+  clueId?: string
+  unlockChapter?: number
+}
+
+export interface PhotoRecord {
+  id: string
+  code: string
+  title: string
+  date: string
+  source: string
+  image: string
+  caption: string
+  hiddenDetail: string
+  clueId?: string
+  unlockChapter?: number
+}
+
+export interface ReportBlank {
+  id: string
+  /** Accepted clue IDs or exact normalized strings */
+  acceptedClueIds: string[]
+  acceptedTexts?: string[]
+  placeholder: string
+  category: ClueCategory
+}
+
+export interface ReportSegment {
+  type: 'text' | 'blank'
+  text?: string
+  blankId?: string
+}
+
+export interface ReportChapter {
+  id: number
+  title: string
+  subtitle: string
+  objective: string
+  hint: string
+  segments: ReportSegment[]
+  blanks: ReportBlank[]
+  completionTitle: string
+  completionMessage: string
+  unlocksMailId?: string
+}
+
+export interface RelationSlot {
+  id: string
+  clueId: string
+  role: string
+  x: number
+  y: number
+  hint: string
+}
+
+export interface MailItem {
+  id: string
+  from: string
+  date: string
+  subject: string
+  body: string
+  unlockChapter?: number // undefined = available at start
+  isAlert?: boolean
+}
+
+export interface WindowState {
+  id: AppId
+  title: string
+  isOpen: boolean
+  isMinimized: boolean
+  isMaximized: boolean
+  zIndex: number
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export interface GameSave {
+  started: boolean
+  collectedClues: string[]
+  visitedWiki: string[]
+  unlockedWiki: string[]
+  unlockedDocs: string[]
+  readBbs: string[]
+  readDocs: string[]
+  readMails: string[]
+  draftAnswers: Record<string, string> // blankId -> text or clue label
+  solvedBlanks: string[]
+  solvedChapters: number[]
+  relationAnswers: Record<string, string> // slotId -> clue label
+  solvedRelations: string[]
+  endingChoice: string | null
+  endingSeen: boolean
+}
