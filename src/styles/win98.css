@@ -3278,3 +3278,25 @@ html.text-large .report-paragraph {
 .mail-spacer {
   height: 9px;
 }
+
+/* ── Main Menu Ambient BGM Toggle ── */
+.menu-bgm-row {
+  margin-bottom: 10px;
+}
+
+.menu-bgm-btn {
+  width: 100%;
+  background: rgba(20, 34, 23, 0.72);
+  border: 1px solid #3c5443;
+  color: #9ae6b4;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 5px 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu-bgm-btn:hover {
+  border-color: #7ee094;
+  color: #e6ffed;
+}

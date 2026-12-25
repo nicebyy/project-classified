@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { EPISODES } from '../data/episodes'
 import type { EpisodeMeta } from '../types'
 import { retroAudio } from '../utils/audio'
@@ -7,6 +7,8 @@ interface MainMenuProps {
   hasProgress: boolean
   progressPct: number
   chaptersDone: number
+  muted: boolean
+  onToggleMute: () => void
   onContinue: () => void
   onNewGame: (episodeId: string) => void
   onOpenSaveLoad: () => void
@@ -18,6 +20,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   hasProgress,
   progressPct,
   chaptersDone,
+  muted,
+  onToggleMute,
   onContinue,
   onNewGame,
   onOpenSaveLoad,
@@ -27,7 +31,20 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [view, setView] = useState<'home' | 'episodes'>('home')
   const [selectedEp, setSelectedEp] = useState<EpisodeMeta>(EPISODES[0])
 
-  const handleNew = (ep: EpisodeMeta) => {
+  // Play atmospheric ambient BGM on Main Menu (auto-resumes on first user gesture if browser pauses audio)
+  useEffect(() => {
+    retroAudio.startMenuBgm()
+    const unlock = () => retroAudio.startMenuBgm()
+    window.addEventListener('pointerdown', unlock, { once: true })
+    window.addEventListener('keydown', unlock, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+      retroAudio.stopMenuBgm()
+    }
+  }, [])
+
+  const handleStartEpisode = (ep: EpisodeMeta) => {
     if (ep.status !== 'playable') return
     if (
       hasProgress &&
@@ -35,6 +52,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     ) {
       return
     }
+    retroAudio.stopMenuBgm()
     retroAudio.playChime4(0.065)
     onNewGame(ep.id)
   }
@@ -60,6 +78,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 type="button"
                 className="menu-nav-btn menu-nav-btn--primary"
                 onClick={() => {
+                  retroAudio.stopMenuBgm()
                   retroAudio.playChime4(0.06)
                   onContinue()
                 }}
@@ -70,21 +89,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             )}
             <button
               type="button"
-              className={`menu-nav-btn ${!hasProgress ? 'menu-nav-btn--primary' : ''}`}
-              onClick={() => handleNew(EPISODES[0])}
-            >
-              <span>✦ 새로하기 (CASE 01)</span>
-            </button>
-            <button
-              type="button"
-              className={`menu-nav-btn ${view === 'episodes' ? 'is-active' : ''}`}
+              className={`menu-nav-btn ${!hasProgress ? 'menu-nav-btn--primary' : ''} ${view === 'episodes' ? 'is-active' : ''}`}
               onClick={() => {
                 retroAudio.playClick()
-                setView((v) => (v === 'episodes' ? 'home' : 'episodes'))
+                setView('episodes')
               }}
             >
-              <span>🗂 에피소드 선택</span>
-              <small>1 공개 / 2 예정</small>
+              <span>✦ 새로하기</span>
+              <small>에피소드 선택</small>
             </button>
             <button
               type="button"
@@ -119,13 +131,24 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </button>
           </nav>
 
+          <div className="menu-bgm-row">
+            <button
+              type="button"
+              className="menu-bgm-btn"
+              onClick={() => onToggleMute()}
+              title={muted ? 'BGM 켜기' : 'BGM 음소거'}
+            >
+              {muted ? '🔇 BGM 음소거됨' : '♪ BGM · 1143 kHz AMBIENT'}
+            </button>
+          </div>
+
           <div className="menu-footer-note">
             AM 1143 kHz · STANDBY<br />
             © nicebyy / project-classified
           </div>
         </aside>
 
-        {/* Right Showcase / Episode Selector */}
+        {/* Right Showcase / Episode Selector (opens via 새로하기) */}
         <section className="menu-right">
           {view === 'home' ? (
             <div className="dossier-card">
@@ -144,34 +167,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <p className="dossier-summary">{selectedEp.summary}</p>
               <div className="dossier-meta-row">
                 <span>분량: {selectedEp.playtime}</span>
-                <span>오디오: 4음 차임벨 · CW 모스 부호</span>
-              </div>
-              <div className="dossier-cta">
-                {hasProgress && (
-                  <button
-                    type="button"
-                    className="win98-btn win98-btn-primary dossier-start-btn"
-                    onClick={() => {
-                      retroAudio.playChime4(0.06)
-                      onContinue()
-                    }}
-                  >
-                    계속 조사하기 ({progressPct}%) →
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={`win98-btn ${!hasProgress ? 'win98-btn-primary' : ''} dossier-start-btn`}
-                  onClick={() => handleNew(selectedEp)}
-                >
-                  {selectedEp.code} 새로 시작
-                </button>
+                <span>오디오: 앰비언트 BGM · 4음 차임벨 · 모스 부호</span>
               </div>
             </div>
           ) : (
             <div className="ep-grid-wrap">
               <div className="ep-grid-head">
-                <h2>에피소드 파일 목록</h2>
+                <h2>새로하기 — 에피소드 선택</h2>
                 <button type="button" className="win98-btn" onClick={() => setView('home')}>
                   ← 돌아가기
                 </button>
@@ -206,10 +208,10 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                         className="win98-btn win98-btn-primary"
                         onClick={(e) => {
                           e.stopPropagation()
-                          handleNew(ep)
+                          handleStartEpisode(ep)
                         }}
                       >
-                        {locked ? '추후 업데이트 예정' : '이 에피소드 새로 시작'}
+                        {locked ? '추후 업데이트 예정' : '이 에피소드 시작 →'}
                       </button>
                     </div>
                   )

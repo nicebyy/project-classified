@@ -446,6 +446,8 @@ export default function App() {
           hasProgress={hasProgress}
           progressPct={overallPct}
           chaptersDone={save.solvedChapters.length}
+          muted={settings.muted}
+          onToggleMute={() => updateSettings({ muted: !settings.muted })}
           onContinue={continueGame}
           onNewGame={startNewGame}
           onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}

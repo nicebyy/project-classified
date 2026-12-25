@@ -145,17 +145,14 @@ async function run() {
       }
     })
 
-    // 1. Main Menu -> Episode Selector -> Options -> New Game -> 4-slide Intro -> Desktop OS + BuddyTalk 99
+    // 1. Main Menu -> Options -> New Game (opens Episode Selection) -> CASE 01 -> 4-slide Intro -> Desktop OS + BuddyTalk 99
     await page.goto(URL, { waitUntil: 'networkidle' })
     await page.getByRole('heading', { name: 'project-classified' }).waitFor()
     const iconOk = await page.locator('.menu-icon-img').evaluate((img) => img.complete && img.naturalWidth > 0)
     assert.equal(iconOk, true, '커스텀 기밀노트 아이콘 로딩 실패')
     assert.equal(await page.locator('.menu-nav-btn', { hasText: '인트로 스토리' }).count(), 0, '메인 메뉴에 별도 인트로 버튼이 없어야 함')
-
-    await page.locator('.menu-nav-btn', { hasText: '에피소드 선택' }).click()
-    await page.getByText('지도에서 지워진 수몰 마을').waitFor()
-    await page.getByText('개장 하루 전 폐쇄된 국립 요양원').waitFor()
-    await page.getByRole('button', { name: '← 돌아가기' }).click()
+    assert.equal(await page.locator('.menu-nav-btn > span', { hasText: '에피소드 선택' }).count(), 0, '메인 메뉴에 별도 에피소드 선택 버튼이 없어야 함')
+    await page.locator('.menu-bgm-btn').waitFor()
 
     await page.locator('.menu-nav-btn', { hasText: '환경 설정' }).click()
     await page.locator('.modal-window', { hasText: '환경 설정 (옵션)' }).waitFor()
@@ -163,7 +160,12 @@ async function run() {
     await page.getByRole('button', { name: '보통 (13px)' }).click()
     await page.getByRole('button', { name: '확인 / 닫기' }).click()
 
-    await page.locator('.menu-nav-btn', { hasText: '새로하기 (CASE 01)' }).click()
+    await page.locator('.menu-nav-btn', { hasText: '새로하기' }).click()
+    await page.getByText('새로하기 — 에피소드 선택').waitFor()
+    await page.getByText('지도에서 지워진 수몰 마을').waitFor()
+    await page.getByText('개장 하루 전 폐쇄된 국립 요양원').waitFor()
+    await page.locator('.ep-card.is-playable').getByRole('button', { name: /이 에피소드 시작/ }).click()
+
     await page.getByText('꺼져 있어야 할 중계소의 13분').waitFor()
     await page.getByRole('button', { name: '다음 →' }).click()
     await page.getByText('공식 결론: “북한 대남 난수 혼선”').waitFor()

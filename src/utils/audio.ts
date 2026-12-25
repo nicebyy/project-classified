@@ -6,15 +6,30 @@ class RetroAudioEngine {
   private masterVolume = 0.8
   private activeNodes: AudioNode[] = []
   private timers: number[] = []
+  private bgmGain: GainNode | null = null
+  private bgmNodes: AudioNode[] = []
+  private bgmInterval: number | null = null
+  private bgmStep = 0
+  private bgmWanted = false
+
+  private syncBgmGain() {
+    if (!this.bgmGain || !this.ctx) return
+    const target = this.muted || !this.bgmWanted ? 0.0001 : Math.max(0.0001, 0.22 * this.masterVolume)
+    const now = this.ctx.currentTime
+    this.bgmGain.gain.cancelScheduledValues(now)
+    this.bgmGain.gain.setTargetAtTime(target, now, 0.25)
+  }
 
   public setMuted(m: boolean) {
     this.muted = m
     if (m) this.stopAll()
+    this.syncBgmGain()
   }
 
   public setVolume(percent: number) {
     const clamped = Math.max(0, Math.min(100, percent))
     this.masterVolume = clamped / 100
+    this.syncBgmGain()
   }
 
   public getVolume() {
@@ -23,6 +38,144 @@ class RetroAudioEngine {
 
   public isMuted() {
     return this.muted
+  }
+
+  public isBgmPlaying() {
+    return this.bgmWanted && !this.muted && this.masterVolume > 0 && this.ctx?.state === 'running'
+  }
+
+  /** Ambient analog thriller BGM for the Main Menu (drone + faint hiss + sparse distant chimes) */
+  public startMenuBgm() {
+    this.bgmWanted = true
+    if (this.muted || this.masterVolume <= 0) return
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    if (!this.ctx) this.ctx = new AudioCtx()
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {})
+    }
+    if (this.bgmGain) {
+      this.syncBgmGain()
+      return
+    }
+
+    const ctx = this.ctx
+    const master = ctx.createGain()
+    master.gain.setValueAtTime(0.0001, ctx.currentTime)
+    master.connect(ctx.destination)
+    this.bgmGain = master
+
+    // Low-pass filter for warm late-90s tape feel
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 520
+    lp.Q.value = 0.8
+    lp.connect(master)
+
+    // Slow breathing LFO on filter cutoff
+    const lfo = ctx.createOscillator()
+    const lfoGain = ctx.createGain()
+    lfo.frequency.value = 0.08
+    lfoGain.gain.value = 140
+    lfo.connect(lfoGain)
+    lfoGain.connect(lp.frequency)
+    lfo.start()
+
+    // Deep atmospheric fifth drone (D2 + A2 + subtle detuned F2)
+    const freqs = [73.42, 110.0, 87.31]
+    const oscs: OscillatorNode[] = freqs.map((f, idx) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.type = idx === 2 ? 'triangle' : 'sine'
+      o.frequency.setValueAtTime(f * (idx === 1 ? 1.003 : 1), ctx.currentTime)
+      g.gain.value = idx === 0 ? 0.36 : idx === 1 ? 0.2 : 0.08
+      o.connect(g)
+      g.connect(lp)
+      o.start()
+      return o
+    })
+
+    // Very soft analog tape hiss
+    const bufLen = ctx.sampleRate * 3
+    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate)
+    const ch = noiseBuf.getChannelData(0)
+    for (let i = 0; i < bufLen; i++) ch[i] = Math.random() * 2 - 1
+    const noise = ctx.createBufferSource()
+    noise.buffer = noiseBuf
+    noise.loop = true
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1400
+    bp.Q.value = 1.1
+    const nGain = ctx.createGain()
+    nGain.gain.value = 0.025
+    noise.connect(bp)
+    bp.connect(nGain)
+    nGain.connect(master)
+    noise.start()
+
+    // Simple subtle delay for distant chime echo
+    const delay = ctx.createDelay(1.0)
+    delay.delayTime.value = 0.55
+    const fb = ctx.createGain()
+    fb.gain.value = 0.32
+    delay.connect(fb)
+    fb.connect(delay)
+    delay.connect(master)
+
+    this.bgmNodes = [master, lp, lfo, lfoGain, ...oscs, noise, bp, nGain, delay, fb]
+    this.syncBgmGain()
+
+    // Sparse melancholic motif every ~2.8s
+    const motif = [440, 0, 349.23, 329.63, 0, 293.66, 0, 392.0, 329.63, 0, 261.63, 0]
+    this.bgmInterval = window.setInterval(() => {
+      if (!this.bgmWanted || this.muted || !this.ctx || !this.bgmGain || this.ctx.state !== 'running') return
+      const f = motif[this.bgmStep % motif.length]
+      this.bgmStep += 1
+      if (!f) return
+      const now = this.ctx.currentTime
+      const bell = this.ctx.createOscillator()
+      const bellGain = this.ctx.createGain()
+      bell.type = 'sine'
+      bell.frequency.setValueAtTime(f, now)
+      bellGain.gain.setValueAtTime(0.0001, now)
+      bellGain.gain.exponentialRampToValueAtTime(0.11, now + 0.08)
+      bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2)
+      bell.connect(bellGain)
+      bellGain.connect(delay)
+      bellGain.connect(this.bgmGain)
+      bell.start(now)
+      bell.stop(now + 2.3)
+    }, 2600)
+  }
+
+  public stopMenuBgm() {
+    this.bgmWanted = false
+    if (this.bgmInterval !== null) {
+      window.clearInterval(this.bgmInterval)
+      this.bgmInterval = null
+    }
+    const master = this.bgmGain
+    const nodes = this.bgmNodes
+    this.bgmGain = null
+    this.bgmNodes = []
+    if (master && this.ctx) {
+      const now = this.ctx.currentTime
+      master.gain.cancelScheduledValues(now)
+      master.gain.setTargetAtTime(0.0001, now, 0.18)
+      window.setTimeout(() => {
+        nodes.forEach((n) => {
+          try {
+            if ('stop' in n && typeof (n as OscillatorNode).stop === 'function') {
+              (n as OscillatorNode).stop()
+            }
+            n.disconnect()
+          } catch {
+            // already stopped
+          }
+        })
+      }, 650)
+    }
   }
 
   private ensureCtx(): AudioContext | null {
