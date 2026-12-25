@@ -17,7 +17,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     category: '체신·전파',
     body: `1. 기간: {{clue:date_0714|1992-07-14}} ~ {{clue:date_0802|1992-08-02}} (매일 새벽 02:17~02:30, 총 {{clue:code_window_13|13분}})
 2. 채널: AM 라디오 {{clue:freq_1143|1143 kHz}}
-3. 공식 결론: 큰비로 기계에 습기가 차 {{clue:evt_nk_cover|대남 난수 혼선 (북한 암호방송)}}이 섞여 나온 것으로 끝냄.
+3. 공식 결론: 큰비로 기계에 습기가 차 {{clue:evt_nk_cover|대남 난수 혼선}}이 섞여 나온 것으로 끝냄.
 4. 조치: 1992년 8월 2일 지하 전기를 완전히 끊고 입구를 콘크리트로 막음.
 5. 작성자: 조사관 {{clue:jeong_haegang|정해강}} / 결재 압력: [REDACTED:윗선 자문관 권오성]`,
     footnote: '※ 작은 메모: 전파 세기가 앞뒤가 안 맞음. 별도 표시 "HL0-DHY", "B3" 도면 누락 확인 필요.',
@@ -37,8 +37,8 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     stamp: '대외비',
     category: '보건·기상',
     body: `큰비와 발파 진동 뒤 {{clue:ryeongha_reservoir|운암저수지}} 물을 떠서 검사하니
-일반 차량 기름이 아닌 **{{clue:equip_pcb|냉각제 PCB (독성 기름)}}**이 기준치의 4.8배 나왔습니다.
-1983년 6월 몰래 했던 검사 결과와 똑같은 성분입니다.`,
+일반 차량 기름이 아닌 **{{clue:equip_pcb|냉각제 PCB}}**가 기준치의 4.8배 검출되었습니다.
+1983년 6월 비공개 검사 결과와 동일한 성분입니다.`,
     table: {
       headers: ['항목', '기준치', '1983년 6월', '1992년 7월', '판정'],
       rows: [
@@ -82,7 +82,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     category: '행정·토목',
     body: `결재: 군수 {{clue:mayor_oh|오병철}}
 내용: 산림청 허가·안전 검사 **생략**한 채 1992년 7월 5~11일 화약 6회 폭파({{clue:evt_blasting|무허가 발파}}).
-결과: 직후 큰비(248mm)와 겹치며 중계소 아래 땅이 갈라지고 지하로 물이 쏟아짐.`,
+결과: 직후 큰비(248mm)와 겹치며 중계소 아래 암반이 갈라지고 지하로 물이 유입됨.`,
   },
   {
     id: 'doc_06',
@@ -121,16 +121,16 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     classification: '비공개사본',
     stamp: '감리확인',
     category: '체신·전파',
-    body: `새벽 02시 17분에 방송이 쉬면, 낡은 {{clue:equip_ups|예비 UPS (비상 배터리)}}가 켜지면서
+    body: `새벽 02시 17분에 방송이 쉬면, 낡은 {{clue:equip_ups|예비 UPS}}가 켜지면서
 없앤 줄 알았던 {{clue:b2_control|지하 B2 제어실}} 회선이 13분간 방송탑과 이어집니다.
 
-또한 기계 안쪽에는 **{{clue:equip_cw_test|CW TEST 접점 (모스 버튼)}}**이 있어,
+또한 기계 안쪽에는 **{{clue:equip_cw_test|CW TEST 접점}}**이 있어,
 마지막 조용한 구간(02:27~02:29:30) 동안 손으로 눌러 구조 신호를 내보낼 수 있습니다.`,
     table: {
       headers: ['시간', '방송 내용', '설명'],
       rows: [
         ['02:17 ~ 02:27', '4음 벨 + 4자리 숫자 낭독', '상태 계측 보고 (자동 수치)'],
-        ['02:27 ~ 02:29:30', '조용한 잡음 구간', 'CW TEST 접점 (모스 버튼) 입력 가능'],
+        ['02:27 ~ 02:29:30', '조용한 잡음 구간', 'CW TEST 수동 접점 입력 구간'],
         ['02:29:30 ~ 02:30', '종료 안내 후 꺼짐', '다음 날까지 대기'],
       ],
     },
@@ -146,7 +146,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     stamp: '유류품',
     category: '인사·사건',
     body: `1983년 10월 {{clue:kwon_oseong|권오성}} 실장 시키는 대로 지하 2층 문을 내 손으로 막은 죄인입니다.
-안쪽에 {{clue:equip_pcb|냉각제 PCB (독성 기름)}} 통이 남은 걸 알면서도 입을 다물었습니다.
+안쪽에 {{clue:equip_pcb|냉각제 PCB}} 통이 남은 걸 알면서도 입을 다물었습니다.
 내일({{clue:date_0714|1992-07-14}}) 비 그치기 전에 밸브를 잠그러 내려갑니다.
 혹시 갇히면 옛날 군 통신병 실력으로 **{{clue:evt_morse_help|생존 신호}}**를 치겠습니다.`,
   },
@@ -154,19 +154,19 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     id: 'doc_08',
     code: '목련-83-CODE',
     minChapter: 3,
-    title: '4자리 숫자 읽는 법 (쉽게 정리)',
+    title: '목련 계측 코드 해독 기준표',
     agency: '내무부 특수통신단',
     date: '1982-05-11',
     classification: '폐기보류',
     stamp: '기밀',
     category: '목련사업',
-    body: `방송에서 읽던 4자리 숫자는 간첩 암호가 아니라 **{{clue:evt_telemetry|상태 계측 보고 (자동 수치)}}**입니다.
+    body: `방송 송출 4자리 숫자는 간첩 암호가 아니라 지하 설비의 **{{clue:evt_telemetry|상태 계측 보고}}**이다.
 
 - **1번째 숫자**: 앞 2자리=층(\`02\`=지하2층, \`03\`=지하3층) / 뒤 2자리=물 높이(cm)
 - **2번째 숫자**: 앞 2자리=산소(%) / 뒤 2자리=독성 기름 위험도
 - **3번째 숫자**: 앞 2자리=배터리(%) / 뒤 2자리=상태(\`40\`=침수, \`80\`=위험, \`99\`=차단)
 - **4번째 숫자**: 앞 2자리=방송 일수 / 뒤 2자리=**감지된 사람 수(00, 01, 02, 03)**`,
-    footnote: '※ [전파·자료실 > 1143 kHz 로그]의 숫자를 누르면 자동으로 뜻을 풀어줍니다!',
+    footnote: '※ 내무부 특수통신단 내부 배포본. 폐기 누락으로 중계소 설비실 서랍에 잔존.',
   },
   // ── Chapter 4 (2 docs) ──
   {
@@ -191,15 +191,16 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     id: 'doc_12',
     code: '측량-82-박',
     minChapter: 4,
-    title: '박도현 아버지의 1982년 수첩',
+    title: '박도현 아버지의 1982년 측량 수첩',
     agency: '개인 유품',
     date: '1982-09-03',
     classification: '개인기록',
     stamp: '필사본',
     category: '행정·토목',
-    body: `"숲길 4번 커브 북동쪽 70m(지도 **{{clue:coord_e7|E-7}}** 칸).
-지도엔 없는 콘크리트 **{{clue:vent_shaft|상부 보수 수직구}}**가 있음. 사다리로 14m 내려가면 지하 2층과 바로 연결됨.
-윗선에서 절대 적지 말라고 했다. 열쇠 메모: \`0217\`."`,
+    body: `"중계소 외주 측량 보조로 동원됐을 당시 몰래 적어둠.
+숲길 4번 커브 북동쪽 70m(지도 **{{clue:coord_e7|E-7}}** 칸).
+공식 지도엔 없는 콘크리트 **{{clue:vent_shaft|상부 보수 수직구}}**가 있음. 사다리로 14m 내려가면 지하 2층과 바로 연결됨.
+윗선에서 절대 도면에 올리지 말라고 입단속했다. 열쇠 메모: \`0217\`."`,
   },
   // ── Chapter 5 (3 docs) ──
   {
@@ -225,19 +226,19 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   {
     id: 'doc_11',
     image: './images/tape_reel_1983.jpg',
-    imageCaption: 'ROM-83A (녹음 칩)과 연동된 1983년형 릴 테이프 송출 랙',
+    imageCaption: 'ROM-83A와 연동된 1983년형 릴 테이프 송출 랙',
     imageSource: '윤서연 녹음실 기록 사진',
     code: '장비-83-ROM',
     minChapter: 5,
-    title: '1983년형 ROM-83A (녹음 칩) 설명서',
+    title: '1983년형 ROM-83A 규격 설명서',
     agency: '전자통신연구소(사본)',
     date: '1983-02-19',
     classification: '일반',
     stamp: '납품필',
     category: '목련사업',
-    body: `부품명: **{{clue:equip_rom83a|ROM-83A (녹음 칩)}}** (성우: {{clue:yun_seoyeon|윤서연}})
-들어 있는 연도: **1980~1989년만 있음** (90~99년, 2000년 없음!)
-없는 문장: **"수신을 확인했습니다" / "다음 정기 확인"**`,
+    body: `부품명: **{{clue:equip_rom83a|ROM-83A}}** (성우: {{clue:yun_seoyeon|윤서연}})
+수록 연도: **1980~1989년** (90~99년, 2000년 미수록)
+미수록 문장: **"수신을 확인했습니다" / "다음 정기 확인"**`,
     footnote: '※ 즉, 8월 2일 마지막 9초 음성은 이 칩만으로 절대 만들 수 없습니다.',
   },
   {
@@ -267,5 +268,6 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     category: '행정·토목',
     body: `운암산 제3중계소와 지하 구조를 **{{clue:date_2000_0101|2000-01-01 02:17}}**부터 완전히 철거하고 흙으로 덮습니다.
 외부인의 출입 및 기록 열람을 금합니다.`,
+    footnote: '※ 새해 첫날 새벽 02:17 착공 사유는 공고문에 별도 기재되지 않음.',
   },
 ]

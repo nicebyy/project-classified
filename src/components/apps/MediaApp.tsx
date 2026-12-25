@@ -15,8 +15,12 @@ interface MediaAppProps {
   collectedClues: string[]
   currentChapter?: number
   focusTab?: string | null
+  decodedMorse?: string[]
+  triangulatedSaved?: boolean
   onTabChange?: (tab: string) => void
   onCollectClue: (id: string) => void
+  onDecodeMorse?: (sampleId: string) => void
+  onTriangulated?: () => void
 }
 
 type Tab = 'logs' | 'morse' | 'map' | 'photos'
@@ -25,8 +29,12 @@ export const MediaApp: React.FC<MediaAppProps> = ({
   collectedClues,
   currentChapter = 6,
   focusTab,
+  decodedMorse = [],
+  triangulatedSaved = false,
   onTabChange,
   onCollectClue,
+  onDecodeMorse,
+  onTriangulated,
 }) => {
   const [tab, setTab] = useState<Tab>('logs')
   const effectiveTab: Tab =
@@ -34,13 +42,16 @@ export const MediaApp: React.FC<MediaAppProps> = ({
   const [codeInput, setCodeInput] = useState('0218')
   const [decodeResult, setDecodeResult] = useState(() => decodeMagnoliaCode('0218'))
   const [playingMorseId, setPlayingMorseId] = useState<string | null>(null)
-  const [revealedMorse, setRevealedMorse] = useState<string[]>([])
-  const [activePosts, setActivePosts] = useState<string[]>([])
+  const [revealedMorse, setRevealedMorse] = useState<string[]>(decodedMorse)
+  const [activePosts, setActivePosts] = useState<string[]>(
+    triangulatedSaved ? TRIANGULATION_POSTS.map((p) => p.id) : []
+  )
   const [selectedFloor, setSelectedFloor] = useState<'B1' | 'B2' | 'B3'>('B2')
   const [selectedPhotoId, setSelectedPhotoId] = useState(PHOTO_RECORDS[0].id)
   const [sketchZoom, setSketchZoom] = useState(false)
 
   const ch4Unlocked = currentChapter >= 4
+  const mergedRevealedMorse = Array.from(new Set([...revealedMorse, ...decodedMorse]))
 
   const selectTab = (t: Tab) => {
     retroAudio.playClick()
@@ -62,6 +73,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
         retroAudio.playSuccess()
         onCollectClue('coord_e7')
         onCollectClue('vent_shaft')
+        onTriangulated?.()
       }
       return next
     })
@@ -213,7 +225,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
             <div className="morse-list">
               {MORSE_SAMPLES.map((s) => {
                 const isPlaying = playingMorseId === s.id
-                const revealed = revealedMorse.includes(s.id)
+                const revealed = mergedRevealedMorse.includes(s.id)
                 return (
                   <div key={s.id} className="morse-card">
                     <div className="morse-card-top">
@@ -235,6 +247,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                           onClick={() => {
                             retroAudio.playSuccess()
                             if (!revealed) setRevealedMorse((p) => [...p, s.id])
+                            onDecodeMorse?.(s.id)
                             if (s.clueId) onCollectClue(s.clueId)
                           }}
                         >

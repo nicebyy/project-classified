@@ -18,22 +18,39 @@ import { WindowFrame } from './components/WindowFrame'
 import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from './data/clues'
 import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
-import type { AppId, DisplayMode, GameSave, GameSettings, ReportRefLink, SaveSlotRecord, WindowState } from './types'
+import type {
+  AppId,
+  ChapterCheckpoint,
+  DisplayMode,
+  EndingTier,
+  EpisodeAchievements,
+  GameSave,
+  GameSettings,
+  ReportRefLink,
+  SaveSlotRecord,
+  WindowState,
+} from './types'
 import { retroAudio } from './utils/audio'
 import {
   ALL_APP_IDS,
+  buildChapterCheckpoint,
   clearAutosave,
   computeProgressPct,
   createFreshSave,
   formatKoreanNow,
+  loadAchievements,
   loadAutosave,
+  loadCheckpoints,
   loadSaveSlots,
   loadSettings,
+  mergeSaveIntoAchievements,
+  persistAchievements,
   persistAutosave,
+  persistCheckpoints,
   persistSaveSlots,
   persistSettings,
 } from './utils/storage'
-import { isBlankValueCorrect } from './utils/validation'
+import { computeEndingStatus, isBlankValueCorrect } from './utils/validation'
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
   messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진 기자(sujin_92)님과 공동 취재 중' },
@@ -63,6 +80,29 @@ export default function App() {
   const [screen, setScreen] = useState<'menu' | 'intro' | 'playing'>('menu')
   const [save, setSave] = useState<GameSave>(() => loadAutosave() || createFreshSave('ep01_ryeongha', false))
   const [slots, setSlots] = useState<(SaveSlotRecord | null)[]>(loadSaveSlots)
+  const [checkpoints, setCheckpoints] = useState<Record<number, ChapterCheckpoint>>(() => {
+    const loaded = loadCheckpoints()
+    const auto = loadAutosave()
+    if (auto?.started) {
+      const chKey = Math.min(7, auto.solvedChapters.length + 1)
+      if (!loaded[chKey]) {
+        loaded[chKey] = buildChapterCheckpoint(chKey, auto)
+        persistCheckpoints(loaded)
+      }
+    }
+    return loaded
+  })
+  const [achievementsByEp, setAchievementsByEp] = useState<Record<string, EpisodeAchievements>>(() => {
+    const loaded = loadAchievements()
+    const auto = loadAutosave()
+    if (auto) {
+      const epId = auto.episodeId || 'ep01_ryeongha'
+      const merged = mergeSaveIntoAchievements(loaded[epId], auto)
+      loaded[epId] = merged
+      persistAchievements(loaded)
+    }
+    return loaded
+  })
   const [settings, setSettings] = useState<GameSettings>(loadSettings)
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(INITIAL_WINDOWS)
   const [activeApp, setActiveApp] = useState<AppId>('messenger')
@@ -273,7 +313,15 @@ export default function App() {
       const clue = CLUE_MAP[id]
       if (!clue) return
       setSave((prev) => {
-        if (prev.collectedClues.includes(id)) return prev
+        if (prev.collectedClues.includes(id)) {
+          retroAudio.playClick()
+          if (clue.starter && prev.collectedClues.length <= STARTER_CLUE_IDS.length) {
+            pushToast(`이미 등록된 기본 단서입니다(${clue.label}). 다른 노란 단어(예: 13분, 4음 차임벨)를 눌러보세요.`)
+          } else {
+            pushToast(`이미 수첩에 저장된 단서입니다: ${clue.label}`)
+          }
+          return prev
+        }
         retroAudio.playCollect()
         pushToast(`단서 수집: [${clue.category}] ${clue.label}`)
         const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
@@ -333,28 +381,51 @@ export default function App() {
     [focusWindow, navigateWiki, unlockedApps, pushToast]
   )
 
+  const syncAchievements = useCallback((nextSave: GameSave, newlySeenEnding?: EndingTier) => {
+    const epId = nextSave.episodeId || 'ep01_ryeongha'
+    setAchievementsByEp((prev) => {
+      const merged = mergeSaveIntoAchievements(prev[epId], nextSave, newlySeenEnding)
+      const prevJson = JSON.stringify(prev[epId] ?? null)
+      if (prevJson === JSON.stringify(merged)) return prev
+      const next = { ...prev, [epId]: merged }
+      persistAchievements(next)
+      return next
+    })
+  }, [])
+
+  const recordCheckpoint = useCallback((chapter: number, snapshot: GameSave) => {
+    const cp = buildChapterCheckpoint(chapter, snapshot)
+    setCheckpoints((prev) => {
+      const next = { ...prev, [cp.chapter]: cp }
+      persistCheckpoints(next)
+      return next
+    })
+  }, [])
+
   const unlockWiki = useCallback(
     (id: string) => {
-      setSave((prev) =>
-        prev.unlockedWiki.includes(id)
-          ? prev
-          : { ...prev, unlockedWiki: [...prev.unlockedWiki, id] }
-      )
+      setSave((prev) => {
+        if (prev.unlockedWiki.includes(id)) return prev
+        const next = { ...prev, unlockedWiki: [...prev.unlockedWiki, id] }
+        syncAchievements(next)
+        return next
+      })
       pushToast('위키 비공개 디렉터리 암호 해제 완료!')
     },
-    [pushToast]
+    [pushToast, syncAchievements]
   )
 
   const unlockDoc = useCallback(
     (id: string) => {
-      setSave((prev) =>
-        prev.unlockedDocs.includes(id)
-          ? prev
-          : { ...prev, unlockedDocs: [...prev.unlockedDocs, id] }
-      )
+      setSave((prev) => {
+        if (prev.unlockedDocs.includes(id)) return prev
+        const next = { ...prev, unlockedDocs: [...prev.unlockedDocs, id] }
+        syncAchievements(next)
+        return next
+      })
       pushToast('폐기보류 문서 봉인이 해제되었습니다!')
     },
-    [pushToast]
+    [pushToast, syncAchievements]
   )
 
   const markBbsRead = useCallback((id: string) => {
@@ -407,22 +478,27 @@ export default function App() {
           }
         }
 
-        setSave((prev) => ({
-          ...prev,
+        const nextSnapshot: GameSave = {
+          ...save,
           draftAnswers: nextDrafts,
           solvedBlanks: mergedSolved,
           solvedChapters: nextChapters,
-        }))
+        }
+        setSave(nextSnapshot)
+        syncAchievements(nextSnapshot)
 
         if (completed) {
+          const nextCheckpointChapter = Math.min(7, chapterId + 1)
+          recordCheckpoint(nextCheckpointChapter, nextSnapshot)
           retroAudio.playNewMail()
-          pushToast(`★ ${ch.completionTitle} — 새 편지 도착!`)
+          const cpMsg = chapterId < 6 ? `제${chapterId + 1}장 자동 저장됨` : '최종 체크포인트 자동 저장됨'
+          pushToast(`★ ${ch.completionTitle} — ${cpMsg}!`)
         }
       }
 
       return { newlySolved: newSolved.length, completed }
     },
-    [save.solvedBlanks, save.draftAnswers, save.solvedChapters, pushToast]
+    [save, pushToast, recordCheckpoint, syncAchievements]
   )
 
   const updateRelation = useCallback(
@@ -431,15 +507,19 @@ export default function App() {
       if (!slot) return false
       const targetClue = CLUE_MAP[slot.clueId]
       if (!targetClue || targetClue.label !== clueLabel) return false
-      setSave((prev) => ({
-        ...prev,
-        relationAnswers: { ...prev.relationAnswers, [slotId]: clueLabel },
-        solvedRelations: Array.from(new Set([...prev.solvedRelations, slotId])),
-      }))
+      setSave((prev) => {
+        const next = {
+          ...prev,
+          relationAnswers: { ...prev.relationAnswers, [slotId]: clueLabel },
+          solvedRelations: Array.from(new Set([...prev.solvedRelations, slotId])),
+        }
+        syncAchievements(next)
+        return next
+      })
       pushToast(`인물 관계 확인: ${clueLabel}`)
       return true
     },
-    [pushToast]
+    [pushToast, syncAchievements]
   )
 
   const unreadMailCount = useMemo(() => {
@@ -473,7 +553,9 @@ export default function App() {
 
   const finishIntro = () => {
     retroAudio.playStartup()
-    setSave((prev) => ({ ...prev, started: true, introSeen: true }))
+    const nextSave: GameSave = { ...save, started: true, introSeen: true }
+    setSave(nextSave)
+    recordCheckpoint(1, nextSave)
     setScreen('playing')
   }
 
@@ -521,6 +603,24 @@ export default function App() {
     pushToast(`SLOT 0${slot} 기록을 불러왔습니다. (${rec.progressPct}%)`)
   }
 
+  const loadFromCheckpoint = (chapter: number) => {
+    const cp = checkpoints[chapter]
+    if (!cp) return
+    const restored: GameSave = JSON.parse(JSON.stringify({ ...cp.data, started: true, introSeen: true })) as GameSave
+    setSave(restored)
+    setWindows(INITIAL_WINDOWS)
+    setWikiArticleId('main')
+    setFocusDocId(null)
+    setFocusPostId(null)
+    setFocusCommunityPostId(null)
+    setMediaFocusTab(null)
+    setShowSaveLoad('none')
+    setShowPauseMenu(false)
+    setShowEnding(false)
+    setScreen('playing')
+    pushToast(`${cp.label} 시점을 불러왔습니다. (${cp.progressPct}%)`)
+  }
+
   const deleteSlot = (slot: 1 | 2 | 3) => {
     setSlots((prev) => {
       const next = [...prev]
@@ -551,6 +651,7 @@ export default function App() {
           hasProgress={hasProgress}
           progressPct={overallPct}
           chaptersDone={save.solvedChapters.length}
+          achievementsByEp={achievementsByEp}
           muted={settings.muted}
           onToggleMute={() => updateSettings({ muted: !settings.muted })}
           onContinue={continueGame}
@@ -792,8 +893,27 @@ export default function App() {
                 collectedClues={save.collectedClues}
                 currentChapter={currentChapter}
                 focusTab={mediaFocusTab}
+                decodedMorse={save.decodedMorse}
+                triangulatedSaved={save.triangulated}
                 onTabChange={setMediaFocusTab}
                 onCollectClue={collectClue}
+                onDecodeMorse={(sampleId) =>
+                  setSave((prev) => {
+                    const list = prev.decodedMorse ?? []
+                    if (list.includes(sampleId)) return prev
+                    const next = { ...prev, decodedMorse: [...list, sampleId] }
+                    syncAchievements(next)
+                    return next
+                  })
+                }
+                onTriangulated={() =>
+                  setSave((prev) => {
+                    if (prev.triangulated) return prev
+                    const next = { ...prev, triangulated: true }
+                    syncAchievements(next)
+                    return next
+                  })
+                }
               />
             </WindowFrame>
 
@@ -955,9 +1075,21 @@ export default function App() {
           {/* Ending Overlay */}
           {showEnding && (
             <EndingOverlay
+              endingStatus={computeEndingStatus(save)}
               savedChoice={save.endingChoice}
-              onSelectChoice={(choice) => setSave((prev) => ({ ...prev, endingChoice: choice, endingSeen: true }))}
+              onSelectChoice={(choice, tier) =>
+                setSave((prev) => {
+                  const next = { ...prev, endingChoice: choice, endingTier: tier, endingSeen: true }
+                  syncAchievements(next, tier)
+                  return next
+                })
+              }
               onCloseToDesktop={() => setShowEnding(false)}
+              onGoMainMenu={() => {
+                retroAudio.stopAll()
+                setShowEnding(false)
+                setScreen('menu')
+              }}
               onResetGame={() => startNewGame(save.episodeId || 'ep01_ryeongha')}
             />
           )}
@@ -1003,9 +1135,11 @@ export default function App() {
           mode={showSaveLoad}
           currentSave={save}
           slots={slots}
+          checkpoints={checkpoints}
           onSaveSlot={saveToSlot}
           onLoadSlot={loadFromSlot}
           onDeleteSlot={deleteSlot}
+          onLoadCheckpoint={loadFromCheckpoint}
           onLoadAutosave={loadAutoIntoGame}
           onClose={() => setShowSaveLoad('none')}
         />

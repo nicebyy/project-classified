@@ -14,7 +14,13 @@ import {
 } from '../../src/data/radioAndMap'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from '../../src/data/reports'
 import { WIKI_ARTICLES } from '../../src/data/wikiArticles'
-import { isBlankValueCorrect } from '../../src/utils/validation'
+import {
+  buildChapterCheckpoint,
+  computeAchievementCounts,
+  createFreshSave,
+  mergeSaveIntoAchievements,
+} from '../../src/utils/storage'
+import { computeEndingStatus, isBlankValueCorrect } from '../../src/utils/validation'
 
 function extractClueTokens(text: string): string[] {
   return [...text.matchAll(/\{\{clue:([^|}]+)\|/g)].map((m) => m[1].trim())
@@ -292,6 +298,12 @@ describe('정답 검증기 및 난수 해독기 로직', () => {
   it('목련 4자리 상태 코드 해독기가 4개 세트와 오류 입력을 정확히 판독한다', () => {
     expect(BROADCAST_LOGS).toHaveLength(20)
     expect(decodeMagnoliaCode('0218').summary).toContain('지하 B2 제어실')
+    // Ensure cleaned display phrases work as direct typed inputs
+    const allBlanks = REPORT_CHAPTERS.flatMap((c) => c.blanks)
+    expect(isBlankValueCorrect(allBlanks.find((b) => b.id === 'c2_pcb')!, '냉각제 PCB')).toBe(true)
+    expect(isBlankValueCorrect(allBlanks.find((b) => b.id === 'c6_last9')!, '9초 음성')).toBe(true)
+    expect(isBlankValueCorrect(allBlanks.find((b) => b.id === 'c5_cw4')!, 'B3 NOT US 03')).toBe(true)
+    expect(isBlankValueCorrect(allBlanks.find((b) => b.id === 'c5_cw4')!, 'B3(아래) · 우리 아님 · 03')).toBe(true)
     expect(decodeMagnoliaCode('0218').summary).toContain('18cm')
     expect(decodeMagnoliaCode('0344').summary).toContain('지하 B3 구역')
     expect(decodeMagnoliaCode('2114').summary).toContain('산소 농도: 21%')
@@ -302,5 +314,63 @@ describe('정답 검증기 및 난수 해독기 로직', () => {
     expect(decodeMagnoliaCode('9999').valid).toBe(true)
     expect(decodeMagnoliaCode('12ab').valid).toBe(false)
     expect(decodeMagnoliaCode('12').valid).toBe(false)
+  })
+
+  it('3종 조건부 엔딩(normal / true / hidden) 판정이 정확하게 분기한다', () => {
+    const base = createFreshSave()
+    base.solvedChapters = [1, 2, 3, 4, 5, 6]
+    expect(computeEndingStatus(base).tier).toBe('normal')
+
+    const trueSave = {
+      ...base,
+      solvedRelations: RELATION_SLOTS.map((r) => r.id),
+      unlockedDocs: ['doc_06'],
+      unlockedWiki: ['archive_0217'],
+    }
+    expect(computeEndingStatus(trueSave).tier).toBe('true')
+
+    const almostHidden = {
+      ...trueSave,
+      decodedMorse: MORSE_SAMPLES.map((s) => s.id),
+      triangulated: false,
+    }
+    expect(computeEndingStatus(almostHidden).tier).toBe('true')
+
+    const hiddenSave = {
+      ...almostHidden,
+      triangulated: true,
+    }
+    expect(computeEndingStatus(hiddenSave).tier).toBe('hidden')
+  })
+
+  it('챕터 체크포인트 스냅샷이 독립 복사되고 업적이 누적 병합된다', () => {
+    const s = createFreshSave()
+    s.solvedChapters = [1, 2]
+    const cp = buildChapterCheckpoint(3, s)
+    s.solvedChapters.push(3)
+    expect(cp.chapter).toBe(3)
+    expect(cp.data.solvedChapters).toEqual([1, 2])
+    expect(cp.label).toContain('제3장 시작')
+
+    const ach1 = mergeSaveIntoAchievements(undefined, { ...s, endingSeen: true, endingTier: 'normal' }, 'normal')
+    expect(computeAchievementCounts(ach1).endingsCount).toBe(1)
+
+    const ach2 = mergeSaveIntoAchievements(ach1, createFreshSave(), 'hidden')
+    expect(ach2.unlockedEndings).toEqual(['normal', 'hidden'])
+    expect(computeAchievementCounts(ach2).endingsCount).toBe(2)
+
+    const fullSave = {
+      ...createFreshSave(),
+      solvedRelations: RELATION_SLOTS.map((r) => r.id),
+      unlockedDocs: ['doc_06'],
+      unlockedWiki: ['archive_0217'],
+      decodedMorse: MORSE_SAMPLES.map((m) => m.id),
+      triangulated: true,
+    }
+    const ach3 = mergeSaveIntoAchievements(ach2, fullSave, 'true')
+    const counts = computeAchievementCounts(ach3)
+    expect(counts.endingsCount).toBe(3)
+    expect(counts.bonusCount).toBe(4)
+    expect(counts.totalCount).toBe(7)
   })
 })

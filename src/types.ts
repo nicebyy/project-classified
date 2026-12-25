@@ -264,7 +264,12 @@ export interface GameSave {
   solvedRelations: string[]
   endingChoice: string | null
   endingSeen: boolean
+  endingTier?: EndingTier | null
+  decodedMorse?: string[]
+  triangulated?: boolean
 }
+
+export type EndingTier = 'normal' | 'true' | 'hidden'
 
 export interface EpisodeMeta {
   id: string
@@ -303,6 +308,26 @@ export interface SaveSlotRecord {
   chaptersDone: number
   cluesCount: number
   data: GameSave
+}
+
+export interface ChapterCheckpoint {
+  episodeId: string
+  chapter: number // 1..6 (제N장 시작 시점), 7 (6장 완료 / 최종)
+  label: string
+  savedAt: string
+  progressPct: number
+  chaptersDone: number
+  cluesCount: number
+  data: GameSave
+}
+
+export interface EpisodeAchievements {
+  unlockedEndings: EndingTier[]
+  completedChapters: number[]
+  relationsComplete: boolean
+  ciphersUnlocked: boolean
+  allMorseDecoded: boolean
+  triangulationDone: boolean
 }
 
 export interface ElectronAPI {

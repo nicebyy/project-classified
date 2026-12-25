@@ -6,7 +6,7 @@ export const CLUES: Clue[] = [
     id: 'yun_seoyeon',
     label: '윤서연',
     category: '인물',
-    shortDesc: '1983년 비밀 사업의 녹음 아나운서. 11월에 이사 처리 후 사망한 것으로 기록됨.',
+    shortDesc: '1983년 비밀 사업의 녹음 아나운서. 11월 12일 사망 처리됐으나 나흘 뒤(16일) 본인 도장으로 이사 신고됨.',
     aliases: ['윤서연 아나운서'],
   },
   {
@@ -254,7 +254,7 @@ export const CLUES: Clue[] = [
     label: '냉각제 PCB (독성 기름)',
     category: '장비',
     shortDesc: '1983·1992년 저수지에 흘러든 변압기용 독성 기름. 주민 두통·발진의 원인.',
-    aliases: ['변압기 냉각제(PCB)', '유독성 기름(냉각유)', 'PCB', '냉각제', '유독성 냉각제'],
+    aliases: ['냉각제 PCB', 'PCB 냉각제', '변압기 냉각제(PCB)', '유독성 기름(냉각유)', 'PCB', '냉각제', '유독성 냉각제'],
   },
   {
     id: 'equip_rom83a',
@@ -340,15 +340,15 @@ export const CLUES: Clue[] = [
     id: 'evt_outside_sound',
     label: '문밖 아님 아래 03',
     category: '사건',
-    shortDesc: '1992년 7월 31일 박도현이 끊기기 직전에 보낸 마지막 모스 신호.',
-    aliases: ['문밖/아님/아래/03', '문 밖 아님 아래 03'],
+    shortDesc: '1992년 7월 31일 박도현이 끊기기 직전에 보낸 마지막 모스 신호 (B3 NOT US 03).',
+    aliases: ['문밖/아님/아래/03', '문 밖 아님 아래 03', 'B3 NOT US 03', 'B3(아래) · 우리 아님 · 03', 'B3 우리 아님 03', '우리 아님 03'],
   },
   {
     id: 'evt_y2k_rollover',
     label: '9초 음성 (다음 확인 2000년)',
     category: '사건',
     shortDesc: '8월 2일 마지막에 흘러나온 9초 음성. "00년 1월 1일, 02시 17분."',
-    aliases: ['다음 확인 2000년', '00년 1월 1일 02시 17분', '마지막 9초 음성'],
+    aliases: ['9초 음성', '다음 확인 2000년', '00년 1월 1일 02시 17분', '마지막 9초 음성'],
   },
   {
     id: 'evt_wiki_wipe',

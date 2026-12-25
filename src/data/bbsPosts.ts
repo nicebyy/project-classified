@@ -63,7 +63,7 @@ export const BBS_POSTS: BbsPost[] = [
     body: `안녕하세요, 대학생 {{clue:park_dohyeon|박도현}}({{clue:code_hl0dhy|HL0-DHY}})입니다.
 닷새치 숫자를 받아 적었는데 암호 치고는 너무 규칙적입니다.
 비가 많이 올 때마다 두 번째 숫자가 같이 올라갑니다!
-이거 암호가 아니라 기계가 보내는 **{{clue:evt_telemetry|상태 계측 보고 (자동 수치)}}** 같습니다.
+이거 암호가 아니라 기계가 보내는 **{{clue:evt_telemetry|상태 계측 보고}}** 같습니다.
 특히 7월 14일엔 맨 뒤 숫자가 00이었는데, {{clue:date_0715|1992-07-15}}부터 갑자기 01로 바뀌었습니다.`,
   },
   // ── Chapter 4 (7 posts) ──
@@ -78,9 +78,9 @@ export const BBS_POSTS: BbsPost[] = [
     date: '92/07/20 22:18',
     views: 487,
     body: `다들 이거 꼭 보셔야 합니다!!
-{{clue:equip_yagi|야기 안테나 (방향 탐지)}}로 잡음을 걸러 냈더니
+{{clue:equip_yagi|야기 안테나}}로 잡음을 걸러 냈더니
 02:27~02:29:30 조용한 구간 밑에 작은 삑-삑 소리가 깔려 있습니다!
-기계 안의 {{clue:equip_cw_test|CW TEST 접점 (모스 버튼)}}을 손으로 누르는 느린 소리인데...
+기계 안의 {{clue:equip_cw_test|CW TEST 접점}}을 손으로 누르는 느린 소리인데...
 풀어보니까 **B2 / 문 / 생존 1** 입니다!!
 지하에 사람이 살아 있습니다! 저 내일 산길로 확인하러 올라갑니다.`,
   },
@@ -113,8 +113,7 @@ export const BBS_POSTS: BbsPost[] = [
 2) 운암저수지 제방 끝: 정북쪽
 3) 국도 구 휴게소: 북동쪽
 
-세 선이 만나는 곳은 본 건물보다 북쪽 숲속, {{clue:vent_shaft|상부 보수 수직구}} 근처입니다.
-※ [전파·자료실 > 지도]에서 세 곳을 눌러 직접 확인해 보세요.`,
+세 방위선을 지도 위에 그어 보면 본 건물보다 북쪽 숲속, {{clue:vent_shaft|상부 보수 수직구}} 근처 한 칸에서 정확히 만납니다.`,
   },
   {
     id: 'bbs_07',
@@ -174,10 +173,10 @@ export const BBS_POSTS: BbsPost[] = [
     isPrivate: true,
     unlockChapter: 3,
     body: `민수 씨, 정부 보고서를 쓴 {{clue:jeong_haegang|정해강}}입니다.
-결론을 '{{clue:evt_nk_cover|대남 난수 혼선 (북한 암호방송)}}'으로 바꾼 건 제 평생의 죄입니다.
+결론을 '{{clue:evt_nk_cover|대남 난수 혼선}}'으로 바꾼 건 제 평생의 죄입니다.
 위에서 {{clue:kwon_oseong|권오성}} 쪽이 대선 전까지 절대 열지 말라고 눌렀습니다.
 대신 보고서 메모에 동생 별명 {{clue:code_hl0dhy|HL0-DHY}}와 {{clue:b3_vault|지하 B3 구역}}을 숨겨뒀습니다.
-그리고 8월 2일 마지막 목소리는… 분명 제 선배 {{clue:yun_seoyeon|윤서연}} 목소리였습니다.`,
+그리고 8월 2일 마지막에 짧게 섞여 들어온 목소리… 어쩐지 1983년에 알던 분 목소리와 너무 닮아 있었습니다. 나중에 녹음을 구하시거든 끝까지 들어보십시오.`,
   },
   // ── Chapter 5 (1 post) ──
   {
