@@ -29,7 +29,7 @@ export const CLUES: Clue[] = [
   },
   {
     id: 'seo_minsu',
-    label: '서민수',
+    label: '박민수',
     category: '인물',
     shortDesc: '박도현의 형. 1999년 사설 위키 령하 기록보관소 개설자이자 의뢰인.',
   },
@@ -106,7 +106,7 @@ export const CLUES: Clue[] = [
     id: 'origin_seoul',
     label: '서울 영등포',
     category: '지명',
-    shortDesc: '서민수가 실제 거주하며 위키를 관리하던 접속 지역(국번 02).',
+    shortDesc: '박민수가 실제 거주하며 위키를 관리하던 접속 지역(국번 02).',
     aliases: ['서울', '02'],
   },
 

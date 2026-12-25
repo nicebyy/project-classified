@@ -192,7 +192,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     title: '제6장: 1999년 12월 30일 02:18',
     subtitle: '변경 이력(Diff), 국번 033, 그리고 다가오는 02:17',
     objective: '위키 [접속 및 변경 이력 감사]와 대문의 [변경 이력(Diff)] 탭, 문서함 D-14 공고를 종합해 최종 보고서를 완성하세요.',
-    hint: '위키 [접속 및 변경 이력 감사]에서 서민수의 원래 접속 지역과 12월 30일 삭제 접속의 국번을 비교하세요.',
+    hint: '위키 [접속 및 변경 이력 감사]에서 박민수의 원래 접속 지역과 12월 30일 삭제 접속의 국번을 비교하세요.',
     segments: [
       { type: 'text', text: '개설자 ' },
       { type: 'blank', blankId: 'c6_seo' },
@@ -238,10 +238,10 @@ export const RELATION_SLOTS: RelationSlot[] = [
 export const INITIAL_MAILS: MailItem[] = [
   {
     id: 'mail_start',
-    from: '서민수 (seo_ms@hanul.net)',
+    from: '박민수 (park_ms@hanul.net)',
     date: '1999-12-26 22:16',
     subject: '령하 기록보관소 백업을 넘깁니다 (꼭 먼저 읽어주세요)',
-    body: `안녕하세요. 박도현의 형 서민수입니다.
+    body: `안녕하세요. 박도현의 형 박민수입니다.
 
 7년 전 강원도 령하군에서 있었던 '1143 kHz 정파 후 13분 사건'의 기록을 정리해 두었지만,
 2000년 1월 1일 철거가 재개되기 전에 제가 직접 령하산으로 가 볼 수밖에 없게 됐습니다.
@@ -303,7 +303,7 @@ export const INITIAL_MAILS: MailItem[] = [
   },
   {
     id: 'mail_ch5',
-    from: '서민수? (접속 대기)',
+    from: '박민수? (접속 대기)',
     date: '1999-12-31 00:15',
     subject: '…들립니까. 대문과 [접속 감사]의 변경 이력을 보십시오',
     unlockChapter: 5,

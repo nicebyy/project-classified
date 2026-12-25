@@ -191,7 +191,7 @@ export const PHOTO_RECORDS: PhotoRecord[] = [
     code: 'IMG-92-03',
     title: '용접 봉쇄된 상부 보수 수직구 (1992-07-23)',
     date: '1992-07-23',
-    source: '약초꾼 제보 필름 (서민수 복원)',
+    source: '약초꾼 제보 필름 (박민수 복원)',
     image: './images/vent_shaft_1992.jpg',
     caption: '구 임도 4번 커브 북동쪽 숲(격자 E-7)에서 발견된 콘크리트 수직구. 7월 22일 새벽 급하게 용접한 검게 그을린 자국이 선명하다.',
     hiddenDetail: '강철 덮개 가장자리의 고장력 볼트와 그을음 — 그날 밤 안쪽에 박도현이 있었을 가능성이 높다.',

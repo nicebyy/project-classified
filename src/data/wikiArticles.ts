@@ -6,7 +6,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '대문: 령하 기록보관소',
     category: '안내',
     lastEdited: '1999-12-30 02:18',
-    editor: '관리자(서민수?)',
+    editor: '관리자(박민수?)',
     body: `환영합니다. 이곳은 강원도 {{clue:ryeongha_gun|령하군}}에서 벌어진 **[[incident_1143|1992년 1143 kHz 정파 후 13분 사건]]**과 그 전후의 지역 기록을 모으는 비공식 아카이브입니다.
 
 ※ **알림 (1999-12-30 02:18 추가)**: 2000년 1월 1일부로 [[ryeongha_relay|령하산 제3중계소]] 철거 및 지하 복토 공사가 재개됩니다. 이전 기록의 열람을 중지합니다.
@@ -14,13 +14,13 @@ export const WIKI_ARTICLES: WikiArticle[] = [
 ### 주요 분류
 - **사건 개요**: [[incident_1143|1992년 1143 kHz 사건]] · [[chime_comparison|호출 시그널 비교표]] · [[event_1983|1983년 령하 이상 증상 소동]]
 - **장소·시설**: [[ryeongha_relay|령하산 제3중계소]] · [[ryeongha_reservoir|령하저수지]] · [[magnolia_project|목련 사업 (폐지)]] · [[vent_shaft_doc|상부 보수 수직구]] (※삭제 흔적 있음)
-- **인물 색인**: [[person_jang|장태식]] · [[person_park|박도현]] · [[person_seo|서민수]] · [[person_jeong|정해강]] · [[person_yun|윤서연]] · [[person_kwon|권오성]] · [[person_kim|김순희]] · [[person_oh|오병철]]
+- **인물 색인**: [[person_jang|장태식]] · [[person_park|박도현]] · [[person_seo|박민수]] · [[person_jeong|정해강]] · [[person_yun|윤서연]] · [[person_kwon|권오성]] · [[person_kim|김순희]] · [[person_oh|오병철]]
 - **제한 문서**: [[archive_0217|비공개 분류: 0217 디렉터리]] · [[b3_record|지하 B3 구역 (비공개)]] · [[log_1999|접속 및 변경 이력 감사]]
 
-> "파란 링크만 따라가지 마세요. **[[incident_1143|토론]]** 탭과 **변경 이력(Diff)**, 그리고 PC통신 **한울통신** 백업과 **문서함**의 공문을 같이 보셔야 빈칸이 맞습니다." — [[person_seo|서민수]]`,
+> "파란 링크만 따라가지 마세요. **[[incident_1143|토론]]** 탭과 **변경 이력(Diff)**, 그리고 PC통신 **한울통신** 백업과 **문서함**의 공문을 같이 보셔야 빈칸이 맞습니다." — [[person_seo|박민수]]`,
     talk: [
       {
-        author: 'HL0-KSM (서민수)',
+        author: 'HL0-PMS (박민수)',
         date: '1999-12-26 22:14',
         text: '이 문서를 넘겨받는 분께: 12월 26일 밤부터 접속 상태가 이상합니다. 혹시 제 서울 회선 말고 다른 지역에서 수정이 일어나면 반드시 [역사/Diff] 탭을 확인하세요.',
       },
@@ -37,7 +37,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       summary: '문서 상단 경고문 추가 및 수직구 링크 설명 수정',
       lines: [
         { type: 'same', text: '환영합니다. 이곳은 강원도 령하군에서 벌어진 1992년 1143 kHz 사건 아카이브입니다.' },
-        { type: 'removed', text: '- 현재 상태: 령하산 제3중계소 지하 B2~B3 구조 조사 진행 중 (서민수, 서울 영등포 02 회선)' },
+        { type: 'removed', text: '- 현재 상태: 령하산 제3중계소 지하 B2~B3 구조 조사 진행 중 (박민수, 서울 영등포 02 회선)' },
         { type: 'added', text: '+ ※ 알림: 2000년 1월 1일부로 령하산 제3중계소 철거 및 지하 복토 공사가 재개됩니다. 열람 중지.' },
         { type: 'removed', text: '- 긴급 메모: E-7 격자 수직구 사진은 반드시 문서함 D-09와 대조할 것!' },
         { type: 'same', text: '주요 분류: 사건 개요 / 장소·시설 / 인물 색인 / 제한 문서' },
@@ -49,7 +49,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '1992년 1143 kHz 정파 후 13분 사건',
     category: '사건',
     lastEdited: '1999-12-25 19:40',
-    editor: '서민수',
+    editor: '박민수',
     body: `**1992년 1143 kHz 사건**은 {{clue:date_0714|1992-07-14}}부터 {{clue:date_0802|1992-08-02}}까지 **총 20일간**, 강원도 {{clue:ryeongha_gun|령하군}} 일대의 중파(AM) {{clue:freq_1143|1143 kHz}} 대역에서 정규 방송 종료 직후 매일 새벽 **02시 17분~02시 30분({{clue:code_window_13|13분}})** 동안 정체불명의 방송이 송출된 사건이다.
 
 ### 공식 발표 (1992년 8월)
@@ -72,7 +72,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
         text: '1992년에 읍내에서 직접 녹음했습니다. 처음 10분은 분명 옛날 기상 녹음 테이프처럼 멍한 느낌이었는데, 7월 말부터 마지막 2분 30초에 들리던 틱-틱 소리는 지금 생각해도 사람 손가락 소리 같습니다.',
       },
       {
-        author: '서민수',
+        author: '박민수',
         date: '1999-11-05 01:02',
         text: '맞습니다. 그 구간은 **전파·자료실**에서 직접 들어보시면 됩니다. 7월 15일치와 7월 22일치는 속도부터 완전히 다릅니다.',
       },
@@ -83,7 +83,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '호출 시그널 비교표',
     category: '자료',
     lastEdited: '1999-12-10 11:20',
-    editor: '서민수',
+    editor: '박민수',
     body: `1992년 8월 당국은 [[incident_1143|1143 kHz]] 방송의 시작음이 북한 난수방송 혼선이라고 발표했으나, 국내 방송 아카이브 동호인들의 채보 결과 완전히 다른 결론이 나왔다.
 
 | 구분 | 음계 진행 | 길이 | 비고 |
@@ -130,7 +130,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '령하저수지',
     category: '장소',
     lastEdited: '1999-12-18 14:05',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:ryeongha_reservoir|령하저수지}}는 령하산 중턱 아래에 자리한 농업·식수 겸용 저수지다. 1992년 7월 초 집중호우와 [[person_oh|오병철]] 군수 치하의 {{clue:evt_blasting|무허가 발파}} 공사 직후, 제방 인근에서 무지갯빛 기름띠와 매캐한 약품 냄새가 목격되었다.
 
 주민들은 이를 단순 공사 차량 유출로 여겼으나, **문서함**의 수질 검사표(D-03)를 보면 1983년과 1992년 두 차례 모두 일반 경유가 아닌 **{{clue:equip_pcb|변압기 냉각제(PCB)}}** 계열 오염물질이 검출됐다.
@@ -142,7 +142,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '1983년 령하 이상 증상 소동',
     category: '사건',
     lastEdited: '1999-12-14 09:50',
-    editor: '서민수',
+    editor: '박민수',
     body: `1983년 3월~9월 사이 령하저수지 하류 주민 37명이 원인 불명의 **두통, 귀 울림(이명), 피부 발진**을 호소했던 사건. 당시 군청은 *"여름철 수인성 유행병 및 심리적 요인"*으로 발표했고 중앙 언론에는 보도되지 않았다.
 
 하지만 당시 보건지소에서 근무했던 [[person_kim|김순희]] 간호조무사의 개인 수첩(문서함 D-04)에 따르면, 증상 발현 시기는 **령하산 지하 배수 시험 방류일**과 2~3일 간격으로 정확히 일치했다.
@@ -154,7 +154,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '목련 사업 (제3기상보안망)',
     category: '비밀사업',
     lastEdited: '1999-12-22 21:08',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:evt_magnolia|목련 사업}}은 1979년부터 1983년까지 옛 내무부 특수통신단과 기상·환경 계측 부서가 합동으로 추진한 비공개 사업이다.
 
 ### 표면 목적 vs 실제 목적
@@ -197,7 +197,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '장태식',
     category: '인물',
     lastEdited: '1999-12-19 16:22',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:jang_taesik|장태식}} (1939년생). 1960년대 육군 통신병 출신의 설비 기술자.
 
 - **1981~1983**: 하청 토목·설비 반장으로 [[magnolia_project|목련 사업]] 지하 공사에 참여했다. 1983년 10월 [[person_kwon|권오성]]의 지시로 B2 방화문을 직접 용접·봉쇄한 장본인이기도 하다.
@@ -212,8 +212,8 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '박도현',
     category: '인물',
     lastEdited: '1999-12-20 18:00',
-    editor: '서민수',
-    body: `{{clue:park_dohyeon|박도현}} (1973년생). {{clue:seo_minsu|서민수}}의 친동생. 1992년 당시 서울 소재 대학 통신공학과 1학년이자 **한울통신 전파연구회** 최연소 에이스였다.
+    editor: '박민수',
+    body: `{{clue:park_dohyeon|박도현}} (1973년생). {{clue:seo_minsu|박민수}}의 친동생. 1992년 당시 서울 소재 대학 통신공학과 1학년이자 **한울통신 전파연구회** 최연소 에이스였다.
 
 - **호출부호**: **{{clue:code_hl0dhy|HL0-DHY}}**
 - **1992-07-20**: 3소자 {{clue:equip_yagi|지향성 안테나}}와 테이프 잡음 필터로 7월 15~20일 녹음본의 무음 구간에서 장태식의 미세한 CW 신호를 최초로 분리해 냈다.
@@ -223,11 +223,11 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'person_seo',
-    title: '서민수',
+    title: '박민수',
     category: '인물',
     lastEdited: '1999-12-26 22:10',
-    editor: '서민수',
-    body: `{{clue:seo_minsu|서민수}} (1969년생). [[person_park|박도현]]의 형이자 본 위키 **령하 기록보관소**의 최초 개설자.
+    editor: '박민수',
+    body: `{{clue:seo_minsu|박민수}} (1969년생). [[person_park|박도현]]의 형이자 본 위키 **령하 기록보관소**의 최초 개설자.
 
 서울 {{clue:origin_seoul|서울 영등포}}(국번 \`02\`)에서 직장 생활을 하며 7년간 **한울통신** 백업, 관공서 사본, 현장 사진을 모았다.
 
@@ -238,7 +238,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '정해강',
     category: '인물',
     lastEdited: '1999-12-17 15:44',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:jeong_haegang|정해강}} (1962년생). 1992년 당시 체신부 전파감리관.
 
 표면상으로는 1992년 8월 사건을 "{{clue:evt_nk_cover|대남 난수 혼선}}"으로 종결한 보고서의 작성자다. 이 때문에 한동안 은폐 공범으로 의심받았다.
@@ -250,7 +250,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '윤서연',
     category: '인물',
     lastEdited: '1999-12-23 23:05',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:yun_seoyeon|윤서연}} (1959년생). 1983년 [[magnolia_project|목련 사업]]의 계약직 아나운서 겸 문서 기록원. 1992년 1143 kHz 방송에서 들린 **차분한 여성 목소리의 주인**이다.
 
 1983년 가을, 사업부의 {{clue:evt_embezzlement|공금 횡령}}과 {{clue:equip_pcb|변압기 냉각제(PCB)}} 유출 은폐를 알게 되어 **{{clue:equip_ledger|목련 원부}}**를 복사해 외부에 넘기려 했다.
@@ -265,7 +265,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '권오성',
     category: '인물',
     lastEdited: '1999-12-21 12:30',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:kwon_oseong|권오성}} (1944년생). 1983년 [[magnolia_project|목련 사업]] 총괄 실장. 1992년에는 중앙 통신·보안 계통의 고위 자문관으로 재직하고 있었다.
 
 1983년 감사 직전 **{{clue:evt_fake_demo|허위 철거}}**를 지시했고, 1992년 7월 정해강의 보고를 받자마자 대선 직전 정치적 파장을 막기 위해 **"{{clue:evt_nk_cover|대남 난수 혼선}}"**으로 재분류하고 현장 통제와 봉쇄를 지시한 핵심 인물이다.
@@ -277,17 +277,17 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '김순희',
     category: '인물',
     lastEdited: '1999-12-12 10:15',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:kim_soonhee|김순희}}. 령하 보건지소에서 1978년부터 1995년까지 근무한 간호조무사.
 
-군청이 두 차례 모두 공식 의무 기록을 회수·폐기했을 때, 개인 노트에 날짜·마을 구역·증상(두통·이명·피부 발진)을 필사해 보관했다. 1998년 서민수에게 사본을 건네며 *"산 위에서 기름 냄새가 내려오는 날이면 어김없이 귀가 울었다"*고 증언했다.`,
+군청이 두 차례 모두 공식 의무 기록을 회수·폐기했을 때, 개인 노트에 날짜·마을 구역·증상(두통·이명·피부 발진)을 필사해 보관했다. 1998년 박민수에게 사본을 건네며 *"산 위에서 기름 냄새가 내려오는 날이면 어김없이 귀가 울었다"*고 증언했다.`,
   },
   {
     id: 'person_oh',
     title: '오병철',
     category: '인물',
     lastEdited: '1999-12-12 10:30',
-    editor: '서민수',
+    editor: '박민수',
     body: `{{clue:mayor_oh|오병철}}. 1992년 당시 {{clue:ryeongha_gun|령하군}} 군수.
 
 지역 골재업자와 결탁해 1992년 7월 초 중계소 능선 하부에서 **{{clue:evt_blasting|무허가 발파}}** 공사를 강행했다. 이 진동이 집중호우와 겹치면서 은폐돼 있던 지하 B2 냉각제 탱크와 방화문이 무너지는 직접적인 방아쇠가 됐다.
@@ -299,8 +299,8 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '비공개 분류: 0217 디렉터리',
     category: '제한문서',
     lastEdited: '1999-12-26 22:02',
-    editor: '서민수',
-    body: `암호가 확인되었습니다. 서민수가 마지막으로 숨겨 둔 **{{clue:equip_ledger|목련 원부}}** 메모와 [[b3_record|지하 B3 구역]] 연결 단서입니다.
+    editor: '박민수',
+    body: `암호가 확인되었습니다. 박민수가 마지막으로 숨겨 둔 **{{clue:equip_ledger|목련 원부}}** 메모와 [[b3_record|지하 B3 구역]] 연결 단서입니다.
 
 ### 목련 원부 은닉 메모 (박도현의 7월 29~30일 CW 요약)
 > "원본 마이크로필름은 B2 금고가 아님. 1983년 10월 윤서연이 정해강에게 보내기 직전 **령하산 4번 커브 석축 내부 방수통**에 넣은 것으로 추정. B2 바닥 철판 아래에 **[[b3_record|B3 구역]]**으로 내려가는 별도 사다리가 존재한다."
@@ -321,7 +321,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     title: '지하 B3 구역 (비공개)',
     category: '제한문서',
     lastEdited: '1999-12-26 22:08',
-    editor: '서민수',
+    editor: '박민수',
     unlockChapter: 4,
     body: `공식 설계도 및 1983년 철거 보고서 어디에도 기록되지 않은 **{{clue:b3_vault|지하 B3 구역}}**.
 
@@ -342,12 +342,12 @@ export const WIKI_ARTICLES: WikiArticle[] = [
 
 | 일시 | 계정 | 회선 지역 국번 | 작업 내용 |
 |---|---|---|---|
-| 1999-12-25 19:40 | seo_ms | **{{clue:origin_seoul|서울 영등포}} (02-674-****)** | 사건 개요·인물 문서 갱신 |
-| 1999-12-26 22:08 | seo_ms | 서울 영등포 (02-674-****) | 0217 디렉터리 및 B3 문서 작성 |
-| 1999-12-26 22:14 | seo_ms | 서울 영등포 (02-674-****) | 플레이어에게 아카이브 백업 전송 |
+| 1999-12-25 19:40 | park_ms | **{{clue:origin_seoul|서울 영등포}} (02-674-****)** | 사건 개요·인물 문서 갱신 |
+| 1999-12-26 22:08 | park_ms | 서울 영등포 (02-674-****) | 0217 디렉터리 및 B3 문서 작성 |
+| 1999-12-26 22:14 | park_ms | 서울 영등포 (02-674-****) | 플레이어에게 아카이브 백업 전송 |
 | **{{clue:date_1999_1230|1999-12-30 02:18}}** | **guest_033** | **{{clue:code_area_033|033}}-741-**** (령하군)** | **대문 경고문 삽입, 수직구 좌표 {{clue:evt_wiki_wipe|문서 무단 삭제}}** |
 
-※ **주의**: \`033-741\` 국번은 1999년 당시 강원도 령하군 읍내 및 중계소 인입 회선 대역이다. 서울에 살던 서민수가 왜, 혹은 **누가 대신** 그 시각에 령하군에서 접속했는지는 확인되지 않았다.
+※ **주의**: \`033-741\` 국번은 1999년 당시 강원도 령하군 읍내 및 중계소 인입 회선 대역이다. 서울에 살던 박민수가 왜, 혹은 **누가 대신** 그 시각에 령하군에서 접속했는지는 확인되지 않았다.
 
 ※ 마지막으로 **1992-08-02 02:29:10**의 기록:
 > *"1992년 8월 2일. 수신을 확인했습니다. 다음 정기 확인은… **{{clue:date_2000_0101|2000-01-01 02:17}}**입니다."*

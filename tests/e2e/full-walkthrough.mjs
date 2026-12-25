@@ -81,7 +81,7 @@ const CHAPTER_ANSWERS = [
   {
     ch: 6,
     answers: [
-      ['위키 개설자', '서민수'],
+      ['위키 개설자', '박민수'],
       ['원래 접속지', '서울 영등포'],
       ['삭제 일시', '1999-12-30 02:18'],
       ['접속 국번', '033'],
@@ -168,7 +168,7 @@ async function run() {
     await page.getByRole('button', { name: '다음 →' }).click()
     await page.getByText('공식 결론: “북한 대남 난수 혼선”').waitFor()
     await page.getByRole('button', { name: '다음 →' }).click()
-    await page.getByText('7년 뒤, 형 서민수가 남긴 백업').waitFor()
+    await page.getByText('7년 뒤, 형 박민수가 남긴 백업').waitFor()
     await page.getByRole('button', { name: '다음 →' }).click()
     await page.getByText('수신된 의뢰: 버디톡 99 · 이수진 기자').waitFor()
     await page.getByRole('button', { name: /데스크탑 접속/ }).click()
@@ -183,7 +183,7 @@ async function run() {
     // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
     await page.locator('.wiki-tab', { hasText: '토론' }).click()
-    await page.getByText('HL0-KSM (서민수)').waitFor()
+    await page.getByText('HL0-PMS (박민수)').waitFor()
     await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
     await page.getByText(/033-741/).click() // collects 033, 1999-12-30, wiki wipe
 
@@ -298,7 +298,7 @@ async function run() {
 
     // 7. Complete Relationship Tree (7/7) using collected person clues
     // Collect any remaining person clues first from wiki/docs (ensure all 7 collected)
-    const wikiPersonPages = ['장태식', '박도현', '서민수', '정해강', '윤서연', '권오성', '김순희', '오병철']
+    const wikiPersonPages = ['장태식', '박도현', '박민수', '정해강', '윤서연', '권오성', '김순희', '오병철']
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
     for (const name of wikiPersonPages) {
       await page.locator('.wiki-nav-item', { hasText: name }).click()

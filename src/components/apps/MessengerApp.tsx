@@ -67,7 +67,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm2',
         time: '23:40',
         sender: 'sujin',
-        text: '안녕하십니까. 지역 신문사 사회부 이수진 기자입니다. 의뢰하신 서민수 씨 백업 자료의 공동 검증을 맡게 되었습니다. 잘 부탁드립니다.',
+        text: '안녕하십니까. 지역 신문사 사회부 이수진 기자입니다. 의뢰하신 박민수 씨 백업 자료의 공동 검증을 맡게 되었습니다. 잘 부탁드립니다.',
         unlocked: true,
       },
       {

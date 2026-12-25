@@ -73,7 +73,7 @@ export const EndingOverlay: React.FC<EndingOverlayProps> = ({
               </li>
               <li>
                 <strong>1999년 12월 30일 02:18의 ‘033’ 접속</strong> — 령하군 다이얼업 회선에서 위키를 지운 자는
-                진실에 닿은 서민수였는가, 권오성 측인가, 아니면 아직 1143 kHz를 듣고 있는 제3자인가?
+                진실에 닿은 박민수였는가, 권오성 측인가, 아니면 아직 1143 kHz를 듣고 있는 제3자인가?
               </li>
             </ol>
           </div>
