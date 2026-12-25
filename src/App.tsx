@@ -17,7 +17,7 @@ import { WindowFrame } from './components/WindowFrame'
 import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from './data/clues'
 import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
-import type { AppId, DisplayMode, GameSave, GameSettings, SaveSlotRecord, WindowState } from './types'
+import type { AppId, DisplayMode, GameSave, GameSettings, ReportRefLink, SaveSlotRecord, WindowState } from './types'
 import { retroAudio } from './utils/audio'
 import {
   ALL_APP_IDS,
@@ -64,6 +64,9 @@ export default function App() {
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(INITIAL_WINDOWS)
   const [activeApp, setActiveApp] = useState<AppId>('messenger')
   const [wikiArticleId, setWikiArticleId] = useState<string>('main')
+  const [focusDocId, setFocusDocId] = useState<string | null>(null)
+  const [focusPostId, setFocusPostId] = useState<string | null>(null)
+  const [mediaFocusTab, setMediaFocusTab] = useState<string | null>(null)
   const [startOpen, setStartOpen] = useState(false)
   const [showPauseMenu, setShowPauseMenu] = useState(false)
   const [showOptions, setShowOptions] = useState(false)
@@ -79,6 +82,7 @@ export default function App() {
     () => save.unlockedApps ?? ALL_APP_IDS,
     [save.unlockedApps]
   )
+  const currentChapter = Math.min(REPORT_CHAPTERS.length, save.solvedChapters.length + 1)
 
   // Global ESC key: close top-most modal or toggle centered Pause Menu in-game
   useEffect(() => {
@@ -291,6 +295,28 @@ export default function App() {
     )
   }, [])
 
+  const handleJumpRef = useCallback(
+    (ref: ReportRefLink) => {
+      retroAudio.playClick()
+      setSave((prev) => {
+        const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
+        if (curUnlocked.includes(ref.app)) return prev
+        return { ...prev, unlockedApps: [...curUnlocked, ref.app] }
+      })
+      if (ref.app === 'wiki' && ref.targetId) {
+        navigateWiki(ref.targetId)
+      } else if (ref.app === 'docs' && ref.targetId) {
+        setFocusDocId(ref.targetId)
+      } else if (ref.app === 'bbs' && ref.targetId) {
+        setFocusPostId(ref.targetId)
+      } else if (ref.app === 'media' && ref.targetId) {
+        setMediaFocusTab(ref.targetId)
+      }
+      focusWindow(ref.app)
+    },
+    [focusWindow, navigateWiki]
+  )
+
   const unlockWiki = useCallback(
     (id: string) => {
       setSave((prev) =>
@@ -418,6 +444,9 @@ export default function App() {
     setSave(fresh)
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
+    setFocusDocId(null)
+    setFocusPostId(null)
+    setMediaFocusTab(null)
     setActiveApp('messenger')
     setMessengerPinged(false)
     setShowEnding(false)
@@ -463,6 +492,9 @@ export default function App() {
     setSave({ ...rec.data, started: true })
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
+    setFocusDocId(null)
+    setFocusPostId(null)
+    setMediaFocusTab(null)
     setShowSaveLoad('none')
     setShowPauseMenu(false)
     setShowEnding(false)
@@ -622,6 +654,7 @@ export default function App() {
                 visitedWiki={save.visitedWiki}
                 unlockedWiki={save.unlockedWiki}
                 solvedChapters={save.solvedChapters}
+                currentChapter={currentChapter}
                 onCollectClue={collectClue}
                 onUnlockWiki={unlockWiki}
               />
@@ -641,7 +674,10 @@ export default function App() {
               <BbsApp
                 collectedClues={save.collectedClues}
                 solvedChapters={save.solvedChapters}
+                currentChapter={currentChapter}
                 readBbs={save.readBbs}
+                focusPostId={focusPostId}
+                onSelectPost={setFocusPostId}
                 onCollectClue={collectClue}
                 onMarkRead={markBbsRead}
               />
@@ -662,6 +698,9 @@ export default function App() {
                 collectedClues={save.collectedClues}
                 unlockedDocs={save.unlockedDocs}
                 readDocs={save.readDocs}
+                currentChapter={currentChapter}
+                focusDocId={focusDocId}
+                onSelectDoc={setFocusDocId}
                 onCollectClue={collectClue}
                 onUnlockDoc={unlockDoc}
                 onMarkRead={markDocRead}
@@ -679,7 +718,13 @@ export default function App() {
               onMove={(x, y) => moveWindow('media', x, y)}
               onResize={(x, y, w, h) => resizeWindow('media', x, y, w, h)}
             >
-              <MediaApp collectedClues={save.collectedClues} onCollectClue={collectClue} />
+              <MediaApp
+                collectedClues={save.collectedClues}
+                currentChapter={currentChapter}
+                focusTab={mediaFocusTab}
+                onTabChange={setMediaFocusTab}
+                onCollectClue={collectClue}
+              />
             </WindowFrame>
 
             <WindowFrame
@@ -698,11 +743,13 @@ export default function App() {
                 draftAnswers={save.draftAnswers}
                 solvedBlanks={save.solvedBlanks}
                 solvedChapters={save.solvedChapters}
+                currentChapter={currentChapter}
                 relationAnswers={save.relationAnswers}
                 solvedRelations={save.solvedRelations}
                 onUpdateDraft={updateDraft}
                 onVerifyChapter={verifyChapter}
                 onUpdateRelation={updateRelation}
+                onJumpRef={handleJumpRef}
                 onTriggerEnding={() => setShowEnding(true)}
               />
             </WindowFrame>

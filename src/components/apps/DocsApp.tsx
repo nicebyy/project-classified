@@ -7,6 +7,9 @@ interface DocsAppProps {
   collectedClues: string[]
   unlockedDocs: string[]
   readDocs: string[]
+  currentChapter: number
+  focusDocId?: string | null
+  onSelectDoc?: (id: string) => void
   onCollectClue: (id: string) => void
   onUnlockDoc: (id: string) => void
   onMarkRead: (id: string) => void
@@ -18,6 +21,9 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   collectedClues,
   unlockedDocs,
   readDocs,
+  currentChapter,
+  focusDocId,
+  onSelectDoc,
   onCollectClue,
   onUnlockDoc,
   onMarkRead,
@@ -27,13 +33,20 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   const [pwInput, setPwInput] = useState('')
   const [pwErr, setPwErr] = useState('')
 
-  const list = useMemo(
-    () => (cat === '전체' ? OFFICIAL_DOCS : OFFICIAL_DOCS.filter((d) => d.category === cat)),
-    [cat]
+  const visibleAll = useMemo(
+    () => OFFICIAL_DOCS.filter((d) => (d.minChapter ?? 1) <= currentChapter),
+    [currentChapter]
   )
+  const hiddenCount = OFFICIAL_DOCS.length - visibleAll.length
+
+  const list = useMemo(
+    () => (cat === '전체' ? visibleAll : visibleAll.filter((d) => d.category === cat)),
+    [cat, visibleAll]
+  )
+  const effectiveId = focusDocId && visibleAll.some((d) => d.id === focusDocId) ? focusDocId : selectedId
   const doc = useMemo(
-    () => OFFICIAL_DOCS.find((d) => d.id === selectedId) || OFFICIAL_DOCS[0],
-    [selectedId]
+    () => visibleAll.find((d) => d.id === effectiveId) || visibleAll[0] || OFFICIAL_DOCS[0],
+    [visibleAll, effectiveId]
   )
 
   const isLocked = doc.password !== undefined && !unlockedDocs.includes(doc.id)
@@ -41,6 +54,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   const handleSelect = (id: string) => {
     retroAudio.playClick()
     setSelectedId(id)
+    onSelectDoc?.(id)
     setPwInput('')
     setPwErr('')
     onMarkRead(id)
@@ -77,6 +91,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
             {c}
           </button>
         ))}
+        <span className="docs-tb-count">공개 {visibleAll.length}/{OFFICIAL_DOCS.length}</span>
       </div>
 
       <div className="docs-layout">
@@ -102,6 +117,12 @@ export const DocsApp: React.FC<DocsAppProps> = ({
               </button>
             )
           })}
+          {hiddenCount > 0 && (
+            <div className="locked-batch-note">
+              🔒 미공개 문서 {hiddenCount}건<br />
+              (보고서 장 완료 시 순차 해금)
+            </div>
+          )}
         </aside>
 
         <main className="docs-viewer">

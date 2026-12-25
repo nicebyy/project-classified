@@ -112,18 +112,14 @@ describe('데이터 무결성 & 참조 검증', () => {
 })
 
 describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증', () => {
-  it('1장 → 6장 진행 시 각 장에 필요한 모든 단서가 해당 장 완료 전 수집 가능해야 한다', () => {
+  it('1장 → 6장 진행 시 각 장에 필요한 모든 단서가 해당 장 공개 범위(minChapter) 안에서 수집 가능해야 한다', () => {
     const solvedChapters = new Set<number>()
-    const collectAccessibleClues = () => {
+    const collectAccessibleClues = (currentChapter: number) => {
       const found = new Set<string>(STARTER_CLUE_IDS)
 
-      // Always collectible via Media/Radio/Map/Photos/Wiki Diff/Chime
+      // Always collectible via Radio Widget / Media Logs / Wiki Diff
       found.add('code_4note') // radio widget chime
       found.add('evt_telemetry') // decoder badge
-      found.add('coord_e7') // 3-post triangulation
-      found.add('vent_shaft') // 3-post triangulation
-      found.add('b2_control') // cutaway B2
-      found.add('b3_vault') // cutaway B3
       found.add('date_0715') // broadcast log click
       found.add('date_0722')
       found.add('date_0729')
@@ -135,22 +131,32 @@ describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증
       found.add('date_1999_1230')
       found.add('evt_wiki_wipe')
 
-      for (const s of MORSE_SAMPLES) if (s.clueId) found.add(s.clueId)
-      for (const ph of PHOTO_RECORDS) if (ph.clueId) found.add(ph.clueId)
+      // Media Morse / Map / Cutaway / Photos unlock at Ch4
+      if (currentChapter >= 4) {
+        found.add('coord_e7')
+        found.add('vent_shaft')
+        found.add('b2_control')
+        found.add('b3_vault')
+        for (const s of MORSE_SAMPLES) if (s.clueId) found.add(s.clueId)
+        for (const ph of PHOTO_RECORDS) if (ph.clueId) found.add(ph.clueId)
+      }
 
-      // Wiki articles accessible at current solvedChapters (assuming player finds password 0217)
+      // Wiki articles visible & unlocked at current chapter
       for (const a of WIKI_ARTICLES) {
+        if ((a.minChapter ?? 1) > currentChapter) continue
         if (a.unlockChapter !== undefined && !solvedChapters.has(a.unlockChapter)) continue
         for (const cid of extractClueTokens(a.body)) found.add(cid)
         for (const cid of a.autoClues || []) found.add(cid)
       }
-      // BBS posts accessible at current solvedChapters
+      // BBS posts visible & unlocked at current chapter
       for (const p of BBS_POSTS) {
+        if ((p.minChapter ?? 1) > currentChapter) continue
         if (p.unlockChapter !== undefined && !solvedChapters.has(p.unlockChapter)) continue
         for (const cid of extractClueTokens(p.body)) found.add(cid)
       }
-      // Official docs (assuming player finds 0217 from BBS #12 / Doc #12)
+      // Official docs visible & unlocked at current chapter (assuming player finds password 0217)
       for (const d of OFFICIAL_DOCS) {
+        if ((d.minChapter ?? 1) > currentChapter) continue
         if (d.unlockChapter !== undefined && !solvedChapters.has(d.unlockChapter)) continue
         for (const cid of extractClueTokens(d.body)) found.add(cid)
       }
@@ -159,12 +165,14 @@ describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증
 
     // Verify password 0217 is discoverable before unlocking password-gated items
     const initialBbsAndDocs =
-      BBS_POSTS.filter((p) => !p.unlockChapter).map((p) => p.body).join('\n') +
-      OFFICIAL_DOCS.filter((d) => !d.password).map((d) => d.body).join('\n')
+      BBS_POSTS.filter((p) => !p.unlockChapter && (p.minChapter ?? 1) <= 2).map((p) => p.body).join('\n') +
+      OFFICIAL_DOCS.filter((d) => !d.password && (d.minChapter ?? 1) <= 2).map((d) => d.body).join('\n') +
+      REPORT_CHAPTERS.filter((c) => c.id <= 2).map((c) => c.hint).join('\n')
     expect(initialBbsAndDocs).toContain('0217')
 
     for (const ch of REPORT_CHAPTERS) {
-      const accessible = collectAccessibleClues()
+      const currentChapter = Math.min(REPORT_CHAPTERS.length, solvedChapters.size + 1)
+      const accessible = collectAccessibleClues(currentChapter)
       for (const b of ch.blanks) {
         const canSolve = b.acceptedClueIds.some((cid) => accessible.has(cid))
         expect(canSolve, `Ch${ch.id} 빈칸 ${b.id} 단서 수집 불가!`).toBe(true)
@@ -173,18 +181,43 @@ describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증
     }
 
     // Verify all 7 relationship tree clues are collectible after completing chapters
-    const allAccessible = collectAccessibleClues()
+    const allAccessible = collectAccessibleClues(REPORT_CHAPTERS.length)
     for (const rel of RELATION_SLOTS) {
       expect(allAccessible.has(rel.clueId), `관계도 ${rel.id} (${rel.clueId}) 수집 불가`).toBe(true)
     }
   })
 
-  it('모든 챕터 unlocksMailId 및 unlockChapter 참조가 유효해야 한다', () => {
+  it('모든 챕터 unlocksMailId, unlockChapter 및 recommendedRefs 참조가 유효해야 한다', () => {
     const mailIds = new Set(INITIAL_MAILS.map((m) => m.id))
     const chIds = new Set(REPORT_CHAPTERS.map((c) => c.id))
+    const wikiIds = new Set(WIKI_ARTICLES.map((a) => a.id))
+    const bbsIds = new Set(BBS_POSTS.map((p) => p.id))
+    const docIds = new Set(OFFICIAL_DOCS.map((d) => d.id))
+    const mediaTabs = new Set(['logs', 'morse', 'map', 'photos'])
+
     for (const ch of REPORT_CHAPTERS) {
       if (ch.unlocksMailId) {
         expect(mailIds.has(ch.unlocksMailId), `존재하지 않는 메일: ${ch.unlocksMailId}`).toBe(true)
+      }
+      for (const ref of ch.recommendedRefs || []) {
+        if (ref.app === 'wiki' && ref.targetId) {
+          expect(wikiIds.has(ref.targetId), `Ch${ch.id} 위키 링크 없음: ${ref.targetId}`).toBe(true)
+          const art = WIKI_ARTICLES.find((a) => a.id === ref.targetId)!
+          expect((art.minChapter ?? 1) <= ch.id, `Ch${ch.id}에서 아직 안 열린 위키 링크: ${ref.targetId}`).toBe(true)
+        }
+        if (ref.app === 'bbs' && ref.targetId) {
+          expect(bbsIds.has(ref.targetId), `Ch${ch.id} BBS 링크 없음: ${ref.targetId}`).toBe(true)
+          const post = BBS_POSTS.find((p) => p.id === ref.targetId)!
+          expect((post.minChapter ?? 1) <= ch.id, `Ch${ch.id}에서 아직 안 열린 BBS 링크: ${ref.targetId}`).toBe(true)
+        }
+        if (ref.app === 'docs' && ref.targetId) {
+          expect(docIds.has(ref.targetId), `Ch${ch.id} 문서 링크 없음: ${ref.targetId}`).toBe(true)
+          const doc = OFFICIAL_DOCS.find((d) => d.id === ref.targetId)!
+          expect((doc.minChapter ?? 1) <= ch.id, `Ch${ch.id}에서 아직 안 열린 문서 링크: ${ref.targetId}`).toBe(true)
+        }
+        if (ref.app === 'media' && ref.targetId) {
+          expect(mediaTabs.has(ref.targetId), `Ch${ch.id} 잘못된 미디어 탭: ${ref.targetId}`).toBe(true)
+        }
       }
     }
     for (const m of INITIAL_MAILS) {

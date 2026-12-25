@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { CLUE_MAP, CLUES } from '../../data/clues'
 import { RELATION_SLOTS, REPORT_CHAPTERS } from '../../data/reports'
-import type { ClueCategory, ReportBlank } from '../../types'
+import type { ClueCategory, ReportBlank, ReportRefLink } from '../../types'
 import { retroAudio } from '../../utils/audio'
 
 interface ReportAppProps {
@@ -9,11 +9,13 @@ interface ReportAppProps {
   draftAnswers: Record<string, string>
   solvedBlanks: string[]
   solvedChapters: number[]
+  currentChapter: number
   relationAnswers: Record<string, string>
   solvedRelations: string[]
   onUpdateDraft: (blankId: string, value: string) => void
   onVerifyChapter: (chapterId: number) => { newlySolved: number; completed: boolean }
   onUpdateRelation: (slotId: string, clueLabel: string) => boolean
+  onJumpRef: (ref: ReportRefLink) => void
   onTriggerEnding: () => void
 }
 
@@ -22,11 +24,13 @@ export const ReportApp: React.FC<ReportAppProps> = ({
   draftAnswers,
   solvedBlanks,
   solvedChapters,
+  currentChapter,
   relationAnswers,
   solvedRelations,
   onUpdateDraft,
   onVerifyChapter,
   onUpdateRelation,
+  onJumpRef,
   onTriggerEnding,
 }) => {
   const [mode, setMode] = useState<'chapters' | 'relations'>('chapters')
@@ -69,10 +73,10 @@ export const ReportApp: React.FC<ReportAppProps> = ({
       setActiveBlankId(null)
     } else if (res.newlySolved > 0) {
       retroAudio.playSuccess()
-      setFeedback(`✓ ${res.newlySolved}개 항목이 확인되었습니다! 남은 빈칸을 계속 채워보세요.`)
+      setFeedback(`✓ ${res.newlySolved}개 항목이 맞았습니다! 남은 빈칸을 계속 채워보세요.`)
     } else {
       retroAudio.playError()
-      setFeedback('아직 일치하는 새 항목이 없습니다. 문서나 힌트를 다시 확인해 보세요.')
+      setFeedback('아직 새로 맞은 항목이 없습니다. 아래 [이번 장 필수 자료]나 힌트를 확인해 보세요.')
     }
   }
 
@@ -125,11 +129,13 @@ export const ReportApp: React.FC<ReportAppProps> = ({
             {REPORT_CHAPTERS.map((ch) => {
               const solvedCount = ch.blanks.filter((b) => solvedBlanks.includes(b.id)).length
               const done = solvedChapters.includes(ch.id)
+              const locked = ch.id > currentChapter
               return (
                 <button
                   key={ch.id}
                   type="button"
-                  className={`report-ch-btn ${ch.id === chapter.id ? 'is-active' : ''} ${done ? 'is-done' : ''}`}
+                  disabled={locked}
+                  className={`report-ch-btn ${ch.id === chapter.id ? 'is-active' : ''} ${done ? 'is-done' : ''} ${locked ? 'is-locked' : ''}`}
                   onClick={() => {
                     retroAudio.playClick()
                     setActiveChId(ch.id)
@@ -139,10 +145,12 @@ export const ReportApp: React.FC<ReportAppProps> = ({
                   }}
                 >
                   <div className="report-ch-top">
-                    <span>{done ? '✅' : '☐'} 제{ch.id}장</span>
-                    <span className="report-ch-count">{solvedCount}/{ch.blanks.length}</span>
+                    <span>{done ? '✅' : locked ? '🔒' : '▶'} 제{ch.id}장</span>
+                    <span className="report-ch-count">{locked ? '대기' : `${solvedCount}/${ch.blanks.length}`}</span>
                   </div>
-                  <div className="report-ch-title">{ch.title.replace(/^제\d장:\s*/, '')}</div>
+                  <div className="report-ch-title">
+                    {locked ? '이전 장 완료 시 공개' : ch.title.replace(/^제\d장:\s*/, '')}
+                  </div>
                 </button>
               )
             })}
@@ -160,8 +168,29 @@ export const ReportApp: React.FC<ReportAppProps> = ({
               </div>
 
               <div className="report-objective">
-                <strong>과제:</strong> {chapter.objective}
+                <strong>이번 장 목표:</strong> {chapter.objective}
               </div>
+
+              {chapter.recommendedRefs && chapter.recommendedRefs.length > 0 && (
+                <div className="chapter-refs">
+                  <div className="chapter-refs-label">📌 이번 장에서 볼 자료 (클릭 시 바로 이동):</div>
+                  <div className="chapter-refs-row">
+                    {chapter.recommendedRefs.map((ref, ri) => (
+                      <button
+                        key={ri}
+                        type="button"
+                        className="win98-btn chapter-ref-btn"
+                        onClick={() => {
+                          retroAudio.playClick()
+                          onJumpRef(ref)
+                        }}
+                      >
+                        ↗ {ref.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="report-paragraph">
                 {chapter.segments.map((seg, i) => {

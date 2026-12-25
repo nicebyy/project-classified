@@ -19,86 +19,86 @@ const CHAPTER_ANSWERS = [
   {
     ch: 1,
     answers: [
-      ['최초 송출일', '1992-07-14'],
-      ['발생 지역', '령하군'],
-      ['주파수', '1143 kHz'],
-      ['송출 길이', '13분'],
-      ['공식 결론', '대남 난수 혼선'],
-      ['시작 신호음', '4음 차임벨'],
-      ['1983년 사업명', '목련 사업'],
+      ['시작 날짜', '1992-07-14'],
+      ['마을 이름', '령하군'],
+      ['라디오 채널', '1143 kHz'],
+      ['방송 길이', '13분'],
+      ['정부 공식 해명', '북한 암호방송 혼선'],
+      ['시작 벨소리', '4음 차임벨'],
+      ['1983 비밀 사업', '목련 사업'],
     ],
   },
   {
     ch: 2,
     answers: [
-      ['1983 총괄자', '권오성'],
+      ['1983 책임자', '권오성'],
       ['철거 조작', '허위 철거'],
-      ['은폐된 비리', '공금 횡령'],
-      ['1992 령하군수', '오병철'],
+      ['감춘 비리', '공금 횡령'],
+      ['1992 군수', '오병철'],
       ['원인 공사', '무허가 발파'],
-      ['오염 장소', '령하저수지'],
-      ['검출 물질', '변압기 냉각제(PCB)'],
+      ['오염된 곳', '령하저수지'],
+      ['검출된 기름', '유독성 기름(냉각유)'],
     ],
   },
   {
     ch: 3,
     answers: [
-      ['전원 장치', '예비 UPS'],
+      ['보조 전원', '비상 보조 배터리'],
       ['지하 공간', '지하 B2 제어실'],
-      ['숫자의 정체', '상태 계측 보고'],
-      ['고립된 인물', '장태식'],
-      ['인원 01 시작일', '1992-07-15'],
-      ['송신 스위치', 'CW TEST 접점'],
+      ['숫자의 뜻', '지하 상태 자동 보고'],
+      ['갇힌 사람', '장태식'],
+      ['인원 01 날짜', '1992-07-15'],
+      ['수동 스위치', '비상 모스 버튼'],
       ['보낸 신호', '생존 신호'],
     ],
   },
   {
     ch: 4,
     answers: [
-      ['실종된 학생', '박도현'],
-      ['호출부호', 'HL0-DHY'],
-      ['수신 장비', '지향성 안테나'],
-      ['입산 실종일', '1992-07-21'],
-      ['지도 격자', 'E-7'],
-      ['숨겨진 출입구', '상부 보수 수직구'],
-      ['봉쇄 날짜', '1992-07-22'],
-      ['봉쇄 방식', '용접 봉쇄'],
+      ['실종 대학생', '박도현'],
+      ['동호회 별명', 'HL0-DHY'],
+      ['안테나 종류', '방향 찾는 안테나'],
+      ['실종 날짜', '1992-07-21'],
+      ['지도 칸', 'E-7'],
+      ['숲속 입구', '상부 보수 수직구'],
+      ['막은 날짜', '1992-07-22'],
+      ['막은 방식', '용접 봉쇄'],
     ],
   },
   {
     ch: 5,
     answers: [
-      ['감리관', '정해강'],
+      ['조사관', '정해강'],
       ['아나운서', '윤서연'],
-      ['숨겨진 장부', '목련 원부'],
-      ['검안서 사망일', '1983-11-12'],
-      ['음성 모듈명', 'ROM-83A'],
+      ['숨긴 장부', '목련 원부'],
+      ['사망 기록일', '1983-11-12'],
+      ['녹음 칩', '녹음 칩(ROM-83A)'],
       ['03 상승일', '1992-07-31'],
-      ['인원 코드', '03'],
-      ['마지막 CW 조각', '문밖 아님 아래 03'],
+      ['인원 숫자', '03'],
+      ['마지막 신호', '문밖 아님 아래 03'],
     ],
   },
   {
     ch: 6,
     answers: [
       ['위키 개설자', '박민수'],
-      ['원래 접속지', '서울 영등포'],
-      ['삭제 일시', '1999-12-30 02:18'],
-      ['접속 국번', '033'],
+      ['원래 지역', '서울 영등포'],
+      ['삭제 시각', '1999-12-30 02:18'],
+      ['지역번호', '033'],
       ['발생한 일', '문서 무단 삭제'],
-      ['9초 음성 내용', '다음 확인 2000년'],
-      ['예고된 일시', '2000-01-01 02:17'],
+      ['9초 음성', '다음 확인 2000년'],
+      ['예고된 시각', '2000-01-01 02:17'],
     ],
   },
 ]
 
 const RELATIONS = [
-  ['1983 목련 사업 총괄', '권오성'],
+  ['1983 목련 사업 책임자', '권오성'],
   ['1992 령하군수', '오병철'],
   ['1983 아나운서', '윤서연'],
-  ['1983 방화문 용접', '장태식'],
-  ['1992 체신부 감리관', '정해강'],
-  ['보건지소 간호조무사', '김순희'],
+  ['1983 문 용접', '장태식'],
+  ['1992 전파 조사관', '정해강'],
+  ['보건소 간호조무사', '김순희'],
   ['1992-07-21 실종', '박도현'],
 ]
 
@@ -225,99 +225,65 @@ async function run() {
     await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
     console.log('✓ BuddyTalk typewriter, next-goal banner & mouse window resize OK')
 
-    // 2. Wiki: Open via icon, collect a new clue -> unlocks BBS & Docs
+    // 2. Wiki (Ch1): Verify progressive gating — only 4 starter articles visible initially!
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
-    await page.locator('.wiki-nav-item', { hasText: '호출 시그널 비교표' }).click()
+    const ch1WikiCount = await page.locator('.wiki-nav-item').count()
+    assert.equal(ch1WikiCount, 4, `제1장 시작 시 위키는 4개 문서만 보여야 함 (현재 ${ch1WikiCount})`)
+    await page.locator('.wiki-sidebar .locked-batch-note', { hasText: '15건' }).waitFor()
+    await page.locator('.wiki-nav-item', { hasText: '시작 벨소리 비교표' }).click()
     await page.locator('.wiki-paper .clue-token', { hasText: '4음 차임벨' }).first().click()
     await page.locator('.desktop-icon', { hasText: '한울통신' }).waitFor()
     await page.locator('.desktop-icon', { hasText: '문서함' }).waitFor()
-    console.log('✓ Progressive unlock OK: clue collected → BBS & Docs revealed!')
+    console.log('✓ Progressive unlock OK: Ch1 wiki shows 4/19 docs, clue collected → BBS & Docs revealed!')
 
+    // Check Wiki main talk + diff
     await page.locator('.wiki-nav-item', { hasText: '령하 기록보관소' }).first().click()
     await page.locator('.wiki-tab', { hasText: '토론' }).click()
     await page.getByText('HL0-PMS (박민수)').waitFor()
     await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
     await page.getByText(/033-741/).click() // collects 033, 1999-12-30, wiki wipe
 
-    // Password-locked wiki article 0217
-    await page.locator('.wiki-nav-item', { hasText: '비공개 분류: 0217 디렉터리' }).click()
-    await page.getByText('제한된 위키 디렉터리').waitFor()
-    await page.locator('.lock-form input').fill('9999')
-    await page.locator('.lock-form button[type="submit"]').click()
-    await page.getByText('암호가 일치하지 않습니다').waitFor()
-    await page.locator('.lock-form input').fill('0217')
-    await page.locator('.lock-form button[type="submit"]').click()
-    await page.getByText('암호가 확인되었습니다').waitFor()
-
-    // Confirm b3_record is locked BEFORE Chapter 4
-    await page.locator('.wiki-nav-item', { hasText: '지하 B3 구역 (비공개)' }).click()
-    await page.getByText('보고서 검증 후 열람 가능').waitFor()
-    console.log('✓ Wiki Diff, password lock (reject wrong + accept 0217), and Ch4 gate OK')
-
-    // 3. BBS: Opening BBS unlocks Media app!
+    // 3. BBS (Ch1): Only 2 posts visible initially, opening unlocks Media app!
     await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
     await page.locator('.desktop-icon', { hasText: '전파·자료실' }).waitFor()
-    console.log('✓ Progressive unlock OK: BBS opened → Media app revealed!')
-    await page.locator('.bbs-prompt input').fill('mail')
-    await page.locator('.bbs-prompt input').press('Enter')
-    await page.locator('.bbs-row', { hasText: '손상/잠금: 제3장 후 복원' }).click()
-    await page.getByText('손상된 쪽지: 조사 보고서 제3장 완료 시 복원됩니다').waitFor()
-    await page.locator('.bbs-prompt input').fill('1')
-    await page.locator('.bbs-prompt input').press('Enter')
-    await page.getByText('아버지 다락방에 있던 82년 도로 측량 수첩 봤어').waitFor()
-    console.log('✓ BBS blue screen, CLI navigation, and Ch3 lock gate OK')
+    const ch1BbsCount = await page.locator('.bbs-row').count()
+    assert.equal(ch1BbsCount, 2, `제1장 시작 시 한울통신 전파연구는 2개 글만 보여야 함 (현재 ${ch1BbsCount})`)
+    await page.locator('.bbs-hidden-note', { hasText: '12건' }).waitFor()
+    console.log('✓ Progressive unlock OK: BBS Ch1 shows 2/14 posts → Media app revealed!')
 
-    // 4. Docs: Unlock doc_06 with 0217
+    // 4. Docs (Ch1): Only 1 doc visible initially!
     await page.locator('.desktop-icon', { hasText: '문서함' }).click()
-    await page.locator('.docs-cat-btn', { hasText: '목련사업' }).click()
-    await page.locator('.docs-list-item', { hasText: '내무-83-M01' }).click()
-    await page.getByText('폐기보류 문서 — 열람 암호 필요').waitFor()
-    await page.locator('.docs-viewer .lock-form input').fill('0217')
-    await page.locator('.docs-viewer .lock-form button[type="submit"]').click()
-    await page.getByText('실제 철거 인력 투입 0명').waitFor()
-    console.log('✓ Official Docs category filter and 0217 seal unlock OK')
+    const ch1DocCount = await page.locator('.docs-list-item').count()
+    assert.equal(ch1DocCount, 1, `제1장 시작 시 문서함은 1개만 보여야 함 (현재 ${ch1DocCount})`)
+    await page.locator('.docs-tb-count', { hasText: '공개 1/14' }).waitFor()
 
-    // 5. Media: Decoder, Morse (all 4 samples), Triangulation (3 posts), Photos (all 5 images)
+    // 5. Media (Ch1): Logs open, Morse/Map/Photos gated until Ch4!
     await page.locator('.desktop-icon', { hasText: '전파·자료실' }).click()
+    await page.locator('.media-tab', { hasText: '🔒 모스 소리 분석기 (4장)' }).click()
+    await page.getByText('제4장 자료 — 아직 열리지 않았습니다').waitFor()
+    await page.getByRole('button', { name: '숫자 로그 & 해독기로 돌아가기' }).click()
     await page.locator('.decoder-input').fill('0344')
     await page.getByRole('button', { name: '해독', exact: true }).click()
     await page.locator('.decoder-result', { hasText: '지하 B3 구역' }).waitFor()
+    console.log('✓ Media Ch1 gating OK: logs open, Morse/Map/Photos locked until Ch4!')
 
-    await page.locator('.media-tab', { hasText: 'CW 모스 분석기' }).click()
-    const decodeBtns = page.getByRole('button', { name: '해독 결과 보기' })
-    const dc = await decodeBtns.count()
-    assert.equal(dc, 4, 'CW 모스 샘플 4개여야 함')
-    for (let i = 0; i < dc; i++) {
-      await decodeBtns.first().click()
-    }
-    await page.getByText('B3 NOT US 03').waitFor()
+    // 6. Report: Complete ALL 6 chapters strictly in progressive unlock order!
+    await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
 
-    await page.locator('.media-tab', { hasText: '삼각측량 지도' }).click()
-    await page.locator('.post-btn-row button').nth(0).click()
-    await page.locator('.post-btn-row button').nth(1).click()
-    await page.locator('.post-btn-row button').nth(2).click()
-    await page.getByText('교차 완료! 격자').waitFor()
+    // Future chapters must be locked in Ch1
+    await page.locator('.report-ch-btn.is-locked', { hasText: '🔒 제2장' }).waitFor()
 
-    await page.locator('.media-tab', { hasText: '현장 사진' }).click()
-    const photoItems = page.locator('.photo-list-item')
-    const pc = await photoItems.count()
-    assert.equal(pc, 5, '현장 사진 5장이어야 함')
-    for (let i = 0; i < pc; i++) {
-      await photoItems.nth(i).click()
-      await page.waitForTimeout(120)
-      const ok = await page.locator('.archival-img').evaluate((img) => img.complete && img.naturalWidth > 0)
-      assert.equal(ok, true, `현장 사진 #${i + 1} 로딩 실패`)
-    }
-    console.log('✓ Media app (decoder, 4 Morse samples, 3-post triangulation, 5/5 photos loaded) OK')
-
-    // 6. Report: Complete ALL 6 chapters in order + test wrong answer rejection + verify mid-game unlocks
+    // Test clickable chapter reference jump link!
+    await page.locator('.chapter-ref-btn', { hasText: '위키: 시작 벨소리 비교표' }).click()
+    await page.locator('.wiki-article-title', { hasText: '시작 벨소리 비교표' }).waitFor()
+    console.log('✓ Report chapter jump link verified (Report → Wiki 시작 벨소리 비교표)!')
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
 
     // Test wrong answer rejected first in Ch1
-    await page.locator('.blank-slot', { hasText: '발생 지역' }).click()
+    await page.locator('.blank-slot', { hasText: '마을 이름' }).click()
     await page.locator('.picker-direct-row input').fill('엉뚱한지역')
     await page.getByRole('button', { name: '✓ 이 장 검증하기' }).click()
-    await page.getByText('아직 일치하는 새 항목이 없습니다').waitFor()
+    await page.getByText('아직 새로 맞은 항목이 없습니다').waitFor()
     await page.locator('.picker-direct-row input').fill('')
 
     for (const { ch, answers } of CHAPTER_ANSWERS) {
@@ -327,31 +293,91 @@ async function run() {
         await page.locator('.picker-direct-row input').fill(value)
       }
       await page.getByRole('button', { name: '✓ 이 장 검증하기' }).click()
-      await page.locator('.report-feedback', { hasText: ch === 6 ? '최종 조사 보고서 완성' : `제${ch}장 검증 완료` }).waitFor()
+      const expectedBanner = ch === 6 ? '최종 조사 보고서 완성' : `제${ch}장 완료!`
+      await page.locator('.report-feedback', { hasText: expectedBanner }).waitFor()
       console.log(`✓ Report Chapter ${ch}/6 verified`)
 
-      // Verify Chapter 3 unlocks BBS mail #2
+      // Ch1 solved -> Ch2 opens: test Docs doc_06 unlock with 0217!
+      if (ch === 1) {
+        await page.locator('.desktop-icon', { hasText: '문서함' }).click()
+        await page.locator('.docs-tb-count', { hasText: '공개 5/14' }).waitFor()
+        await page.locator('.docs-cat-btn', { hasText: '목련사업' }).click()
+        await page.locator('.docs-list-item', { hasText: '내무-83-M01' }).click()
+        await page.getByText('폐기보류 문서 — 열람 암호 필요').waitFor()
+        await page.locator('.docs-viewer .lock-form input').fill('0217')
+        await page.locator('.docs-viewer .lock-form button[type="submit"]').click()
+        await page.getByText('실제 철거 인원 0명').waitFor()
+        console.log('✓ Ch1→Ch2 unlock verified: Docs 5/14 open & doc_06 0217 seal unlocked!')
+        await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
+      }
+
+      // Ch3 solved -> Ch4 opens: Media Morse/Map/Photos & BBS 쪽지함 #2 정해강!
       if (ch === 3) {
         await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
         await page.locator('.bbs-tab', { hasText: '쪽지함' }).click()
         await page.locator('.bbs-row', { hasText: '정해강' }).click()
-        await page.locator('.bbs-article-body', { hasText: '권오성 자문관이 직접 전화해' }).waitFor()
-        console.log('✓ Ch3 unlock verified: BBS 쪽지함 #2 (정해강) restored!')
+        await page.locator('.bbs-article-body', { hasText: '권오성 쪽이 대선 전까지' }).waitFor()
+        console.log('✓ Ch3→Ch4 unlock verified: BBS 쪽지함 #2 (정해강) restored!')
+
+        await page.locator('.desktop-icon', { hasText: '전파·자료실' }).click()
+        await page.locator('.media-tab', { hasText: '모스 소리 분석기' }).click()
+        const decodeBtns = page.getByRole('button', { name: '해독 결과 보기' })
+        const dc = await decodeBtns.count()
+        assert.equal(dc, 4, 'CW 모스 샘플 4개여야 함')
+        for (let i = 0; i < dc; i++) {
+          await decodeBtns.first().click()
+        }
+        await page.getByText('B3 NOT US 03').waitFor()
+
+        await page.locator('.media-tab', { hasText: '3곳 방향 지도' }).click()
+        await page.locator('.post-btn-row button').nth(0).click()
+        await page.locator('.post-btn-row button').nth(1).click()
+        await page.locator('.post-btn-row button').nth(2).click()
+        await page.getByText('겹치기 완료! 지도 칸').waitFor()
+
+        await page.locator('.media-tab', { hasText: '현장 사진' }).click()
+        const photoItems = page.locator('.photo-list-item')
+        const pc = await photoItems.count()
+        assert.equal(pc, 5, '현장 사진 5장이어야 함')
+        for (let i = 0; i < pc; i++) {
+          await photoItems.nth(i).click()
+          await page.waitForTimeout(120)
+          const ok = await page.locator('.archival-img').evaluate((img) => img.complete && img.naturalWidth > 0)
+          assert.equal(ok, true, `현장 사진 #${i + 1} 로딩 실패`)
+        }
+        console.log('✓ Ch4 Media unlocked: 4 Morse samples, 3-post map E-7, 5/5 photos loaded!')
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
 
-      // Verify Chapter 4 unlocks Wiki b3_record
+      // Ch4 solved -> Ch5 opens: Wiki archive_0217 (password 0217) & b3_record!
       if (ch === 4) {
         await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
+        await page.locator('.wiki-nav-item', { hasText: '비밀 폴더: 0217' }).click()
+        await page.getByText('제한된 위키 디렉터리').waitFor()
+        await page.locator('.lock-form input').fill('9999')
+        await page.locator('.lock-form button[type="submit"]').click()
+        await page.getByText('암호가 일치하지 않습니다').waitFor()
+        await page.locator('.lock-form input').fill('0217')
+        await page.locator('.lock-form button[type="submit"]').click()
+        await page.getByText('암호가 열렸습니다').waitFor()
+
         await page.locator('.wiki-nav-item', { hasText: '지하 B3 구역 (비공개)' }).click()
-        await page.locator('.wiki-paper', { hasText: '콘크리트 방음벽으로 둘러싸인 작은 녹음실' }).waitFor()
-        console.log('✓ Ch4 unlock verified: Wiki [지하 B3 구역 (비공개)] unlocked!')
+        await page.locator('.wiki-paper', { hasText: '방음 콘크리트 녹음실이 숨겨져' }).waitFor()
+        console.log('✓ Ch4→Ch5 unlock verified: archive_0217 (0217) & b3_record unlocked!')
+        await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
+      }
+
+      // Ch5 solved -> Ch6 opens: Wiki log_1999 & BBS #8!
+      if (ch === 5) {
+        await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
+        await page.locator('.wiki-nav-item', { hasText: '접속 및 수정 기록' }).click()
+        await page.locator('.wiki-paper', { hasText: '033-741' }).waitFor()
+        console.log('✓ Ch5→Ch6 unlock verified: Wiki [접속 및 수정 기록] (033-741) unlocked!')
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
     }
 
     // 7. Complete Relationship Tree (7/7) using collected person clues
-    // Collect any remaining person clues first from wiki/docs (ensure all 7 collected)
     const wikiPersonPages = ['장태식', '박도현', '박민수', '정해강', '윤서연', '권오성', '김순희', '오병철']
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
     for (const name of wikiPersonPages) {
@@ -377,7 +403,7 @@ async function run() {
 
     // 9. Trigger Open Ending -> pick choice -> 2000-01-01 02:17:00 -> Credits
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
-    await page.getByRole('button', { name: /최종 보고서 전송/ }).click()
+    await page.locator('.ending-trigger-btn').click()
     await page.getByText('끝내 닫히지 않은 세 개의 틈').waitFor()
     await page.getByRole('button', { name: /미해결 이상론/ }).click()
     await page.getByRole('button', { name: /보고서 최종 발송 및 2000년 맞이하기/ }).click()

@@ -12,13 +12,24 @@ import { retroAudio } from '../../utils/audio'
 
 interface MediaAppProps {
   collectedClues: string[]
+  currentChapter?: number
+  focusTab?: string | null
+  onTabChange?: (tab: string) => void
   onCollectClue: (id: string) => void
 }
 
 type Tab = 'logs' | 'morse' | 'map' | 'photos'
 
-export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClue }) => {
+export const MediaApp: React.FC<MediaAppProps> = ({
+  collectedClues,
+  currentChapter = 6,
+  focusTab,
+  onTabChange,
+  onCollectClue,
+}) => {
   const [tab, setTab] = useState<Tab>('logs')
+  const effectiveTab: Tab =
+    focusTab && ['logs', 'morse', 'map', 'photos'].includes(focusTab) ? (focusTab as Tab) : tab
   const [codeInput, setCodeInput] = useState('1803')
   const [decodeResult, setDecodeResult] = useState(() => decodeMagnoliaCode('1803'))
   const [playingMorseId, setPlayingMorseId] = useState<string | null>(null)
@@ -26,6 +37,14 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
   const [activePosts, setActivePosts] = useState<string[]>([])
   const [selectedFloor, setSelectedFloor] = useState<'B1' | 'B2' | 'B3'>('B2')
   const [selectedPhotoId, setSelectedPhotoId] = useState(PHOTO_RECORDS[0].id)
+
+  const ch4Unlocked = currentChapter >= 4
+
+  const selectTab = (t: Tab) => {
+    retroAudio.playClick()
+    setTab(t)
+    onTabChange?.(t)
+  }
 
   const handleDecode = (val: string) => {
     setCodeInput(val)
@@ -62,25 +81,38 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
   return (
     <div className="media-app">
       <div className="media-tabs">
-        <button type="button" className={`media-tab ${tab === 'logs' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('logs') }}>
-          📻 1143 kHz 로그 &amp; 해독기
+        <button type="button" className={`media-tab ${effectiveTab === 'logs' ? 'is-active' : ''}`} onClick={() => selectTab('logs')}>
+          📻 숫자 로그 &amp; 해독기
         </button>
-        <button type="button" className={`media-tab ${tab === 'morse' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('morse') }}>
-          ··— CW 모스 분석기
+        <button type="button" className={`media-tab ${effectiveTab === 'morse' ? 'is-active' : ''}`} onClick={() => selectTab('morse')}>
+          {ch4Unlocked ? '··— 모스 소리 분석기' : '🔒 모스 소리 분석기 (4장)'}
         </button>
-        <button type="button" className={`media-tab ${tab === 'map' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('map') }}>
-          🗺 삼각측량 지도 &amp; 단면도
+        <button type="button" className={`media-tab ${effectiveTab === 'map' ? 'is-active' : ''}`} onClick={() => selectTab('map')}>
+          {ch4Unlocked ? '🗺 3곳 방향 지도 & 단면도' : '🔒 3곳 방향 지도 (4장)'}
         </button>
-        <button type="button" className={`media-tab ${tab === 'photos' ? 'is-active' : ''}`} onClick={() => { retroAudio.playClick(); setTab('photos') }}>
-          📷 현장 사진 (5)
+        <button type="button" className={`media-tab ${effectiveTab === 'photos' ? 'is-active' : ''}`} onClick={() => selectTab('photos')}>
+          {ch4Unlocked ? '📷 현장 사진 (5)' : '🔒 현장 사진 (4장)'}
         </button>
       </div>
 
       <div className="media-body">
-        {tab === 'logs' && (
+        {effectiveTab !== 'logs' && !ch4Unlocked && (
+          <div className="lock-panel">
+            <div className="lock-icon">🔒</div>
+            <h3>제4장 자료 — 아직 열리지 않았습니다</h3>
+            <p className="lock-hint">
+              [조사 보고서] <strong>제3장</strong>까지 완료하면 모스 소리 분석기, 3곳 방향 지도, 현장 사진 5장이 순서대로 공개됩니다.
+            </p>
+            <button type="button" className="win98-btn win98-btn-primary" onClick={() => selectTab('logs')}>
+              숫자 로그 &amp; 해독기로 돌아가기
+            </button>
+          </div>
+        )}
+
+        {effectiveTab === 'logs' && (
           <div className="logs-pane">
             <div className="decoder-box">
-              <div className="decoder-title">목련 제3예비망 4자리 상태 코드 해독기</div>
+              <div className="decoder-title">4자리 숫자 해독기 (지하 상태 자동 보고)</div>
               <div className="decoder-row">
                 <input
                   type="text"
@@ -94,14 +126,14 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                   해독
                 </button>
                 <button type="button" className="win98-btn" onClick={() => { retroAudio.playChime4(); onCollectClue('code_4note') }}>
-                  ♪ 1983 4음 차임벨 재생
+                  ♪ 시작 벨소리 듣기
                 </button>
                 <button
                   type="button"
                   className={`clue-token clue-token--wiki ${collectedClues.includes('evt_telemetry') ? 'is-collected' : ''}`}
                   onClick={() => onCollectClue('evt_telemetry')}
                 >
-                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}상태 계측 보고
+                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}지하 상태 자동 보고
                 </button>
               </div>
               <div className="decoder-result">{decodeResult.summary}</div>
@@ -113,11 +145,11 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                   <tr>
                     <th>일</th>
                     <th>일자</th>
-                    <th>구역/수위</th>
-                    <th>산소/PCB</th>
-                    <th>UPS/상태</th>
+                    <th>층/물높이</th>
+                    <th>산소/기름</th>
+                    <th>배터리/상태</th>
                     <th>일차/인원</th>
-                    <th>관측 메모</th>
+                    <th>기록 메모</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,7 +188,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                         </button>
                       </td>
                       <td className="log-note-cell">
-                        {l.hasCw && <span className="cw-badge">CW</span>}
+                        {l.hasCw && <span className="cw-badge">모스</span>}
                         {l.note}
                       </td>
                     </tr>
@@ -167,7 +199,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
           </div>
         )}
 
-        {tab === 'morse' && (
+        {effectiveTab === 'morse' && ch4Unlocked && (
           <div className="morse-pane">
             <div className="morse-list">
               {MORSE_SAMPLES.map((s) => {
@@ -227,12 +259,12 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
           </div>
         )}
 
-        {tab === 'map' && (
+        {effectiveTab === 'map' && ch4Unlocked && (
           <div className="map-pane">
             <div className="map-col">
               <div className="map-head">
-                <strong>령하산 삼각측량 지도</strong>
-                <span>3개 수신소를 모두 클릭하면 교차 좌표(격자)가 드러납니다.</span>
+                <strong>령하산 3곳 방향 지도</strong>
+                <span>아래 3곳을 모두 클릭하면 선이 만나는 지도 칸이 드러납니다.</span>
               </div>
               <div className="map-svg-wrap">
                 <svg viewBox="0 0 100 100" className="topo-svg">
@@ -255,7 +287,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                   <ellipse cx="50" cy="36" rx="34" ry="26" fill="none" stroke="#89a180" strokeWidth="0.5" strokeDasharray="1.5 1.2" />
                   <ellipse cx="50" cy="35" rx="24" ry="18" fill="none" stroke="#6f8d65" strokeWidth="0.6" />
                   <ellipse cx="50" cy="34" rx="14" ry="10" fill="none" stroke="#53734a" strokeWidth="0.7" />
-                  <text x="50" y="42" fontSize="2.6" fill="#375130" textAnchor="middle">HL-R3 중계동 (1,100m)</text>
+                  <text x="50" y="42" fontSize="2.6" fill="#375130" textAnchor="middle">제3중계소 방송탑 (1,100m)</text>
                   <rect x="48.5" y="37" width="3" height="3" fill="#444" />
 
                   {/* Reservoir */}
@@ -282,7 +314,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                       <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="3.6" fill="rgba(185,28,28,0.22)" stroke="#b91c1c" strokeWidth="0.7" />
                       <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="1.2" fill="#b91c1c" />
                       <text x={TARGET_POINT.x} y={TARGET_POINT.y - 5} fontSize="3.1" fontWeight="bold" fill="#8b0000" textAnchor="middle">
-                        ★ 격자 E-7 (상부 수직구)
+                        ★ 칸 E-7 (숲속 입구)
                       </text>
                     </g>
                   )}
@@ -315,43 +347,43 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
               </div>
               {triangulated && (
                 <div className="tri-success">
-                  ★ 교차 완료! 격자 <strong>E-7</strong> — 정규 중계동 180m 북쪽 수풀의 <strong>상부 보수 수직구</strong>가 확인되었습니다. (단서 자동 수집)
+                  ★ 겹치기 완료! 지도 칸 <strong>E-7</strong> — 방송탑 북쪽 숲의 <strong>상부 보수 수직구</strong>를 찾았습니다. (단서 자동 수집)
                 </div>
               )}
             </div>
 
             <div className="cutaway-col">
               <div className="map-head">
-                <strong>제3중계소 지하 단면도</strong>
-                <span>층을 클릭해 구조 설명을 확인하세요.</span>
+                <strong>제3중계소 지하 구조도</strong>
+                <span>층을 클릭해 설명을 확인하세요.</span>
               </div>
               <div className="floor-stack">
                 <button type="button" className={`floor-btn ${selectedFloor === 'B1' ? 'is-active' : ''}`} onClick={() => setSelectedFloor('B1')}>
-                  <strong>지상 / B1</strong> — HL-R3 중계동 &amp; 예비 UPS
+                  <strong>지상 / B1</strong> — 방송탑 &amp; 비상 보조 배터리
                 </button>
                 <button type="button" className={`floor-btn ${selectedFloor === 'B2' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B2'); onCollectClue('b2_control') }}>
-                  <strong>지하 B2 (은폐)</strong> — 제어실 · CW TEST 접점 · 냉각제 탱크
+                  <strong>지하 B2 (숨겨짐)</strong> — 제어실 · 비상 모스 버튼 · 기름 탱크
                 </button>
                 <button type="button" className={`floor-btn floor-b3 ${selectedFloor === 'B3' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B3'); onCollectClue('b3_vault') }}>
-                  <strong>지하 B3 (도면 누락)</strong> — 방음 녹음실 · ???
+                  <strong>지하 B3 (도면 없음)</strong> — 방음 녹음실 · ???
                 </button>
               </div>
               <div className="floor-detail">
                 {selectedFloor === 'B1' && (
-                  <p>공식 등기상 유일한 시설. 매일 02:17~02:30(13분) 주 송신기 냉각 중 <strong>예비 UPS</strong> 릴레이가 B2 회선과 자동 연결된다. 1992년 7월 22일 북쪽 격자 E-7 <strong>상부 보수 수직구(14m)</strong>가 용접 봉쇄됐다.</p>
+                  <p>공식 서류상 유일한 건물. 매일 02:17~02:30(13분) 방송이 쉬는 동안 <strong>비상 보조 배터리</strong>가 지하 2층 회선과 자동으로 이어진다. 1992년 7월 22일 북쪽 E-7 칸의 <strong>상부 보수 수직구(14m)</strong>가 용접으로 막혔다.</p>
                 )}
                 {selectedFloor === 'B2' && (
-                  <p>1983년 서류상 철거됐으나 실제 남아 있던 전시 30일 자급용 <strong>지하 B2 제어실</strong>. 유압 방화문 고장으로 7월 14일 장태식이 고립됐고, 7월 21일 박도현이 수직구로 진입한 공간. <strong>PCB 냉각제</strong> 누출로 산소가 급감했다.</p>
+                  <p>1983년 서류에는 없앤 걸로 적혔지만 실제로 남아 있던 <strong>지하 B2 제어실</strong>. 철문 고장으로 7월 14일 장태식이 갇혔고, 7월 21일 박도현이 숲속 입구로 내려간 공간. <strong>유독성 기름(냉각유)</strong>이 새어 산소가 급격히 줄었다.</p>
                 )}
                 {selectedFloor === 'B3' && (
-                  <p>1983년 B2보다 먼저 막힌 최하층 방음실. 1992년 7월 31일 인원 감지 코드가 <code>02 → 03</code>으로 뛰고 구역이 <code>03</code>으로 찍혔다. 8월 2일 9초 음성의 공간 잔향도 이곳과 닮았다.</p>
+                  <p>1983년 B2보다 먼저 막힌 맨 아래 방음실. 1992년 7월 31일 인원 숫자가 <code>02 → 03</code>으로 뛰고 층 번호가 <code>03</code>으로 찍혔다. 8월 2일 9초 음성의 울림도 이곳과 닮았다.</p>
                 )}
               </div>
             </div>
           </div>
         )}
 
-        {tab === 'photos' && (
+        {effectiveTab === 'photos' && ch4Unlocked && (
           <div className="photos-pane">
             <div className="photo-list">
               {PHOTO_RECORDS.map((p) => (
@@ -380,7 +412,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({ collectedClues, onCollectClu
                 <div className="photo-source">출처: {selectedPhoto.source}</div>
                 <p>{selectedPhoto.caption}</p>
                 <div className="photo-hidden">
-                  <strong>🔍 확대 분석 메모:</strong> {selectedPhoto.hiddenDetail}
+                  <strong>🔍 확대 메모:</strong> {selectedPhoto.hiddenDetail}
                 </div>
               </div>
             </div>

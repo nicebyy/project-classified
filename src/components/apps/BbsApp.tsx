@@ -6,7 +6,10 @@ import { RichText } from '../RichText'
 interface BbsAppProps {
   collectedClues: string[]
   solvedChapters: number[]
+  currentChapter: number
   readBbs: string[]
+  focusPostId?: string | null
+  onSelectPost?: (id: string | null) => void
   onCollectClue: (id: string) => void
   onMarkRead: (id: string) => void
 }
@@ -16,23 +19,38 @@ type Board = '전파연구' | '자유게시판' | '쪽지함'
 export const BbsApp: React.FC<BbsAppProps> = ({
   collectedClues,
   solvedChapters,
+  currentChapter,
   readBbs,
+  focusPostId,
+  onSelectPost,
   onCollectClue,
   onMarkRead,
 }) => {
   const [board, setBoard] = useState<Board>('전파연구')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cmd, setCmd] = useState('')
-  const [statusMsg, setStatusMsg] = useState('한울통신(HANUL) 92~99 백업 터미널 연결됨. [단서 클릭 시 자동 수집]')
+  const [statusMsg, setStatusMsg] = useState('한울통신(HANUL) 백업 터미널 연결됨. [노란 단서 클릭 시 자동 수집]')
 
-  const posts = useMemo(() => BBS_POSTS.filter((p) => p.board === board), [board])
-  const selected = useMemo(
-    () => (selectedId ? BBS_POSTS.find((p) => p.id === selectedId) || null : null),
-    [selectedId]
+  const visibleAll = useMemo(
+    () => BBS_POSTS.filter((p) => (p.minChapter ?? 1) <= currentChapter),
+    [currentChapter]
   )
+  const hiddenTotal = BBS_POSTS.length - visibleAll.length
+  const focusedPost = useMemo(
+    () => (focusPostId ? visibleAll.find((p) => p.id === focusPostId) || null : null),
+    [visibleAll, focusPostId]
+  )
+  const effectiveBoard: Board = focusedPost ? focusedPost.board : board
+  const posts = useMemo(() => visibleAll.filter((p) => p.board === effectiveBoard), [visibleAll, effectiveBoard])
+  const selected = useMemo(() => {
+    if (focusedPost && !(focusedPost.unlockChapter && !solvedChapters.includes(focusedPost.unlockChapter))) {
+      return focusedPost
+    }
+    return selectedId ? visibleAll.find((p) => p.id === selectedId) || null : null
+  }, [visibleAll, selectedId, focusedPost, solvedChapters])
 
   const openPost = (id: string) => {
-    const p = BBS_POSTS.find((x) => x.id === id)
+    const p = visibleAll.find((x) => x.id === id)
     if (!p) return
     if (p.unlockChapter && !solvedChapters.includes(p.unlockChapter)) {
       retroAudio.playError()
@@ -40,7 +58,9 @@ export const BbsApp: React.FC<BbsAppProps> = ({
       return
     }
     retroAudio.playClick()
+    setBoard(p.board)
     setSelectedId(id)
+    onSelectPost?.(id)
     onMarkRead(id)
     setStatusMsg(`열람 중: [${p.board}] #${p.number} ${p.title}`)
   }
@@ -52,15 +72,16 @@ export const BbsApp: React.FC<BbsAppProps> = ({
     if (!raw) return
     if (raw === 'ls' || raw === 'list' || raw === 'p') {
       setSelectedId(null)
-      setStatusMsg(`[${board}] 목록으로 돌아왔습니다.`)
+      onSelectPost?.(null)
+      setStatusMsg(`[${effectiveBoard}] 목록으로 돌아왔습니다.`)
     } else if (raw === 'b1') {
-      setBoard('전파연구'); setSelectedId(null)
+      setBoard('전파연구'); setSelectedId(null); onSelectPost?.(null)
       setStatusMsg('[전파연구] 게시판으로 이동했습니다.')
     } else if (raw === 'b2') {
-      setBoard('자유게시판'); setSelectedId(null)
+      setBoard('자유게시판'); setSelectedId(null); onSelectPost?.(null)
       setStatusMsg('[자유게시판] 게시판으로 이동했습니다.')
     } else if (raw === 'b3' || raw === 'mail') {
-      setBoard('쪽지함'); setSelectedId(null)
+      setBoard('쪽지함'); setSelectedId(null); onSelectPost?.(null)
       setStatusMsg('[쪽지함] 게시판으로 이동했습니다.')
     } else if (/^\d+$/.test(raw)) {
       const idx = Number(raw)
@@ -77,27 +98,30 @@ export const BbsApp: React.FC<BbsAppProps> = ({
       <div className="bbs-header">
         <div>
           ==================================================================<br />
-          &nbsp;&nbsp;한울통신(HANUL-NET) &gt;&gt; 동호회: 전파/무선연구회 &gt;&gt; [{board}]<br />
+          &nbsp;&nbsp;한울통신(HANUL-NET) &gt;&gt; 동호회: 전파/무선연구회 &gt;&gt; [{effectiveBoard}] (복원 {visibleAll.length}/{BBS_POSTS.length})<br />
           ==================================================================
         </div>
       </div>
 
       <div className="bbs-tabs">
-        {(['전파연구', '자유게시판', '쪽지함'] as Board[]).map((b, i) => (
-          <button
-            key={b}
-            type="button"
-            className={`bbs-tab ${board === b ? 'is-active' : ''}`}
-            onClick={() => {
-              retroAudio.playClick()
-              setBoard(b)
-              setSelectedId(null)
-            }}
-          >
-            [{i + 1}] {b}
-            {b === '쪽지함' ? ' (비밀)' : ''}
-          </button>
-        ))}
+        {(['전파연구', '자유게시판', '쪽지함'] as Board[]).map((b, i) => {
+          const cnt = visibleAll.filter((p) => p.board === b).length
+          return (
+            <button
+              key={b}
+              type="button"
+              className={`bbs-tab ${effectiveBoard === b ? 'is-active' : ''}`}
+              onClick={() => {
+                retroAudio.playClick()
+                setBoard(b)
+                setSelectedId(null)
+                onSelectPost?.(null)
+              }}
+            >
+              [{i + 1}] {b} ({cnt})
+            </button>
+          )
+        })}
         {selected && (
           <button
             type="button"
@@ -105,6 +129,7 @@ export const BbsApp: React.FC<BbsAppProps> = ({
             onClick={() => {
               retroAudio.playClick()
               setSelectedId(null)
+              onSelectPost?.(null)
             }}
           >
             [P] 목록으로
@@ -114,41 +139,51 @@ export const BbsApp: React.FC<BbsAppProps> = ({
 
       <div className="bbs-content">
         {!selected ? (
-          <table className="bbs-table">
-            <thead>
-              <tr>
-                <th>번호</th>
-                <th>제목</th>
-                <th>작성자(ID)</th>
-                <th>등록일</th>
-                <th>조회</th>
-              </tr>
-            </thead>
-            <tbody>
-              {posts.map((p) => {
-                const locked = p.unlockChapter !== undefined && !solvedChapters.includes(p.unlockChapter)
-                const isRead = readBbs.includes(p.id)
-                return (
-                  <tr
-                    key={p.id}
-                    className={`bbs-row ${locked ? 'is-locked' : ''} ${isRead ? 'is-read' : ''}`}
-                    onClick={() => openPost(p.id)}
-                  >
-                    <td>{String(p.number).padStart(2, '0')}</td>
-                    <td className="bbs-title-cell">
-                      {locked ? `[손상/잠금: 제${p.unlockChapter}장 후 복원] ` : isRead ? '✓ ' : '● '}
-                      {p.title}
-                    </td>
-                    <td>
-                      {p.author}({p.handle})
-                    </td>
-                    <td>{p.date.slice(0, 8)}</td>
-                    <td>{p.views}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <>
+            <table className="bbs-table">
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>제목</th>
+                  <th>작성자</th>
+                  <th>날짜</th>
+                  <th>조회</th>
+                </tr>
+              </thead>
+              <tbody>
+                {posts.map((p) => {
+                  const locked = p.unlockChapter !== undefined && !solvedChapters.includes(p.unlockChapter)
+                  const isRead = readBbs.includes(p.id)
+                  return (
+                    <tr
+                      key={p.id}
+                      className={`bbs-row ${locked ? 'is-locked' : ''} ${isRead ? 'is-read' : ''}`}
+                      onClick={() => openPost(p.id)}
+                    >
+                      <td>{String(p.number).padStart(2, '0')}</td>
+                      <td className="bbs-title-cell">
+                        {locked ? `[잠금: 제${p.unlockChapter}장 완료 후 복원] ` : isRead ? '✓ ' : '● '}
+                        {p.title}
+                      </td>
+                      <td>
+                        {p.author}({p.handle})
+                      </td>
+                      <td>{p.date.slice(0, 8)}</td>
+                      <td>{p.views}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            {posts.length === 0 && (
+              <div className="bbs-empty-note">이 게시판에는 아직 도착한 글이 없습니다. 보고서 장을 진행하면 새 글이 복원됩니다.</div>
+            )}
+            {hiddenTotal > 0 && (
+              <div className="bbs-hidden-note">
+                ※ 아직 복원되지 않은 게시물 {hiddenTotal}건 (조사 보고서 완료 시 순차 공개)
+              </div>
+            )}
+          </>
         ) : (
           <div className="bbs-article">
             <div className="bbs-article-meta">

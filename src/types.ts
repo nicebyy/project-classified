@@ -47,6 +47,8 @@ export interface WikiArticle {
   }
   /** Locked until a specific chapter is solved */
   unlockChapter?: number
+  /** Progressive chapter batch (1..6) when this article arrives */
+  minChapter?: number
   /** Clue IDs automatically flagged when this article is viewed */
   autoClues?: string[]
 }
@@ -62,6 +64,7 @@ export interface BbsPost {
   views: number
   body: string // supports {{clue:id|label}}
   unlockChapter?: number
+  minChapter?: number
   isPrivate?: boolean
 }
 
@@ -83,6 +86,7 @@ export interface OfficialDoc {
   table?: OfficialDocTable
   footnote?: string
   unlockChapter?: number
+  minChapter?: number
   password?: {
     answer: string
     hint: string
@@ -144,12 +148,19 @@ export interface ReportSegment {
   blankId?: string
 }
 
+export interface ReportRefLink {
+  app: AppId
+  label: string
+  targetId?: string // wiki article id, doc id, bbs id, or media tab
+}
+
 export interface ReportChapter {
   id: number
   title: string
   subtitle: string
   objective: string
   hint: string
+  recommendedRefs?: ReportRefLink[]
   segments: ReportSegment[]
   blanks: ReportBlank[]
   completionTitle: string

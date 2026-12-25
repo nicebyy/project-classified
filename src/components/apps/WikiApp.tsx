@@ -10,6 +10,7 @@ interface WikiAppProps {
   visitedWiki: string[]
   unlockedWiki: string[]
   solvedChapters: number[]
+  currentChapter: number
   onCollectClue: (id: string) => void
   onUnlockWiki: (id: string) => void
 }
@@ -21,6 +22,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
   visitedWiki,
   unlockedWiki,
   solvedChapters,
+  currentChapter,
   onCollectClue,
   onUnlockWiki,
 }) => {
@@ -32,9 +34,15 @@ export const WikiApp: React.FC<WikiAppProps> = ({
   const [pwError, setPwError] = useState('')
 
   const activeId = currentArticleId || 'main'
+  const visibleArticles = useMemo(
+    () => WIKI_ARTICLES.filter((a) => (a.minChapter ?? 1) <= currentChapter),
+    [currentChapter]
+  )
+  const hiddenCount = WIKI_ARTICLES.length - visibleArticles.length
+
   const article = useMemo(
-    () => WIKI_ARTICLES.find((a) => a.id === activeId) || WIKI_ARTICLES[0],
-    [activeId]
+    () => visibleArticles.find((a) => a.id === activeId) || visibleArticles[0] || WIKI_ARTICLES[0],
+    [visibleArticles, activeId]
   )
 
   const go = (id: string) => {
@@ -68,14 +76,14 @@ export const WikiApp: React.FC<WikiAppProps> = ({
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return WIKI_ARTICLES
-    return WIKI_ARTICLES.filter(
+    if (!q) return visibleArticles
+    return visibleArticles.filter(
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.category.toLowerCase().includes(q) ||
         a.body.toLowerCase().includes(q)
     )
-  }, [search])
+  }, [search, visibleArticles])
 
   const isChapterLocked =
     article.unlockChapter !== undefined && !solvedChapters.includes(article.unlockChapter)
@@ -128,7 +136,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
         <aside className="wiki-sidebar">
           <div className="wiki-logo-box">
             <div className="wiki-logo-title">령하 기록보관소</div>
-            <div className="wiki-logo-sub">since 1999 · v1.4b</div>
+            <div className="wiki-logo-sub">공개 {visibleArticles.length}/{WIKI_ARTICLES.length}문서</div>
           </div>
           <div className="wiki-search-box">
             <input
@@ -158,6 +166,12 @@ export const WikiApp: React.FC<WikiAppProps> = ({
                 </button>
               )
             })}
+            {hiddenCount > 0 && (
+              <div className="locked-batch-note">
+                🔒 미공개 문서 {hiddenCount}건<br />
+                (보고서 장 완료 시 순차 해금)
+              </div>
+            )}
             {filteredArticles.length === 0 && (
               <div className="wiki-empty">검색 결과 없음</div>
             )}
