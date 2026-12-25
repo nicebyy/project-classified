@@ -78,6 +78,18 @@ describe('데이터 무결성 & 참조 검증', () => {
       if (!CLUE_MAP[r.clueId]) missing.push(`rel:${r.id}:${r.clueId}`)
     }
     expect(missing).toEqual([])
+
+    const backtickWrapped: string[] = []
+    for (const a of WIKI_ARTICLES) {
+      if (/`\{\{clue:/.test(a.body)) backtickWrapped.push(`wiki:${a.id}`)
+    }
+    for (const p of BBS_POSTS) {
+      if (/`\{\{clue:/.test(p.body)) backtickWrapped.push(`bbs:${p.id}`)
+    }
+    for (const d of OFFICIAL_DOCS) {
+      if (/`\{\{clue:/.test(d.body)) backtickWrapped.push(`doc:${d.id}`)
+    }
+    expect(backtickWrapped, '백틱 안에 감싸여 파싱되지 않는 단서 토큰').toEqual([])
   })
 
   it('모든 위키 [[링크]]가 실제 존재하는 문서를 가리켜야 한다', () => {

@@ -29,7 +29,10 @@ export const WikiApp: React.FC<WikiAppProps> = ({
 }) => {
   const [history, setHistory] = useState<string[]>([currentArticleId || 'main'])
   const [histIdx, setHistIdx] = useState(0)
-  const [tab, setTab] = useState<'body' | 'talk' | 'diff'>('body')
+  const [tabState, setTabState] = useState<{ articleId: string; tab: 'body' | 'talk' | 'diff' }>({
+    articleId: currentArticleId || 'main',
+    tab: 'body',
+  })
   const [search, setSearch] = useState('')
   const [pwInput, setPwInput] = useState('')
   const [pwError, setPwError] = useState('')
@@ -46,12 +49,16 @@ export const WikiApp: React.FC<WikiAppProps> = ({
     () => visibleArticles.find((a) => a.id === activeId) || visibleArticles[0] || WIKI_ARTICLES[0],
     [visibleArticles, activeId]
   )
+  const tab: 'body' | 'talk' | 'diff' = tabState.articleId === article.id ? tabState.tab : 'body'
+  const setTab = (t: 'body' | 'talk' | 'diff') => setTabState({ articleId: article.id, tab: t })
+  const diffUnlocked = currentChapter >= 6
 
   const go = (id: string) => {
     retroAudio.playClick()
-    setTab('body')
+    setTabState({ articleId: id, tab: 'body' })
     setPwInput('')
     setPwError('')
+    setLightboxOpen(false)
     const nextHist = [...history.slice(0, histIdx + 1), id]
     setHistory(nextHist)
     setHistIdx(nextHist.length - 1)
@@ -63,7 +70,8 @@ export const WikiApp: React.FC<WikiAppProps> = ({
     retroAudio.playClick()
     const nextIdx = histIdx - 1
     setHistIdx(nextIdx)
-    setTab('body')
+    setTabState({ articleId: history[nextIdx], tab: 'body' })
+    setLightboxOpen(false)
     onNavigate(history[nextIdx])
   }
 
@@ -72,7 +80,8 @@ export const WikiApp: React.FC<WikiAppProps> = ({
     retroAudio.playClick()
     const nextIdx = histIdx + 1
     setHistIdx(nextIdx)
-    setTab('body')
+    setTabState({ articleId: history[nextIdx], tab: 'body' })
+    setLightboxOpen(false)
     onNavigate(history[nextIdx])
   }
 
@@ -128,7 +137,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
             type="text"
             className="win98-input ie-address"
             readOnly
-            value={`http://ryeongha-archive.co.kr/wiki/${article.id}`}
+            value={`http://unam-archive.co.kr/wiki/${article.id}`}
           />
         </div>
       </div>
@@ -162,7 +171,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
                   onClick={() => go(a.id)}
                 >
                   <span className="wiki-nav-cat">
-                    {locked ? '🔒' : a.diffMeta ? 'Δ' : '·'}
+                    {locked ? '🔒' : diffUnlocked && a.diffMeta ? 'Δ' : '·'}
                   </span>
                   <span className="wiki-nav-label">{a.title.replace('대문: ', '')}</span>
                 </button>
@@ -199,10 +208,10 @@ export const WikiApp: React.FC<WikiAppProps> = ({
             </button>
             <button
               type="button"
-              className={`wiki-tab ${tab === 'diff' ? 'is-active' : ''} ${article.diffMeta ? 'has-diff' : ''}`}
+              className={`wiki-tab ${tab === 'diff' ? 'is-active' : ''} ${diffUnlocked && article.diffMeta ? 'has-diff' : ''}`}
               onClick={() => setTab('diff')}
             >
-              변경 이력(Diff) {article.diffMeta ? '★' : ''}
+              변경 이력(Diff) {diffUnlocked && article.diffMeta ? '★' : ''}
             </button>
           </div>
 
@@ -289,7 +298,15 @@ export const WikiApp: React.FC<WikiAppProps> = ({
               </div>
             ) : (
               <div className="wiki-diff">
-                {article.diffMeta ? (
+                {article.diffMeta && !diffUnlocked ? (
+                  <div className="lock-panel">
+                    <div className="lock-icon">🔒</div>
+                    <h3>변경 이력 복원 대기</h3>
+                    <p className="lock-hint">
+                      1999년 12월 30일 수정 기록은 <strong>제5장 완료 후(제6장 진입 시)</strong> 복원됩니다.
+                    </p>
+                  </div>
+                ) : article.diffMeta ? (
                   <>
                     <div className="diff-header">
                       <div>

@@ -41,11 +41,15 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   )
   const hiddenCount = OFFICIAL_DOCS.length - visibleAll.length
 
+  const focusedDoc = focusDocId ? visibleAll.find((d) => d.id === focusDocId) || null : null
+  const effectiveCat: (typeof CATEGORIES)[number] =
+    focusedDoc && cat !== '전체' && focusedDoc.category !== cat ? '전체' : cat
+
   const list = useMemo(
-    () => (cat === '전체' ? visibleAll : visibleAll.filter((d) => d.category === cat)),
-    [cat, visibleAll]
+    () => (effectiveCat === '전체' ? visibleAll : visibleAll.filter((d) => d.category === effectiveCat)),
+    [effectiveCat, visibleAll]
   )
-  const effectiveId = focusDocId && visibleAll.some((d) => d.id === focusDocId) ? focusDocId : selectedId
+  const effectiveId = focusedDoc ? focusedDoc.id : selectedId
   const doc = useMemo(
     () => visibleAll.find((d) => d.id === effectiveId) || visibleAll[0] || OFFICIAL_DOCS[0],
     [visibleAll, effectiveId]
@@ -59,6 +63,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
     onSelectDoc?.(id)
     setPwInput('')
     setPwErr('')
+    setLightboxOpen(false)
     onMarkRead(id)
   }
 
@@ -84,7 +89,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
           <button
             key={c}
             type="button"
-            className={`win98-btn docs-cat-btn ${cat === c ? 'is-pressed' : ''}`}
+            className={`win98-btn docs-cat-btn ${effectiveCat === c ? 'is-pressed' : ''}`}
             onClick={() => {
               retroAudio.playClick()
               setCat(c)

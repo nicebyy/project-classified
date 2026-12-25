@@ -46,14 +46,14 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
 }
 
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 126, y: 20, w: 480, h: 600 },
-  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 520, y: 24, w: 710, h: 520 },
-  report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 80, w: 720, h: 520 },
-  bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 155, y: 48, w: 690, h: 460 },
-  docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 190, y: 58, w: 730, h: 500 },
-  media: { id: 'media', title: APP_META.media.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 170, y: 40, w: 760, h: 530 },
-  mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 220, y: 72, w: 680, h: 460 },
-  notepad: { id: 'notepad', title: APP_META.notepad.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 13, x: 860, y: 120, w: 340, h: 380 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 118, y: 18, w: 520, h: 590 },
+  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 240, y: 18, w: 760, h: 540 },
+  report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 220, y: 34, w: 760, h: 530 },
+  bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 160, y: 32, w: 740, h: 490 },
+  docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 205, y: 26, w: 760, h: 530 },
+  media: { id: 'media', title: APP_META.media.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 180, y: 20, w: 820, h: 560 },
+  mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 230, y: 44, w: 710, h: 480 },
+  notepad: { id: 'notepad', title: APP_META.notepad.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 13, x: 890, y: 160, w: 340, h: 360 },
 }
 
 export default function App() {
@@ -126,11 +126,14 @@ export default function App() {
   }, [settings.textScale])
 
   const pushToast = useCallback((text: string) => {
-    const id = toastIdRef.current++
-    setToasts((prev) => [...prev.slice(-3), { id, text }])
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, 3400)
+    setToasts((prev) => {
+      if (prev.some((t) => t.text === text)) return prev
+      const id = toastIdRef.current++
+      window.setTimeout(() => {
+        setToasts((curr) => curr.filter((t) => t.id !== id))
+      }, 2600)
+      return [...prev.slice(-2), { id, text }]
+    })
   }, [])
 
   // Calm empty desktop first -> 850ms later, BuddyTalk 99 rings to start the game!
@@ -297,12 +300,18 @@ export default function App() {
 
   const handleJumpRef = useCallback(
     (ref: ReportRefLink) => {
+      if (!unlockedApps.includes(ref.app)) {
+        retroAudio.playError()
+        if (ref.app === 'bbs' || ref.app === 'docs') {
+          pushToast('먼저 [운암 위키]에서 노란색 단서를 1개 클릭하면 [한울통신]·[문서함]이 열립니다.')
+        } else if (ref.app === 'media') {
+          pushToast('먼저 [한울통신]이나 [문서함]을 열어보면 [전파·자료실]이 열립니다.')
+        } else {
+          pushToast('이전 조사 단계를 진행하면 전달되는 자료입니다.')
+        }
+        return
+      }
       retroAudio.playClick()
-      setSave((prev) => {
-        const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
-        if (curUnlocked.includes(ref.app)) return prev
-        return { ...prev, unlockedApps: [...curUnlocked, ref.app] }
-      })
       if (ref.app === 'wiki' && ref.targetId) {
         navigateWiki(ref.targetId)
       } else if (ref.app === 'docs' && ref.targetId) {
@@ -314,7 +323,7 @@ export default function App() {
       }
       focusWindow(ref.app)
     },
-    [focusWindow, navigateWiki]
+    [focusWindow, navigateWiki, unlockedApps, pushToast]
   )
 
   const unlockWiki = useCallback(
@@ -744,6 +753,7 @@ export default function App() {
                 solvedBlanks={save.solvedBlanks}
                 solvedChapters={save.solvedChapters}
                 currentChapter={currentChapter}
+                unlockedApps={unlockedApps}
                 relationAnswers={save.relationAnswers}
                 solvedRelations={save.solvedRelations}
                 onUpdateDraft={updateDraft}

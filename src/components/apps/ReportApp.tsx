@@ -10,6 +10,7 @@ interface ReportAppProps {
   solvedBlanks: string[]
   solvedChapters: number[]
   currentChapter: number
+  unlockedApps?: string[]
   relationAnswers: Record<string, string>
   solvedRelations: string[]
   onUpdateDraft: (blankId: string, value: string) => void
@@ -25,6 +26,7 @@ export const ReportApp: React.FC<ReportAppProps> = ({
   solvedBlanks,
   solvedChapters,
   currentChapter,
+  unlockedApps,
   relationAnswers,
   solvedRelations,
   onUpdateDraft,
@@ -175,19 +177,20 @@ export const ReportApp: React.FC<ReportAppProps> = ({
                 <div className="chapter-refs">
                   <div className="chapter-refs-label">📌 이번 장에서 볼 자료 (클릭 시 바로 이동):</div>
                   <div className="chapter-refs-row">
-                    {chapter.recommendedRefs.map((ref, ri) => (
-                      <button
-                        key={ri}
-                        type="button"
-                        className="win98-btn chapter-ref-btn"
-                        onClick={() => {
-                          retroAudio.playClick()
-                          onJumpRef(ref)
-                        }}
-                      >
-                        ↗ {ref.label}
-                      </button>
-                    ))}
+                    {chapter.recommendedRefs.map((ref, ri) => {
+                      const isAppLocked = unlockedApps ? !unlockedApps.includes(ref.app) : false
+                      return (
+                        <button
+                          key={ri}
+                          type="button"
+                          className={`win98-btn chapter-ref-btn ${isAppLocked ? 'is-locked' : ''}`}
+                          title={isAppLocked ? '이전 단계를 진행하면 열립니다' : `${ref.label} 바로 열기`}
+                          onClick={() => onJumpRef(ref)}
+                        >
+                          {isAppLocked ? `🔒 ${ref.label}` : `↗ ${ref.label}`}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               )}

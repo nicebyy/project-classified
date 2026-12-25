@@ -17,7 +17,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     category: '체신·전파',
     body: `1. 기간: {{clue:date_0714|1992-07-14}} ~ {{clue:date_0802|1992-08-02}} (매일 새벽 02:17~02:30, 총 {{clue:code_window_13|13분}})
 2. 채널: AM 라디오 {{clue:freq_1143|1143 kHz}}
-3. 공식 결론: 큰비로 기계에 습기가 차 {{clue:evt_nk_cover|북한 암호방송 혼선}}이 섞여 나온 것으로 끝냄.
+3. 공식 결론: 큰비로 기계에 습기가 차 {{clue:evt_nk_cover|대남 난수 혼선 (북한 암호방송)}}이 섞여 나온 것으로 끝냄.
 4. 조치: 1992년 8월 2일 지하 전기를 완전히 끊고 입구를 콘크리트로 막음.
 5. 작성자: 조사관 {{clue:jeong_haegang|정해강}} / 결재 압력: [REDACTED:윗선 자문관 권오성]`,
     footnote: '※ 작은 메모: 전파 세기가 앞뒤가 안 맞음. 별도 표시 "HL0-DHY", "B3" 도면 누락 확인 필요.',
@@ -37,7 +37,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     stamp: '대외비',
     category: '보건·기상',
     body: `큰비와 발파 진동 뒤 {{clue:ryeongha_reservoir|운암저수지}} 물을 떠서 검사하니
-일반 차량 기름이 아닌 **{{clue:equip_pcb|유독성 기름(냉각유)}}**이 기준치의 4.8배 나왔습니다.
+일반 차량 기름이 아닌 **{{clue:equip_pcb|냉각제 PCB (독성 기름)}}**이 기준치의 4.8배 나왔습니다.
 1983년 6월 몰래 했던 검사 결과와 똑같은 성분입니다.`,
     table: {
       headers: ['항목', '기준치', '1983년 6월', '1992년 7월', '판정'],
@@ -121,16 +121,16 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     classification: '비공개사본',
     stamp: '감리확인',
     category: '체신·전파',
-    body: `새벽 02시 17분에 방송이 쉬면, 낡은 {{clue:equip_ups|비상 보조 배터리}}가 켜지면서
+    body: `새벽 02시 17분에 방송이 쉬면, 낡은 {{clue:equip_ups|예비 UPS (비상 배터리)}}가 켜지면서
 없앤 줄 알았던 {{clue:b2_control|지하 B2 제어실}} 회선이 13분간 방송탑과 이어집니다.
 
-또한 기계 안쪽에는 **{{clue:equip_cw_test|비상 모스 버튼}}**이 있어,
+또한 기계 안쪽에는 **{{clue:equip_cw_test|CW TEST 접점 (모스 버튼)}}**이 있어,
 마지막 조용한 구간(02:27~02:29:30) 동안 손으로 눌러 구조 신호를 내보낼 수 있습니다.`,
     table: {
       headers: ['시간', '방송 내용', '설명'],
       rows: [
-        ['02:17 ~ 02:27', '4음 벨 + 4자리 숫자 낭독', '지하 상태 자동 보고'],
-        ['02:27 ~ 02:29:30', '조용한 잡음 구간', '비상 모스 버튼 입력 가능'],
+        ['02:17 ~ 02:27', '4음 벨 + 4자리 숫자 낭독', '상태 계측 보고 (자동 수치)'],
+        ['02:27 ~ 02:29:30', '조용한 잡음 구간', 'CW TEST 접점 (모스 버튼) 입력 가능'],
         ['02:29:30 ~ 02:30', '종료 안내 후 꺼짐', '다음 날까지 대기'],
       ],
     },
@@ -146,7 +146,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     stamp: '유류품',
     category: '인사·사건',
     body: `1983년 10월 {{clue:kwon_oseong|권오성}} 실장 시키는 대로 지하 2층 문을 내 손으로 막은 죄인입니다.
-안쪽에 {{clue:equip_pcb|유독성 기름(냉각유)}} 통이 남은 걸 알면서도 입을 다물었습니다.
+안쪽에 {{clue:equip_pcb|냉각제 PCB (독성 기름)}} 통이 남은 걸 알면서도 입을 다물었습니다.
 내일({{clue:date_0714|1992-07-14}}) 비 그치기 전에 밸브를 잠그러 내려갑니다.
 혹시 갇히면 옛날 군 통신병 실력으로 **{{clue:evt_morse_help|생존 신호}}**를 치겠습니다.`,
   },
@@ -160,7 +160,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     classification: '폐기보류',
     stamp: '기밀',
     category: '목련사업',
-    body: `방송에서 읽던 4자리 숫자는 간첩 암호가 아니라 **{{clue:evt_telemetry|지하 상태 자동 보고}}**입니다.
+    body: `방송에서 읽던 4자리 숫자는 간첩 암호가 아니라 **{{clue:evt_telemetry|상태 계측 보고 (자동 수치)}}**입니다.
 
 - **1번째 숫자**: 앞 2자리=층(\`02\`=지하2층, \`03\`=지하3층) / 뒤 2자리=물 높이(cm)
 - **2번째 숫자**: 앞 2자리=산소(%) / 뒤 2자리=독성 기름 위험도
@@ -229,13 +229,13 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     imageSource: '윤서연 녹음실 기록 사진',
     code: '장비-83-ROM',
     minChapter: 5,
-    title: '1983년형 녹음 칩(ROM-83A) 설명서',
+    title: '1983년형 ROM-83A (녹음 칩) 설명서',
     agency: '전자통신연구소(사본)',
     date: '1983-02-19',
     classification: '일반',
     stamp: '납품필',
     category: '목련사업',
-    body: `부품명: **{{clue:equip_rom83a|녹음 칩(ROM-83A)}}** (성우: {{clue:yun_seoyeon|윤서연}})
+    body: `부품명: **{{clue:equip_rom83a|ROM-83A (녹음 칩)}}** (성우: {{clue:yun_seoyeon|윤서연}})
 들어 있는 연도: **1980~1989년만 있음** (90~99년, 2000년 없음!)
 없는 문장: **"수신을 확인했습니다" / "다음 정기 확인"**`,
     footnote: '※ 즉, 8월 2일 마지막 9초 음성은 이 칩만으로 절대 만들 수 없습니다.',

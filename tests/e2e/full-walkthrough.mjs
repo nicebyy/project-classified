@@ -245,12 +245,15 @@ async function run() {
     await page.locator('.desktop-icon', { hasText: '문서함' }).waitFor()
     console.log('✓ Progressive unlock OK: Ch1 wiki shows 4/19 docs, clue collected → BBS & Docs revealed!')
 
-    // Check Wiki main talk + diff
+    // Check Wiki URL brand, main talk + Ch1 Diff spoiler gate!
     await page.locator('.wiki-nav-item', { hasText: '운암 기록보관소' }).first().click()
+    const wikiUrl = await page.locator('.ie-address').inputValue()
+    assert.ok(wikiUrl.includes('unam-archive.co.kr'), `위키 URL 브랜드 불일치: ${wikiUrl}`)
     await page.locator('.wiki-tab', { hasText: '토론' }).click()
     await page.getByText('HL0-PMS (박민수)').waitFor()
     await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
-    await page.getByText(/033-741/).click() // collects 033, 1999-12-30, wiki wipe
+    await page.getByText('변경 이력 복원 대기').waitFor()
+    console.log('✓ Wiki URL (unam-archive.co.kr) & Ch1 Diff spoiler gate OK!')
 
     // 3. BBS (Ch1): Only 2 posts visible initially, opening unlocks Media app!
     await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
@@ -268,15 +271,20 @@ async function run() {
     const docImgOk = await page.locator('.docs-viewer .evidence-img').evaluate((img) => img.complete && img.naturalWidth > 0)
     assert.equal(docImgOk, true, '문서함 첨부 사진 로딩 실패')
 
-    // 5. Media (Ch1): Logs open, Morse/Map/Photos gated until Ch4!
+    // Set Docs filter to 보건·기상 to test auto-reset on Report jump!
+    await page.locator('.docs-cat-btn', { hasText: '보건·기상' }).click()
+
+    // 5. Media (Ch1): Logs show only Days 1-7 (no Ch5/Ch6 spoiler!), Morse/Map/Photos gated until Ch4!
     await page.locator('.desktop-icon', { hasText: '전파·자료실' }).click()
+    const ch1LogRows = await page.locator('.log-table tbody tr').count()
+    assert.equal(ch1LogRows, 7, `제1장 수신 기록은 7일치만 보여야 함 (현재 ${ch1LogRows})`)
     await page.locator('.media-tab', { hasText: '🔒 CW 모스 분석기 (4장)' }).click()
     await page.getByText('제4장 자료 — 아직 열리지 않았습니다').waitFor()
     await page.getByRole('button', { name: '난수 해독기로 돌아가기' }).click()
-    await page.locator('.decoder-input').fill('0344')
+    await page.locator('.decoder-input').fill('0218')
     await page.getByRole('button', { name: '해독', exact: true }).click()
-    await page.locator('.decoder-result', { hasText: '지하 B3 구역' }).waitFor()
-    console.log('✓ Media Ch1 gating OK: logs open, Morse/Map/Photos locked until Ch4!')
+    await page.locator('.decoder-result', { hasText: '지하 B2 제어실' }).waitFor()
+    console.log('✓ Media Ch1 gating OK: 7/20 logs open, Morse/Map/Photos locked until Ch4!')
 
     // 6. Report: Complete ALL 6 chapters strictly in progressive unlock order!
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
@@ -284,10 +292,15 @@ async function run() {
     // Future chapters must be locked in Ch1
     await page.locator('.report-ch-btn.is-locked', { hasText: '🔒 제2장' }).waitFor()
 
-    // Test clickable chapter reference jump link!
+    // Test clickable chapter reference jump link to Docs resets category filter!
+    await page.locator('.chapter-ref-btn', { hasText: '문서함: 공식 조사 요약' }).click()
+    assert.equal(await page.locator('.docs-list-item').count(), 1, '점프 후 문서함 분류 필터가 자동으로 전체로 풀려야 함')
+    await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
+
+    // Test clickable chapter reference jump link to Wiki!
     await page.locator('.chapter-ref-btn', { hasText: '위키: 시작 벨소리 비교표' }).click()
     await page.locator('.wiki-article-title', { hasText: '시작 벨소리 비교표' }).waitFor()
-    console.log('✓ Report chapter jump link verified (Report → Wiki 시작 벨소리 비교표)!')
+    console.log('✓ Report chapter jump links verified (Docs filter auto-reset + Wiki body reset)!')
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
 
     // Test wrong answer rejected first in Ch1
@@ -380,12 +393,15 @@ async function run() {
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
 
-      // Ch5 solved -> Ch6 opens: Wiki log_1999 & BBS #8!
+      // Ch5 solved -> Ch6 opens: Wiki log_1999 & main Diff unlocked!
       if (ch === 5) {
         await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
         await page.locator('.wiki-nav-item', { hasText: '접속 및 수정 기록' }).click()
         await page.locator('.wiki-paper', { hasText: '033-741' }).waitFor()
-        console.log('✓ Ch5→Ch6 unlock verified: Wiki [접속 및 수정 기록] (033-741) unlocked!')
+        await page.locator('.wiki-nav-item', { hasText: '운암 기록보관소' }).first().click()
+        await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
+        await page.getByText(/033-741/).click()
+        console.log('✓ Ch5→Ch6 unlock verified: Wiki [접속 및 수정 기록] & [변경 이력(Diff)] unlocked!')
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
     }

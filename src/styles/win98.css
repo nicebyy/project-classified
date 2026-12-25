@@ -564,13 +564,16 @@ textarea {
 /* ── Toast ── */
 .toast-container {
   position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 192px;
+  right: 16px;
+  left: auto;
+  transform: none;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
-  z-index: 9500;
+  max-width: 340px;
+  z-index: 4000;
   pointer-events: none;
 }
 
@@ -578,8 +581,8 @@ textarea {
   background: #ffffe1;
   border: 2px solid #000;
   color: #111;
-  padding: 7px 14px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 11.5px;
   font-weight: 600;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 }
@@ -1154,8 +1157,8 @@ textarea {
 }
 
 .docs-cat-btn {
-  padding: 2px 8px;
-  font-size: 11.5px;
+  padding: 2px 6px;
+  font-size: 11px;
 }
 
 .docs-layout {
@@ -3080,8 +3083,9 @@ html.text-large .report-paragraph {
 }
 
 .msg-actions .win98-btn {
-  font-size: 11px;
-  padding: 4px 7px;
+  font-size: 10.5px;
+  padding: 3px 6px;
+  white-space: nowrap;
 }
 
 /* ── Centered ESC Pause Menu Modal ── */

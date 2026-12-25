@@ -31,8 +31,8 @@ export const MediaApp: React.FC<MediaAppProps> = ({
   const [tab, setTab] = useState<Tab>('logs')
   const effectiveTab: Tab =
     focusTab && ['logs', 'morse', 'map', 'photos'].includes(focusTab) ? (focusTab as Tab) : tab
-  const [codeInput, setCodeInput] = useState('1803')
-  const [decodeResult, setDecodeResult] = useState(() => decodeMagnoliaCode('1803'))
+  const [codeInput, setCodeInput] = useState('0218')
+  const [decodeResult, setDecodeResult] = useState(() => decodeMagnoliaCode('0218'))
   const [playingMorseId, setPlayingMorseId] = useState<string | null>(null)
   const [revealedMorse, setRevealedMorse] = useState<string[]>([])
   const [activePosts, setActivePosts] = useState<string[]>([])
@@ -155,7 +155,9 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {BROADCAST_LOGS.map((l) => (
+                  {BROADCAST_LOGS.filter((l) =>
+                    currentChapter <= 2 ? l.day <= 7 : currentChapter === 3 ? l.day <= 15 : true
+                  ).map((l) => (
                     <tr key={l.day} className={l.anomaly ? 'is-anomaly' : ''}>
                       <td>{String(l.day).padStart(2, '0')}</td>
                       <td>
@@ -197,6 +199,11 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                   ))}
                 </tbody>
               </table>
+              {currentChapter <= 3 && (
+                <div className="locked-batch-note">
+                  🔒 {currentChapter <= 2 ? '8~20일차(7/21~8/2)' : '16~20일차(7/29~8/2)'} 수신 기록은 다음 장 진행 시 순차 복원됩니다.
+                </div>
+              )}
             </div>
           </div>
         )}
