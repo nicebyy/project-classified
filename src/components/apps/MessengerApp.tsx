@@ -7,6 +7,7 @@ import { retroAudio } from '../../utils/audio'
 interface MessengerAppProps {
   collectedClues: string[]
   visitedApps: AppId[]
+  unlockedApps: AppId[]
   draftAnswers: Record<string, string>
   solvedChapters: number[]
   onOpenApp: (id: AppId) => void
@@ -15,7 +16,7 @@ interface MessengerAppProps {
 interface ChatMessage {
   id: string
   time: string
-  sender: 'sujin' | 'system' | 'player'
+  sender: 'sujin' | 'system'
   text: string
   unlocked: boolean
   isHint?: boolean
@@ -30,11 +31,21 @@ const CHAPTER_HINTS: Record<number, string> = {
   6: '마지막 제6장은 위키 [대문]·[상부 보수 수직구]의 [변경 이력(Diff)] 탭과 [접속 및 변경 이력 감사]의 국번(033)을 확인하시면 됩니다.',
 }
 
+const CHAPTER_NEXT_ACTION: Record<number, string> = {
+  1: '제1장 조사 중 — [위키 > 호출 시그널 비교표] & [한울통신 #1~#2] 대조 후 보고서 제1장 검증',
+  2: '제2장 조사 중 — [문서함 > D-03 수질 · D-05 발파 · D-06(암호 0217)] 확인',
+  3: '제3장 조사 중 — [문서함 > D-02 · D-07 · D-08] & [전파·자료실 > 난수 해독기] 대조',
+  4: '제4장 조사 중 — [전파·자료실 > 삼각측량 지도 · 모스 분석기] & [문서함 > D-09] 확인',
+  5: '제5장 조사 중 — [문서함 > D-10 · D-11 · D-13] & [위키 > 지하 B3 구역] 대조',
+  6: '제6장 조사 중 — [위키 > 대문·수직구 Diff 탭] & [접속 및 변경 이력 감사] 확인',
+}
+
 const CHAR_DELAY_MS = 22
 
 export const MessengerApp: React.FC<MessengerAppProps> = ({
   collectedClues,
   visitedApps,
+  unlockedApps,
   draftAnswers,
   solvedChapters,
   onOpenApp,
@@ -52,13 +63,58 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   const step5Done = solvedChapters.includes(1)
 
   const tutorialSteps = [
-    { done: step1Done, label: '위키·문서에서 강조된 단서 1개 이상 클릭해 수집하기' },
-    { done: step2Done, label: '[한울통신] 또는 [문서함] 앱 열어보기' },
-    { done: step3Done, label: '[전파·자료실] 열어 로그·모스·지도 살펴보기' },
+    { done: step1Done, label: '[령하 위키]에서 강조된 단서 1개 이상 클릭해 수집하기' },
+    { done: step2Done, label: '전달된 [한울통신] 또는 [문서함] 열어보기' },
+    { done: step3Done, label: '전달된 [전파·자료실] 열어 로그·모스·지도 확인하기' },
     { done: step4Done, label: '[조사 보고서] 제1장 빈칸에 단서 1개 이상 입력하기' },
     { done: step5Done, label: '[이 장 검증하기]로 제1장 완료하기' },
   ]
   const tutDoneCount = tutorialSteps.filter((s) => s.done).length
+
+  // Single clear "What should I do RIGHT NOW?" directive to eliminate overwhelm
+  const currentDirective = useMemo(() => {
+    if (!step1Done) {
+      return {
+        text: 'STEP 1 · [령하 위키]를 열고 노란색으로 강조된 단서를 1개 이상 클릭해 수집하세요.',
+        actionApp: 'wiki' as AppId,
+        actionLabel: '령하 위키 열기 →',
+      }
+    }
+    if (!step2Done) {
+      return {
+        text: 'STEP 2 · 새로 도착한 [한울통신] 또는 [문서함]을 열어 위키 내용과 교차 확인하세요.',
+        actionApp: 'bbs' as AppId,
+        actionLabel: '한울통신 열기 →',
+      }
+    }
+    if (!step3Done) {
+      return {
+        text: 'STEP 3 · 새로 도착한 [전파·자료실]에서 1143 kHz 로그·모스·지도를 살펴보세요.',
+        actionApp: 'media' as AppId,
+        actionLabel: '전파·자료실 열기 →',
+      }
+    }
+    if (!step5Done) {
+      return {
+        text: 'STEP 4 · [조사 보고서] 제1장의 빈칸을 채운 뒤 [이 장 검증하기]를 눌러보세요.',
+        actionApp: 'report' as AppId,
+        actionLabel: '조사 보고서 열기 →',
+      }
+    }
+    const nextCh = REPORT_CHAPTERS.find((c) => !solvedChapters.includes(c.id))
+    if (!nextCh) {
+      return {
+        text: '모든 검증 완료! [조사 보고서] 상단의 [최종 보고서 전송 (결말)] 버튼을 눌러주세요.',
+        actionApp: 'report' as AppId,
+        actionLabel: '최종 보고서 열기 →',
+      }
+    }
+    return {
+      text: CHAPTER_NEXT_ACTION[nextCh.id],
+      actionApp: 'report' as AppId,
+      actionLabel: `제${nextCh.id}장 보고서 →`,
+    }
+  }, [step1Done, step2Done, step3Done, step5Done, solvedChapters])
 
   const baseMessages: ChatMessage[] = useMemo(
     () => [
@@ -80,35 +136,42 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm3',
         time: '23:41',
         sender: 'sujin',
-        text: '처음에는 창이 많아 번거로우실 수 있습니다. 먼저 [령하 위키] 본문에서 강조 표시된 단서를 하나 클릭해 보시겠습니까? 수첩에 자동 기록됩니다.',
+        text: '자료가 방대해서 한 번에 보내드리면 혼란스러우실 수 있습니다. 순서대로 하나씩 넘겨드리겠습니다. 먼저 바탕화면에 [령하 위키]와 [조사 보고서]를 보내드렸습니다.',
+        unlocked: true,
+      },
+      {
+        id: 'm3b',
+        time: '23:41',
+        sender: 'sujin',
+        text: '우선 [령하 위키]를 열어 본문의 노란색 단서를 하나만 클릭해 수집해 보시겠습니까? 메모가 필요하시면 [메모장]도 자유롭게 쓰시면 됩니다.',
         unlocked: true,
       },
       {
         id: 'm4',
         time: '23:42',
         sender: 'sujin',
-        text: '확인했습니다. 정상적으로 수집되었군요. 이어서 [한울통신](PC통신 백업)과 [문서함]의 공문서도 교차 열람해 주시기 바랍니다.',
+        text: '확인했습니다. 정상적으로 수집되었군요. 이제 교차 검증용으로 [한울통신](PC통신 백업)과 [문서함](관공서 사본)을 바탕화면에 추가 전송했습니다.',
         unlocked: step1Done,
       },
       {
         id: 'm5',
         time: '23:43',
         sender: 'sujin',
-        text: '수고 많으십니다. [전파·자료실]에는 20일치 숫자 로그, 모스 부호 녹음, 삼각측량 지도, 현장 사진이 보관되어 있으니 함께 검토해 주십시오.',
+        text: '좋습니다. 마지막으로 [전파·자료실]을 열어두었습니다. 20일치 숫자 로그, 모스 부호 소리, 삼각측량 지도, 현장 사진이 보관되어 있습니다.',
         unlocked: step2Done,
       },
       {
         id: 'm6',
         time: '23:45',
         sender: 'sujin',
-        text: '준비되셨다면 [조사 보고서] 제1장 빈칸을 채운 뒤 [이 장 검증하기]를 실행해 보십시오. 오답 불이익은 없으니 편하게 대조하시면 됩니다.',
+        text: '이제 모든 자료가 준비되었습니다. [조사 보고서] 제1장 빈칸을 채워 [이 장 검증하기]를 실행해 보십시오. 막히시면 언제든 아래 [? 현재 힌트 요청]을 눌러 주십시오.',
         unlocked: step3Done,
       },
       {
         id: 'm7',
         time: '23:49',
         sender: 'sujin',
-        text: '제1장 검증을 마치셨군요. 훌륭합니다. 당국의 ‘북한 난수 혼선’ 발표는 사실과 다릅니다. 이후 진행 중 확인이 필요하시면 아래 [? 현재 힌트 요청] 버튼을 눌러 주십시오.',
+        text: '제1장 검증을 마치셨군요. 훌륭합니다. 당국의 ‘북한 난수 혼선’ 발표는 사실과 다릅니다. 계속해서 제2장을 조사해 보겠습니다.',
         unlocked: solvedChapters.includes(1),
       },
       {
@@ -155,14 +218,12 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
     [baseMessages, hintMessages]
   )
 
-  // Derive the next message to stream during render (no cascading setState)
-  const activeTypingMsg = allUnlocked.find(
-    (m) => m.sender === 'sujin' && !completedIds.includes(m.id)
-  ) || null
+  // Derive the next message to stream during render (zero cascading setState)
+  const activeTypingMsg =
+    allUnlocked.find((m) => m.sender === 'sujin' && !completedIds.includes(m.id)) || null
   const typingId = activeTypingMsg?.id ?? null
   const typingChars = typingId ? charCountById[typingId] ?? 0 : 0
 
-  // Advance typewriter cursor inside async timeout callback
   useEffect(() => {
     if (!activeTypingMsg) return
     const id = activeTypingMsg.id
@@ -178,7 +239,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
     return () => window.clearTimeout(timer)
   }, [activeTypingMsg, charCountById])
 
-  // Auto-scroll smoothly as messages appear or stream
   useEffect(() => {
     const el = logRef.current
     if (!el) return
@@ -207,6 +267,15 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
     ])
   }
 
+  const quickButtons: { id: AppId; label: string }[] = [
+    { id: 'wiki', label: '🌐 위키' },
+    { id: 'bbs', label: '💻 한울통신' },
+    { id: 'docs', label: '📁 문서함' },
+    { id: 'media', label: '📻 전파' },
+    { id: 'report', label: '📝 보고서' },
+    { id: 'notepad', label: '🗒 메모장' },
+  ]
+
   return (
     <div className="msg-app">
       <div className="msg-profile">
@@ -222,10 +291,24 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         <div className="msg-tut-pill">가이드 {tutDoneCount}/5</div>
       </div>
 
+      {/* Single Clear Current Objective */}
+      <div className="msg-next-goal">
+        <div className="msg-next-goal-text">
+          <strong>지금 할 일:</strong> {currentDirective.text}
+        </div>
+        <button
+          type="button"
+          className="win98-btn win98-btn-primary"
+          onClick={() => onOpenApp(currentDirective.actionApp)}
+        >
+          {currentDirective.actionLabel}
+        </button>
+      </div>
+
       {/* Interactive Tutorial Checklist */}
       {!step5Done && (
         <div className="msg-checklist">
-          <div className="msg-checklist-title">초기 조사 절차 (자동 체크)</div>
+          <div className="msg-checklist-title">초기 조사 절차 (단계별 자료 전달)</div>
           {tutorialSteps.map((st, idx) => (
             <div key={idx} className={`msg-check-item ${st.done ? 'is-done' : ''}`}>
               <span>{st.done ? '☑' : '☐'}</span> {st.label}
@@ -235,7 +318,12 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
       )}
 
       {/* Chat Log */}
-      <div className="msg-chat-log" ref={logRef} onClick={skipTyping} title={typingId ? '클릭하면 바로 전체 문장 표시' : undefined}>
+      <div
+        className="msg-chat-log"
+        ref={logRef}
+        onClick={skipTyping}
+        title={typingId ? '클릭하면 바로 전체 문장 표시' : undefined}
+      >
         {renderedMessages.map((m) => {
           const isTyping = m.id === typingId
           const displayText = isTyping ? m.text.slice(0, typingChars) : m.text
@@ -264,21 +352,21 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         <button type="button" className="win98-btn win98-btn-primary" onClick={askHint}>
           ? 현재 힌트 요청
         </button>
-        <button type="button" className="win98-btn" onClick={() => onOpenApp('wiki')}>
-          🌐 위키
-        </button>
-        <button type="button" className="win98-btn" onClick={() => onOpenApp('bbs')}>
-          💻 한울통신
-        </button>
-        <button type="button" className="win98-btn" onClick={() => onOpenApp('docs')}>
-          📁 문서함
-        </button>
-        <button type="button" className="win98-btn" onClick={() => onOpenApp('media')}>
-          📻 전파
-        </button>
-        <button type="button" className="win98-btn" onClick={() => onOpenApp('report')}>
-          📝 보고서
-        </button>
+        {quickButtons.map((btn) => {
+          const isUnlocked = unlockedApps.includes(btn.id)
+          return (
+            <button
+              key={btn.id}
+              type="button"
+              className="win98-btn"
+              disabled={!isUnlocked}
+              title={isUnlocked ? `${btn.label} 열기` : '이전 단계를 진행하면 전달됩니다'}
+              onClick={() => onOpenApp(btn.id)}
+            >
+              {isUnlocked ? btn.label : `🔒 ${btn.label.replace(/^[^\s]+\s/, '')}`}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

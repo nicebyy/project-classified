@@ -92,6 +92,51 @@ function renderInline(
   return nodes
 }
 
+function splitTableRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '')
+  const cells: string[] = []
+  let buf = ''
+  let braceDepth = 0
+  let bracketDepth = 0
+
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i]
+    const next = trimmed[i + 1]
+    if (ch === '{' && next === '{') {
+      braceDepth++
+      buf += '{{'
+      i++
+      continue
+    }
+    if (ch === '}' && next === '}' && braceDepth > 0) {
+      braceDepth--
+      buf += '}}'
+      i++
+      continue
+    }
+    if (ch === '[' && next === '[') {
+      bracketDepth++
+      buf += '[['
+      i++
+      continue
+    }
+    if (ch === ']' && next === ']' && bracketDepth > 0) {
+      bracketDepth--
+      buf += ']]'
+      i++
+      continue
+    }
+    if (ch === '|' && braceDepth === 0 && bracketDepth === 0) {
+      cells.push(buf.trim())
+      buf = ''
+      continue
+    }
+    buf += ch
+  }
+  cells.push(buf.trim())
+  return cells
+}
+
 export const RichText: React.FC<RichTextProps> = ({
   text,
   collectedClues,
@@ -109,19 +154,11 @@ export const RichText: React.FC<RichTextProps> = ({
 
     // Markdown Table
     if (line.trim().startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|---')) {
-      const headerCells = line
-        .trim()
-        .split('|')
-        .filter((c) => c.trim() !== '')
+      const headerCells = splitTableRow(line)
       i += 2
       const bodyRows: string[][] = []
       while (i < lines.length && lines[i].trim().startsWith('|')) {
-        bodyRows.push(
-          lines[i]
-            .trim()
-            .split('|')
-            .filter((c) => c.trim() !== '')
-        )
+        bodyRows.push(splitTableRow(lines[i]))
         i++
       }
       blocks.push(

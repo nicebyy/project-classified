@@ -177,8 +177,29 @@ async function run() {
 
     await page.getByText('사건 파일: EP.01 령하 1143 kHz').waitFor()
     assert.equal(await page.locator('.tray-esc-btn').count(), 0, '우측 하단 ESC 메뉴 버튼이 없어야 함')
+
+    // Verify clean empty desktop (0 open windows) with only messenger, mail, notepad initially
+    assert.equal(await page.locator('.win98-window').count(), 0, '초기 바탕화면에는 열린 창이 없어야 함')
+    assert.equal(await page.locator('.desktop-icon', { hasText: '령하 위키' }).count(), 0, '초기에는 위키가 잠겨 있어야 함')
+    assert.equal(await page.locator('.desktop-icon', { hasText: '메모장' }).count(), 1, '초기부터 메모장이 있어야 함')
+
+    // Wait for delayed BuddyTalk 99 notification ping
+    await page.locator('.desktop-icon.is-alert', { hasText: '버디톡 99' }).waitFor({ timeout: 3000 })
+    console.log('✓ Clean empty desktop + delayed BuddyTalk 99 notification ping OK')
+
+    // Test Notepad scratchpad
+    await page.locator('.desktop-icon', { hasText: '메모장' }).click()
+    await page.locator('.notepad-textarea').fill('메모 테스트: 정파 시각 0217')
+    await page.locator('.notepad-statusbar', { hasText: '18자' }).waitFor()
+    await page.locator('.win98-window', { hasText: '메모장' }).locator('.win98-ctrl-close').click()
+    console.log('✓ Notepad scratchpad input & close OK')
+
+    // Open BuddyTalk 99 -> unlocks Wiki & Report
+    await page.locator('.desktop-icon', { hasText: '버디톡 99' }).click()
     await page.locator('.msg-name', { hasText: '이수진 기자' }).waitFor()
-    await page.locator('.msg-tut-pill', { hasText: '가이드 0/5' }).waitFor()
+    await page.locator('.msg-next-goal', { hasText: 'STEP 1' }).waitFor()
+    await page.locator('.desktop-icon', { hasText: '령하 위키' }).waitFor()
+    await page.locator('.desktop-icon', { hasText: '조사 보고서' }).waitFor()
 
     // Test mouse drag resize on active BuddyTalk window
     const msgWin = page.locator('.win98-window', { hasText: '버디톡 99' })
@@ -193,17 +214,26 @@ async function run() {
     assert.ok(afterBox.width > beforeBox.width + 40, `창 가로 크기 조절 실패: ${beforeBox.width} -> ${afterBox.width}`)
     assert.ok(afterBox.height > beforeBox.height + 20, `창 세로 크기 조절 실패: ${beforeBox.height} -> ${afterBox.height}`)
 
-    // Test typewriter hint streaming (click bubble to complete instantly if still typing)
+    // Test typewriter hint streaming
     await page.getByRole('button', { name: '? 현재 힌트 요청' }).click()
     await page.waitForTimeout(180)
     await page.locator('.msg-chat-log').click()
-    await page.waitForTimeout(80)
+    await page.waitForTimeout(60)
+    await page.locator('.msg-chat-log').click()
+    await page.waitForTimeout(60)
     await page.locator('.msg-chat-log').click()
     await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
-    console.log('✓ Main Menu, Intro, BuddyTalk typewriter, mouse window resize & tray cleanup OK')
+    console.log('✓ BuddyTalk typewriter, next-goal banner & mouse window resize OK')
 
-    // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4
+    // 2. Wiki: Open via icon, collect a new clue -> unlocks BBS & Docs
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()
+    await page.locator('.wiki-nav-item', { hasText: '호출 시그널 비교표' }).click()
+    await page.locator('.wiki-paper .clue-token', { hasText: '4음 차임벨' }).first().click()
+    await page.locator('.desktop-icon', { hasText: '한울통신' }).waitFor()
+    await page.locator('.desktop-icon', { hasText: '문서함' }).waitFor()
+    console.log('✓ Progressive unlock OK: clue collected → BBS & Docs revealed!')
+
+    await page.locator('.wiki-nav-item', { hasText: '령하 기록보관소' }).first().click()
     await page.locator('.wiki-tab', { hasText: '토론' }).click()
     await page.getByText('HL0-PMS (박민수)').waitFor()
     await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
@@ -224,8 +254,10 @@ async function run() {
     await page.getByText('보고서 검증 후 열람 가능').waitFor()
     console.log('✓ Wiki Diff, password lock (reject wrong + accept 0217), and Ch4 gate OK')
 
-    // 3. BBS: Blue screen, CLI command, confirm 쪽지함 #2 locked before Ch3
+    // 3. BBS: Opening BBS unlocks Media app!
     await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
+    await page.locator('.desktop-icon', { hasText: '전파·자료실' }).waitFor()
+    console.log('✓ Progressive unlock OK: BBS opened → Media app revealed!')
     await page.locator('.bbs-prompt input').fill('mail')
     await page.locator('.bbs-prompt input').press('Enter')
     await page.locator('.bbs-row', { hasText: '손상/잠금: 제3장 후 복원' }).click()

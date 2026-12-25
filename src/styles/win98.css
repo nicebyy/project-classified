@@ -3300,3 +3300,103 @@ html.text-large .report-paragraph {
   border-color: #7ee094;
   color: #e6ffed;
 }
+
+/* ── Win98 Notepad Scratchpad App ── */
+.notepad-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 4px;
+}
+
+.notepad-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.notepad-toolbar .win98-btn {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+.notepad-autosave {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #4b5563;
+}
+
+.notepad-textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  border: 2px inset #808080;
+  background: #fffef7;
+  color: #1c1917;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.65;
+  outline: none;
+  user-select: text;
+}
+
+.notepad-statusbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #374151;
+  background: #d4d0c8;
+  border: 1px inset #808080;
+  padding: 2px 8px;
+}
+
+/* ── Desktop Icon Alert Pulse (Initial BuddyTalk Ping) ── */
+@keyframes iconPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.75); }
+  50% { box-shadow: 0 0 0 7px rgba(254, 240, 138, 0); }
+}
+
+.desktop-icon.is-alert .desktop-icon-glyph {
+  border-color: #fef08a;
+  background: rgba(22, 101, 52, 0.55);
+  animation: iconPulse 1.4s ease-in-out infinite;
+}
+
+.desktop-hud-next {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  color: #bbf7d0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ── Messenger Pinned Next Goal ── */
+.msg-next-goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ecfdf5;
+  border: 1.5px solid #15803d;
+  padding: 7px 10px;
+  flex-shrink: 0;
+}
+
+.msg-next-goal-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #14532d;
+}
+
+.msg-next-goal .win98-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}

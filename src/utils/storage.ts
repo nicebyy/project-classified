@@ -1,6 +1,6 @@
 import { STARTER_CLUE_IDS } from '../data/clues'
 import { RELATION_SLOTS, REPORT_CHAPTERS } from '../data/reports'
-import type { GameSave, GameSettings, SaveSlotRecord } from '../types'
+import type { AppId, GameSave, GameSettings, SaveSlotRecord } from '../types'
 
 export const AUTOSAVE_KEY = 'ryeongha_1143khz_save_v1'
 export const SETTINGS_KEY = 'ryeongha_settings_v1'
@@ -17,12 +17,27 @@ export const DEFAULT_SETTINGS: GameSettings = {
   textScale: 'normal',
 }
 
+export const ALL_APP_IDS: AppId[] = [
+  'messenger',
+  'wiki',
+  'bbs',
+  'docs',
+  'media',
+  'report',
+  'mail',
+  'notepad',
+]
+
+export const INITIAL_UNLOCKED_APPS: AppId[] = ['messenger', 'mail', 'notepad']
+
 export function createFreshSave(episodeId = 'ep01_ryeongha', started = true): GameSave {
   return {
     episodeId,
     started,
     introSeen: false,
     visitedApps: [],
+    unlockedApps: [...INITIAL_UNLOCKED_APPS],
+    notepadText: '',
     collectedClues: [...STARTER_CLUE_IDS],
     visitedWiki: ['main'],
     unlockedWiki: [],
@@ -75,6 +90,9 @@ export function loadAutosave(): GameSave | null {
     return {
       ...createFreshSave(parsed.episodeId || 'ep01_ryeongha', Boolean(parsed.started)),
       ...parsed,
+      // Backward compatibility for older saves created before progressive app unlock
+      unlockedApps: parsed.unlockedApps ?? [...ALL_APP_IDS],
+      notepadText: parsed.notepadText ?? '',
       collectedClues: Array.from(new Set([...STARTER_CLUE_IDS, ...(parsed.collectedClues || [])])),
     }
   } catch {

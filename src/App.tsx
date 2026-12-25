@@ -4,6 +4,7 @@ import { DocsApp } from './components/apps/DocsApp'
 import { MailApp } from './components/apps/MailApp'
 import { MediaApp } from './components/apps/MediaApp'
 import { MessengerApp } from './components/apps/MessengerApp'
+import { NotepadApp } from './components/apps/NotepadApp'
 import { ReportApp } from './components/apps/ReportApp'
 import { WikiApp } from './components/apps/WikiApp'
 import { EndingOverlay } from './components/EndingOverlay'
@@ -19,6 +20,7 @@ import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
 import type { AppId, DisplayMode, GameSave, GameSettings, SaveSlotRecord, WindowState } from './types'
 import { retroAudio } from './utils/audio'
 import {
+  ALL_APP_IDS,
   clearAutosave,
   computeProgressPct,
   createFreshSave,
@@ -40,18 +42,18 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
   media: { label: '전파·자료실', icon: '📻', title: 'AM 1143 kHz 전파·모스·지도·사진 자료실' },
   report: { label: '조사 보고서', icon: '📝', title: '조사 보고서.exe — 사건 진상 검증 보드' },
   mail: { label: '편지·수첩', icon: '✉', title: '편지함 & 단서 수첩' },
+  notepad: { label: '메모장', icon: '🗒', title: '메모장 — 개인 조사 노트' },
 }
 
-const ALL_APPS: AppId[] = ['messenger', 'wiki', 'bbs', 'docs', 'media', 'report', 'mail']
-
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 15, x: 126, y: 20, w: 470, h: 580 },
-  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 12, x: 570, y: 18, w: 690, h: 500 },
-  report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 92, w: 720, h: 510 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 126, y: 20, w: 480, h: 600 },
+  wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 520, y: 24, w: 710, h: 520 },
+  report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 80, w: 720, h: 520 },
   bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 155, y: 48, w: 690, h: 460 },
   docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 190, y: 58, w: 730, h: 500 },
   media: { id: 'media', title: APP_META.media.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 170, y: 40, w: 760, h: 530 },
-  mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 220, y: 72, w: 660, h: 440 },
+  mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 220, y: 72, w: 680, h: 460 },
+  notepad: { id: 'notepad', title: APP_META.notepad.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 13, x: 860, y: 120, w: 340, h: 380 },
 }
 
 export default function App() {
@@ -67,10 +69,16 @@ export default function App() {
   const [showOptions, setShowOptions] = useState(false)
   const [showSaveLoad, setShowSaveLoad] = useState<'none' | 'both' | 'loadOnly'>('none')
   const [showEnding, setShowEnding] = useState(false)
+  const [messengerPinged, setMessengerPinged] = useState(false)
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([])
   const [radioStatus, setRadioStatus] = useState<'NO SIGNAL' | 'CHIME TEST' | 'STATIC'>('NO SIGNAL')
   const topZRef = useRef(20)
   const toastIdRef = useRef(1)
+
+  const unlockedApps = useMemo(
+    () => save.unlockedApps ?? ALL_APP_IDS,
+    [save.unlockedApps]
+  )
 
   // Global ESC key: close top-most modal or toggle centered Pause Menu in-game
   useEffect(() => {
@@ -121,6 +129,18 @@ export default function App() {
     }, 3400)
   }, [])
 
+  // Calm empty desktop first -> 850ms later, BuddyTalk 99 rings to start the game!
+  useEffect(() => {
+    if (screen !== 'playing') return
+    if ((save.visitedApps || []).includes('messenger')) return
+    const timer = window.setTimeout(() => {
+      retroAudio.playNewMail()
+      setMessengerPinged(true)
+      pushToast('💬 버디톡 99: 이수진 기자(sujin_92)님이 메시지를 보냈습니다.')
+    }, 850)
+    return () => window.clearTimeout(timer)
+  }, [screen, save.visitedApps, pushToast])
+
   const updateSettings = useCallback((patch: Partial<GameSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }))
   }, [])
@@ -164,27 +184,54 @@ export default function App() {
     }
   }, [pushToast])
 
-  const focusWindow = useCallback((id: AppId) => {
-    topZRef.current += 1
-    const z = topZRef.current
-    setWindows((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: z },
-    }))
-    setSave((prev) => {
-      const visited = prev.visitedApps || []
-      return visited.includes(id) ? prev : { ...prev, visitedApps: [...visited, id] }
-    })
-    setActiveApp(id)
-    setStartOpen(false)
-  }, [])
+  const focusWindow = useCallback(
+    (id: AppId) => {
+      topZRef.current += 1
+      const z = topZRef.current
+      if (id === 'messenger') setMessengerPinged(false)
+      setWindows((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: z },
+      }))
+      setSave((prev) => {
+        const visited = prev.visitedApps || []
+        const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
+        const nextVisited = visited.includes(id) ? visited : [...visited, id]
+        const toAdd: AppId[] = []
+        if (id === 'messenger') {
+          if (!curUnlocked.includes('wiki')) toAdd.push('wiki')
+          if (!curUnlocked.includes('report')) toAdd.push('report')
+        }
+        if ((id === 'bbs' || id === 'docs') && !curUnlocked.includes('media')) {
+          toAdd.push('media')
+        }
+        if (toAdd.length > 0) {
+          retroAudio.playNewMail()
+          pushToast(`새 프로그램 도착: ${toAdd.map((a) => `[${APP_META[a].label}]`).join(', ')}`)
+        }
+        return {
+          ...prev,
+          visitedApps: nextVisited,
+          unlockedApps: toAdd.length > 0 ? [...curUnlocked, ...toAdd] : curUnlocked,
+        }
+      })
+      setActiveApp(id)
+      setStartOpen(false)
+    },
+    [pushToast]
+  )
 
   const openApp = useCallback(
     (id: AppId) => {
+      if (!unlockedApps.includes(id)) {
+        retroAudio.playError()
+        pushToast('이전 조사 단계를 진행하면 전달되는 자료입니다.')
+        return
+      }
       retroAudio.playClick()
       focusWindow(id)
     },
-    [focusWindow]
+    [focusWindow, unlockedApps, pushToast]
   )
 
   const closeWindow = useCallback((id: AppId) => {
@@ -218,7 +265,18 @@ export default function App() {
         if (prev.collectedClues.includes(id)) return prev
         retroAudio.playCollect()
         pushToast(`단서 수집: [${clue.category}] ${clue.label}`)
-        return { ...prev, collectedClues: [...prev.collectedClues, id] }
+        const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
+        const extraAdd: AppId[] = []
+        if (!curUnlocked.includes('bbs')) extraAdd.push('bbs')
+        if (!curUnlocked.includes('docs')) extraAdd.push('docs')
+        if (extraAdd.length > 0) {
+          pushToast('새 프로그램 도착: [한울통신], [문서함]')
+        }
+        return {
+          ...prev,
+          collectedClues: [...prev.collectedClues, id],
+          unlockedApps: extraAdd.length > 0 ? [...curUnlocked, ...extraAdd] : curUnlocked,
+        }
       })
     },
     [pushToast]
@@ -361,6 +419,7 @@ export default function App() {
     setWindows(INITIAL_WINDOWS)
     setWikiArticleId('main')
     setActiveApp('messenger')
+    setMessengerPinged(false)
     setShowEnding(false)
     setStartOpen(false)
     setScreen('intro')
@@ -368,12 +427,7 @@ export default function App() {
 
   const finishIntro = () => {
     setSave((prev) => ({ ...prev, started: true, introSeen: true }))
-    if (hasProgress && save.introSeen) {
-      setScreen('playing')
-    } else {
-      setScreen('playing')
-      pushToast('버디톡 99: 이수진 기자(sujin_92)님이 공동 취재 대화를 요청했습니다.')
-    }
+    setScreen('playing')
   }
 
   const continueGame = () => {
@@ -461,29 +515,32 @@ export default function App() {
           {/* Desktop */}
           <div className="desktop" onMouseDown={() => setStartOpen(false)}>
             <div className="desktop-icons">
-              {ALL_APPS.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="desktop-icon"
-                  onClick={() => openApp(id)}
-                  onDoubleClick={() => openApp(id)}
-                >
-                  <div className="desktop-icon-glyph desktop-icon-badge">
-                    {APP_META[id].icon}
-                    {id === 'mail' && unreadMailCount > 0 && (
-                      <span className="desktop-badge">{unreadMailCount}</span>
-                    )}
-                    {id === 'messenger' && !save.solvedChapters.includes(1) && (
-                      <span className="desktop-badge">N</span>
-                    )}
-                    {id === 'report' && save.solvedChapters.length === 6 && (
-                      <span className="desktop-badge">!</span>
-                    )}
-                  </div>
-                  <div className="desktop-icon-label">{APP_META[id].label}</div>
-                </button>
-              ))}
+              {unlockedApps.map((id) => {
+                const isMsgAlert = id === 'messenger' && messengerPinged
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`desktop-icon ${isMsgAlert ? 'is-alert' : ''}`}
+                    onClick={() => openApp(id)}
+                    onDoubleClick={() => openApp(id)}
+                  >
+                    <div className="desktop-icon-glyph desktop-icon-badge">
+                      {APP_META[id].icon}
+                      {id === 'mail' && unreadMailCount > 0 && (
+                        <span className="desktop-badge">{unreadMailCount}</span>
+                      )}
+                      {id === 'messenger' && (isMsgAlert || !save.solvedChapters.includes(1)) && (
+                        <span className="desktop-badge">{isMsgAlert ? '1' : 'N'}</span>
+                      )}
+                      {id === 'report' && save.solvedChapters.length === 6 && (
+                        <span className="desktop-badge">!</span>
+                      )}
+                    </div>
+                    <div className="desktop-icon-label">{APP_META[id].label}</div>
+                  </button>
+                )
+              })}
             </div>
 
             {/* Status HUD */}
@@ -492,11 +549,19 @@ export default function App() {
               <div>보고서 완료: <strong>{save.solvedChapters.length} / 6장</strong> ({overallPct}%)</div>
               <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
               <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
-              {save.solvedChapters.length === 6 && (
-                <div style={{ color: '#fef08a', marginTop: 4 }}>
-                  ★ [조사 보고서]에서 최종 결말 확인 가능!
-                </div>
-              )}
+              <div className="desktop-hud-next">
+                {!(save.visitedApps || []).includes('messenger')
+                  ? '다음: [버디톡 99] 메시지를 먼저 확인하세요.'
+                  : save.collectedClues.length <= STARTER_CLUE_IDS.length
+                    ? '다음: [령하 위키]에서 노란 단서 1개 클릭'
+                    : !(save.visitedApps || []).includes('bbs') && !(save.visitedApps || []).includes('docs')
+                      ? '다음: 새로 열린 [한울통신]·[문서함] 열람'
+                      : !(save.visitedApps || []).includes('media')
+                        ? '다음: 새로 열린 [전파·자료실] 확인'
+                        : save.solvedChapters.length === 6
+                          ? '★ [조사 보고서]에서 최종 결말 확인 가능!'
+                          : `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`}
+              </div>
             </div>
 
             {/* Mini AM 1143 kHz Radio Widget */}
@@ -677,9 +742,29 @@ export default function App() {
               <MessengerApp
                 collectedClues={save.collectedClues}
                 visitedApps={save.visitedApps || []}
+                unlockedApps={unlockedApps}
                 draftAnswers={save.draftAnswers}
                 solvedChapters={save.solvedChapters}
                 onOpenApp={openApp}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.notepad}
+              isActive={activeApp === 'notepad'}
+              icon={APP_META.notepad.icon}
+              minW={260}
+              minH={220}
+              onFocus={() => focusWindow('notepad')}
+              onClose={() => closeWindow('notepad')}
+              onMinimize={() => minimizeWindow('notepad')}
+              onToggleMaximize={() => toggleMaximize('notepad')}
+              onMove={(x, y) => moveWindow('notepad', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('notepad', x, y, w, h)}
+            >
+              <NotepadApp
+                text={save.notepadText || ''}
+                onChange={(txt) => setSave((prev) => ({ ...prev, notepadText: txt }))}
               />
             </WindowFrame>
           </div>
@@ -689,7 +774,7 @@ export default function App() {
             <div className="start-menu">
               <div className="start-menu-banner">령하OS 99</div>
               <div className="start-menu-items">
-                {ALL_APPS.map((id) => (
+                {unlockedApps.map((id) => (
                   <button key={id} type="button" className="start-menu-item" onClick={() => openApp(id)}>
                     {APP_META[id].icon} &nbsp;{APP_META[id].label}
                   </button>
