@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BBS_POSTS } from '../../src/data/bbsPosts'
 import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from '../../src/data/clues'
+import { COMMUNITY_POSTS } from '../../src/data/communityPosts'
 import { OFFICIAL_DOCS } from '../../src/data/officialDocs'
 import {
   BROADCAST_LOGS,
@@ -38,6 +39,7 @@ describe('데이터 무결성 & 참조 검증', () => {
     checkUnique(CLUES.map((c) => c.id), 'CLUES')
     checkUnique(WIKI_ARTICLES.map((a) => a.id), 'WIKI_ARTICLES')
     checkUnique(BBS_POSTS.map((p) => p.id), 'BBS_POSTS')
+    checkUnique(COMMUNITY_POSTS.map((p) => p.id), 'COMMUNITY_POSTS')
     checkUnique(OFFICIAL_DOCS.map((d) => d.id), 'OFFICIAL_DOCS')
     checkUnique(REPORT_CHAPTERS.map((c) => String(c.id)), 'REPORT_CHAPTERS')
     checkUnique(
@@ -77,6 +79,21 @@ describe('데이터 무결성 & 참조 검증', () => {
     for (const r of RELATION_SLOTS) {
       if (!CLUE_MAP[r.clueId]) missing.push(`rel:${r.id}:${r.clueId}`)
     }
+    for (const p of COMMUNITY_POSTS) {
+      for (const id of extractClueTokens(p.body)) {
+        if (!CLUE_MAP[id]) missing.push(`comm:${p.id}:${id}`)
+      }
+      for (const c of p.comments) {
+        for (const id of extractClueTokens(c.text)) {
+          if (!CLUE_MAP[id]) missing.push(`comm-cmt:${p.id}:${c.id}:${id}`)
+        }
+      }
+      expect(/\{\{clue:/.test(p.title), `커뮤니티 제목에 생 토큰: ${p.id}`).toBe(false)
+      if (p.image) {
+        const fullPath = path.resolve(process.cwd(), 'public', p.image.replace(/^\.\//, ''))
+        expect(fs.existsSync(fullPath), `커뮤니티 사진 없음: ${fullPath}`).toBe(true)
+      }
+    }
     expect(missing).toEqual([])
 
     const backtickWrapped: string[] = []
@@ -85,6 +102,10 @@ describe('데이터 무결성 & 참조 검증', () => {
     }
     for (const p of BBS_POSTS) {
       if (/`\{\{clue:/.test(p.body)) backtickWrapped.push(`bbs:${p.id}`)
+    }
+    for (const p of COMMUNITY_POSTS) {
+      if (/`\{\{clue:/.test(p.body)) backtickWrapped.push(`comm:${p.id}`)
+      if (p.comments.some((c) => /`\{\{clue:/.test(c.text))) backtickWrapped.push(`comm-cmt:${p.id}`)
     }
     for (const d of OFFICIAL_DOCS) {
       if (/`\{\{clue:/.test(d.body)) backtickWrapped.push(`doc:${d.id}`)
@@ -221,6 +242,11 @@ describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증
           expect(bbsIds.has(ref.targetId), `Ch${ch.id} BBS 링크 없음: ${ref.targetId}`).toBe(true)
           const post = BBS_POSTS.find((p) => p.id === ref.targetId)!
           expect((post.minChapter ?? 1) <= ch.id, `Ch${ch.id}에서 아직 안 열린 BBS 링크: ${ref.targetId}`).toBe(true)
+        }
+        if (ref.app === 'community' && ref.targetId) {
+          const post = COMMUNITY_POSTS.find((p) => p.id === ref.targetId)
+          expect(Boolean(post), `Ch${ch.id} 커뮤니티 링크 없음: ${ref.targetId}`).toBe(true)
+          expect((post!.minChapter ?? 1) <= ch.id, `Ch${ch.id}에서 아직 안 열린 커뮤니티 링크: ${ref.targetId}`).toBe(true)
         }
         if (ref.app === 'docs' && ref.targetId) {
           expect(docIds.has(ref.targetId), `Ch${ch.id} 문서 링크 없음: ${ref.targetId}`).toBe(true)

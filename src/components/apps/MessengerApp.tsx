@@ -150,7 +150,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm4',
         time: '23:42',
         sender: 'sujin',
-        text: '확인했습니다. 정상 수집되었습니다. 이제 제1장 확인용 [한울통신]과 [문서함]을 바탕화면에 추가했습니다. 현재 장에 필요한 글과 첨부 사진만 먼저 공개됩니다.',
+        text: '확인했습니다. 정상 수집되었습니다. 이제 제1장 확인용 [운암 갤러리](커뮤니티)·[한울통신]·[문서함]을 바탕화면에 추가했습니다. 커뮤니티 검색창으로 댓글 속 단서까지 찾아보실 수 있습니다.',
         unlocked: step1Done,
       },
       {
@@ -269,11 +269,12 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
 
   const quickButtons: { id: AppId; label: string }[] = [
     { id: 'wiki', label: '🌐 위키' },
-    { id: 'bbs', label: '💻 한울통신' },
-    { id: 'docs', label: '📁 문서함' },
+    { id: 'community', label: '🗨 갤러리' },
+    { id: 'bbs', label: '💻 한울' },
+    { id: 'docs', label: '📁 문서' },
     { id: 'media', label: '📻 전파' },
     { id: 'report', label: '📝 보고서' },
-    { id: 'notepad', label: '🗒 메모장' },
+    { id: 'notepad', label: '🗒 메모' },
   ]
 
   return (

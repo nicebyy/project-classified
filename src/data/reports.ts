@@ -5,11 +5,12 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     id: 1,
     title: '제1장: 시작 벨소리의 비밀',
     subtitle: '북한 암호방송이 아닌 진짜 출처',
-    objective: '아래 4개 자료를 차례로 읽고 빈칸을 채워보세요. 어려운 용어는 괄호 설명과 함께 정리되어 있습니다.',
-    hint: '위키 [시작 벨소리 비교표]와 한울통신 #1~#2 글을 보면 4음 차임벨의 진짜 출처가 바로 나옵니다.',
+    objective: '아래 5개 자료를 차례로 읽거나 커뮤니티를 검색하며 빈칸을 채워보세요.',
+    hint: '위키 [시작 벨소리 비교표]와 한울통신 #1~#2, 또는 [운암 갤러리] 검색창에 "차임벨"을 입력해 보세요.',
     recommendedRefs: [
       { app: 'wiki', label: '위키: 1143 kHz 사건', targetId: 'incident_1143' },
       { app: 'wiki', label: '위키: 시작 벨소리 비교표', targetId: 'chime_comparison' },
+      { app: 'community', label: '갤러리: 차임벨 분석글', targetId: 'cm_04' },
       { app: 'bbs', label: '한울통신 #1~#2', targetId: 'bbs_01' },
       { app: 'docs', label: '문서함: 공식 조사 요약', targetId: 'doc_01' },
     ],
@@ -53,6 +54,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
       { app: 'docs', label: '문서함: D-03 수질 검사표', targetId: 'doc_03' },
       { app: 'docs', label: '문서함: D-05 발파 허가서', targetId: 'doc_05' },
       { app: 'docs', label: '문서함: D-06 정산서(0217)', targetId: 'doc_06' },
+      { app: 'community', label: '갤러리: 저수지 기름띠', targetId: 'cm_06' },
       { app: 'wiki', label: '위키: 권오성', targetId: 'person_kwon' },
     ],
     segments: [
@@ -93,6 +95,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     hint: '4자리 숫자는 층·물높이·산소·배터리·인원 수를 읽는 자동 보고입니다. 문서함 D-07(장태식 편지)도 꼭 보세요.',
     recommendedRefs: [
       { app: 'media', label: '전파: 1143 kHz 로그', targetId: 'logs' },
+      { app: 'community', label: '갤러리: 4자리 숫자 해독', targetId: 'cm_09' },
       { app: 'docs', label: '문서함: D-02 자동 연결', targetId: 'doc_02' },
       { app: 'docs', label: '문서함: D-07 장태식 편지', targetId: 'doc_07' },
       { app: 'docs', label: '문서함: D-08 숫자 읽는 법', targetId: 'doc_08' },
@@ -136,6 +139,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     recommendedRefs: [
       { app: 'media', label: '전파: 삼각측량 지도', targetId: 'map' },
       { app: 'media', label: '전파: CW 모스 분석기', targetId: 'morse' },
+      { app: 'community', label: '갤러리: 박도현 실종 전 글', targetId: 'cm_12' },
       { app: 'docs', label: '문서함: D-09 용접 일지', targetId: 'doc_09' },
       { app: 'wiki', label: '위키: 박도현', targetId: 'person_park' },
     ],
@@ -182,6 +186,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
       { app: 'docs', label: '문서함: D-10 사망/이사 표', targetId: 'doc_10' },
       { app: 'docs', label: '문서함: D-11 ROM-83A', targetId: 'doc_11' },
       { app: 'docs', label: '문서함: D-13 윤서연 쪽지', targetId: 'doc_13' },
+      { app: 'community', label: '갤러리: 9초 음성·03 분석', targetId: 'cm_16' },
       { app: 'wiki', label: '위키: 지하 B3 구역', targetId: 'b3_record' },
     ],
     segments: [
@@ -226,6 +231,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     recommendedRefs: [
       { app: 'wiki', label: '위키: 접속 및 수정 기록', targetId: 'log_1999' },
       { app: 'wiki', label: '위키: 대문 (변경 이력)', targetId: 'main' },
+      { app: 'community', label: '갤러리: 새벽 위키 삭제 목격', targetId: 'cm_17' },
       { app: 'docs', label: '문서함: D-14 철거 공고', targetId: 'doc_14' },
       { app: 'bbs', label: '한울통신: #8 마지막 9초', targetId: 'bbs_08' },
     ],

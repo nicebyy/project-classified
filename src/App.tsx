@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BbsApp } from './components/apps/BbsApp'
+import { CommunityApp } from './components/apps/CommunityApp'
 import { DocsApp } from './components/apps/DocsApp'
 import { MailApp } from './components/apps/MailApp'
 import { MediaApp } from './components/apps/MediaApp'
@@ -37,6 +38,7 @@ import { isBlankValueCorrect } from './utils/validation'
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
   messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진 기자(sujin_92)님과 공동 취재 중' },
   wiki: { label: '운암 위키', icon: '🌐', title: 'Internet Explorer — 운암 기록보관소 (1999)' },
+  community: { label: '운암 갤러리', icon: '🗨', title: 'Internet Explorer — 운암 미스터리 갤러리 (커뮤니티)' },
   bbs: { label: '한울통신', icon: '💻', title: '한울통신(HANUL-NET) 전파/무선연구회 백업' },
   docs: { label: '문서함', icon: '📁', title: '관공서·기관 스캔 문서함 (1979~1999)' },
   media: { label: '전파·자료실', icon: '📻', title: 'AM 1143 kHz 전파·모스·지도·사진 자료실' },
@@ -48,6 +50,7 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
   messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 118, y: 18, w: 520, h: 590 },
   wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 240, y: 18, w: 760, h: 540 },
+  community: { id: 'community', title: APP_META.community.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 175, y: 20, w: 830, h: 555 },
   report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 220, y: 34, w: 760, h: 530 },
   bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 160, y: 32, w: 740, h: 490 },
   docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 205, y: 26, w: 760, h: 530 },
@@ -66,6 +69,7 @@ export default function App() {
   const [wikiArticleId, setWikiArticleId] = useState<string>('main')
   const [focusDocId, setFocusDocId] = useState<string | null>(null)
   const [focusPostId, setFocusPostId] = useState<string | null>(null)
+  const [focusCommunityPostId, setFocusCommunityPostId] = useState<string | null>(null)
   const [mediaFocusTab, setMediaFocusTab] = useState<string | null>(null)
   const [startOpen, setStartOpen] = useState(false)
   const [showPauseMenu, setShowPauseMenu] = useState(false)
@@ -209,7 +213,7 @@ export default function App() {
           if (!curUnlocked.includes('wiki')) toAdd.push('wiki')
           if (!curUnlocked.includes('report')) toAdd.push('report')
         }
-        if ((id === 'bbs' || id === 'docs') && !curUnlocked.includes('media')) {
+        if ((id === 'bbs' || id === 'docs' || id === 'community') && !curUnlocked.includes('media')) {
           toAdd.push('media')
         }
         if (toAdd.length > 0) {
@@ -274,10 +278,11 @@ export default function App() {
         pushToast(`단서 수집: [${clue.category}] ${clue.label}`)
         const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
         const extraAdd: AppId[] = []
+        if (!curUnlocked.includes('community')) extraAdd.push('community')
         if (!curUnlocked.includes('bbs')) extraAdd.push('bbs')
         if (!curUnlocked.includes('docs')) extraAdd.push('docs')
         if (extraAdd.length > 0) {
-          pushToast('새 프로그램 도착: [한울통신], [문서함]')
+          pushToast('새 프로그램 도착: [운암 갤러리], [한울통신], [문서함]')
         }
         return {
           ...prev,
@@ -302,10 +307,10 @@ export default function App() {
     (ref: ReportRefLink) => {
       if (!unlockedApps.includes(ref.app)) {
         retroAudio.playError()
-        if (ref.app === 'bbs' || ref.app === 'docs') {
-          pushToast('먼저 [운암 위키]에서 노란색 단서를 1개 클릭하면 [한울통신]·[문서함]이 열립니다.')
+        if (ref.app === 'bbs' || ref.app === 'docs' || ref.app === 'community') {
+          pushToast('먼저 [운암 위키]에서 노란색 단서를 1개 클릭하면 [운암 갤러리]·[한울통신]·[문서함]이 열립니다.')
         } else if (ref.app === 'media') {
-          pushToast('먼저 [한울통신]이나 [문서함]을 열어보면 [전파·자료실]이 열립니다.')
+          pushToast('먼저 [운암 갤러리]·[한울통신]·[문서함] 중 하나를 열어보면 [전파·자료실]이 열립니다.')
         } else {
           pushToast('이전 조사 단계를 진행하면 전달되는 자료입니다.')
         }
@@ -314,6 +319,8 @@ export default function App() {
       retroAudio.playClick()
       if (ref.app === 'wiki' && ref.targetId) {
         navigateWiki(ref.targetId)
+      } else if (ref.app === 'community' && ref.targetId) {
+        setFocusCommunityPostId(ref.targetId)
       } else if (ref.app === 'docs' && ref.targetId) {
         setFocusDocId(ref.targetId)
       } else if (ref.app === 'bbs' && ref.targetId) {
@@ -455,6 +462,7 @@ export default function App() {
     setWikiArticleId('main')
     setFocusDocId(null)
     setFocusPostId(null)
+    setFocusCommunityPostId(null)
     setMediaFocusTab(null)
     setActiveApp('messenger')
     setMessengerPinged(false)
@@ -503,6 +511,7 @@ export default function App() {
     setWikiArticleId('main')
     setFocusDocId(null)
     setFocusPostId(null)
+    setFocusCommunityPostId(null)
     setMediaFocusTab(null)
     setShowSaveLoad('none')
     setShowPauseMenu(false)
@@ -666,6 +675,26 @@ export default function App() {
                 currentChapter={currentChapter}
                 onCollectClue={collectClue}
                 onUnlockWiki={unlockWiki}
+              />
+            </WindowFrame>
+
+            <WindowFrame
+              win={windows.community}
+              isActive={activeApp === 'community'}
+              icon={APP_META.community.icon}
+              onFocus={() => focusWindow('community')}
+              onClose={() => closeWindow('community')}
+              onMinimize={() => minimizeWindow('community')}
+              onToggleMaximize={() => toggleMaximize('community')}
+              onMove={(x, y) => moveWindow('community', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('community', x, y, w, h)}
+            >
+              <CommunityApp
+                collectedClues={save.collectedClues}
+                currentChapter={currentChapter}
+                focusPostId={focusCommunityPostId}
+                onSelectPost={setFocusCommunityPostId}
+                onCollectClue={collectClue}
               />
             </WindowFrame>
 

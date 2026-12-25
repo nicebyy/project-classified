@@ -255,6 +255,26 @@ async function run() {
     await page.getByText('변경 이력 복원 대기').waitFor()
     console.log('✓ Wiki URL (unam-archive.co.kr) & Ch1 Diff spoiler gate OK!')
 
+    // 2b. Community Gallery (DC/FMK style): Ch1 shows 5/18 posts, comment search works, upvote & reply work!
+    await page.locator('.desktop-icon', { hasText: '운암 갤러리' }).click()
+    const ch1CommCount = await page.locator('.comm-row').count()
+    assert.equal(ch1CommCount, 5, `제1장 시작 시 운암 갤러리는 5개 글만 보여야 함 (현재 ${ch1CommCount})`)
+    await page.locator('.comm-hidden-note', { hasText: '13건' }).waitFor()
+    // Search a keyword that appears inside a comment ("기름띠" in cm_03 reply!)
+    await page.locator('.comm-search-input').fill('기름띠')
+    await page.locator('.comm-search-form button[type="submit"]').click()
+    await page.locator('.comm-row', { hasText: '순대국밥집' }).waitFor()
+    await page.locator('.comm-cmt-hit', { hasText: '댓글일치' }).first().waitFor()
+    await page.locator('.comm-row', { hasText: '순대국밥집' }).click()
+    await page.locator('.comm-cmt-item.is-hit', { hasText: '기름띠' }).waitFor()
+    await page.locator('.comm-vote-btn').click()
+    await page.locator('.comm-vote-btn.is-voted').waitFor()
+    await page.locator('.comm-cmt-input').fill('테스트 메모 댓글입니다')
+    await page.locator('.comm-cmt-form button[type="submit"]').click()
+    await page.locator('.comm-cmt-item', { hasText: '테스트 메모 댓글입니다' }).waitFor()
+    await page.locator('.comm-search-form').getByRole('button', { name: '초기화' }).click()
+    console.log('✓ Community Gallery OK: 5/18 Ch1 posts, comment search, upvote & live reply verified!')
+
     // 3. BBS (Ch1): Only 2 posts visible initially, opening unlocks Media app!
     await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
     await page.locator('.desktop-icon', { hasText: '전파·자료실' }).waitFor()

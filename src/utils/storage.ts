@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
 export const ALL_APP_IDS: AppId[] = [
   'messenger',
   'wiki',
+  'community',
   'bbs',
   'docs',
   'media',
@@ -90,8 +91,14 @@ export function loadAutosave(): GameSave | null {
     return {
       ...createFreshSave(parsed.episodeId || 'ep01_ryeongha', Boolean(parsed.started)),
       ...parsed,
-      // Backward compatibility for older saves created before progressive app unlock
-      unlockedApps: parsed.unlockedApps ?? [...ALL_APP_IDS],
+      // Backward compatibility for older saves created before progressive app unlock / community addition
+      unlockedApps: (() => {
+        if (!parsed.unlockedApps) return [...ALL_APP_IDS]
+        if (parsed.unlockedApps.includes('bbs') && !parsed.unlockedApps.includes('community')) {
+          return [...parsed.unlockedApps, 'community']
+        }
+        return parsed.unlockedApps
+      })(),
       notepadText: parsed.notepadText ?? '',
       collectedClues: Array.from(new Set([...STARTER_CLUE_IDS, ...(parsed.collectedClues || [])])),
     }

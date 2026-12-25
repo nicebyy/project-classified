@@ -1,4 +1,4 @@
-export type AppId = 'wiki' | 'bbs' | 'docs' | 'media' | 'report' | 'mail' | 'messenger' | 'notepad'
+export type AppId = 'wiki' | 'community' | 'bbs' | 'docs' | 'media' | 'report' | 'mail' | 'messenger' | 'notepad'
 
 export type ClueCategory = '인물' | '지명' | '날짜' | '코드' | '장비' | '사건'
 
@@ -70,6 +70,38 @@ export interface BbsPost {
   unlockChapter?: number
   minChapter?: number
   isPrivate?: boolean
+}
+
+export type CommunityTag = '공지' | '제보' | '목격' | '분석' | '질문' | '잡담'
+
+export interface CommunityComment {
+  id: string
+  author: string
+  ip?: string
+  date: string
+  text: string // supports {{clue:id|label}}
+  isReply?: boolean
+  isOp?: boolean
+  votes?: number
+}
+
+export interface CommunityPost {
+  id: string
+  number: number
+  tag: CommunityTag
+  title: string
+  author: string
+  ip?: string
+  date: string
+  views: number
+  votes: number
+  isHot?: boolean
+  minChapter?: number
+  body: string // supports {{clue:id|label}}
+  image?: string
+  imageCaption?: string
+  imageSource?: string
+  comments: CommunityComment[]
 }
 
 export interface OfficialDocTable {
