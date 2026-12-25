@@ -207,12 +207,86 @@ class RetroAudioEngine {
     this.activeNodes = []
   }
 
+  private noiseBuffer: AudioBuffer | null = null
+
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer
+    }
+    const len = Math.floor(ctx.sampleRate * 1.5)
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1
+    }
+    this.noiseBuffer = buf
+    return buf
+  }
+
+  private trackNode(node: AudioNode) {
+    this.activeNodes.push(node)
+    if (this.activeNodes.length > 180) {
+      this.activeNodes.splice(0, this.activeNodes.length - 120)
+    }
+  }
+
+  private releaseNode(node: AudioNode) {
+    const idx = this.activeNodes.indexOf(node)
+    if (idx !== -1) this.activeNodes.splice(idx, 1)
+  }
+
+  /** Short filtered noise impulse (foundation for tactile Win98 mechanical ticks & clicks) */
+  private noiseTick(
+    duration: number,
+    centerFreq: number,
+    q: number,
+    gainLevel: number,
+    startOffset = 0,
+    filterType: BiquadFilterType = 'bandpass'
+  ) {
+    const ctx = this.ensureCtx()
+    if (!ctx) return
+    const vol = Math.max(0.0002, gainLevel * this.masterVolume)
+    const now = ctx.currentTime + startOffset
+    const src = ctx.createBufferSource()
+    src.buffer = this.getNoiseBuffer(ctx)
+    const offset = Math.random() * Math.max(0.01, src.buffer.duration - duration - 0.05)
+
+    const filter = ctx.createBiquadFilter()
+    filter.type = filterType
+    filter.frequency.setValueAtTime(centerFreq, now)
+    filter.Q.setValueAtTime(q, now)
+
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(vol, now + 0.002)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+
+    src.connect(filter)
+    filter.connect(gain)
+    gain.connect(ctx.destination)
+    src.start(now, offset, duration + 0.01)
+    this.trackNode(src)
+    src.onended = () => {
+      try {
+        src.disconnect()
+        filter.disconnect()
+        gain.disconnect()
+      } catch {
+        // already disconnected
+      }
+      this.releaseNode(src)
+    }
+  }
+
   private tone(
     freq: number,
     duration: number,
     startOffset = 0,
     type: OscillatorType = 'sine',
-    gainLevel = 0.08
+    gainLevel = 0.08,
+    endFreq?: number,
+    attack = 0.012
   ) {
     const ctx = this.ensureCtx()
     if (!ctx) return
@@ -222,63 +296,226 @@ class RetroAudioEngine {
     const gain = ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(freq, now)
+    if (endFreq !== undefined) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration)
+    }
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015)
+    gain.gain.exponentialRampToValueAtTime(vol, now + Math.min(attack, duration * 0.4))
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
     osc.connect(gain)
     gain.connect(ctx.destination)
     osc.start(now)
-    osc.stop(now + duration + 0.02)
-    this.activeNodes.push(osc, gain)
+    osc.stop(now + duration + 0.025)
+    this.trackNode(osc)
+    osc.onended = () => {
+      try {
+        osc.disconnect()
+        gain.disconnect()
+      } catch {
+        // already disconnected
+      }
+      this.releaseNode(osc)
+    }
   }
 
+  /** Warm FM-ish electric piano / bell note (late-90s Windows chimes & messenger vibe) */
+  private bell(
+    freq: number,
+    duration: number,
+    startOffset = 0,
+    gainLevel = 0.06,
+    brightness = 2.0
+  ) {
+    this.tone(freq, duration, startOffset, 'sine', gainLevel, undefined, 0.006)
+    this.tone(freq * brightness, duration * 0.42, startOffset, 'sine', gainLevel * 0.24, undefined, 0.004)
+    this.tone(freq * 1.003, duration * 0.85, startOffset, 'triangle', gainLevel * 0.16, undefined, 0.01)
+  }
+
+  /** Classic Windows 98 IE navigation "start.wav"-style crisp wooden click */
   public playClick() {
-    this.tone(920, 0.035, 0, 'square', 0.025)
+    this.noiseTick(0.012, 2400, 1.8, 0.095, 0, 'bandpass')
+    this.tone(1820, 0.024, 0, 'triangle', 0.045, 760, 0.002)
   }
 
+  /** Soft ascending Win98 popup / folder open tick */
+  public playWindowOpen() {
+    this.noiseTick(0.014, 1900, 1.5, 0.07, 0, 'bandpass')
+    this.tone(480, 0.048, 0, 'triangle', 0.048, 780, 0.004)
+    this.tone(960, 0.055, 0.018, 'sine', 0.032, 1180, 0.004)
+  }
+
+  /** Soft descending Win98 window close / minimize tuck */
+  public playWindowClose() {
+    this.noiseTick(0.012, 1400, 1.6, 0.06, 0, 'bandpass')
+    this.tone(620, 0.046, 0, 'triangle', 0.042, 320, 0.003)
+  }
+
+  /** Whisper-soft 1999 PC messenger keystroke tick during BuddyTalk streaming */
+  public playMessengerType() {
+    const jitter = 0.86 + Math.random() * 0.28
+    this.noiseTick(0.009, 2600 * jitter, 2.2, 0.026, 0, 'bandpass')
+    this.tone(1100 * jitter, 0.011, 0, 'triangle', 0.01, 680 * jitter, 0.001)
+  }
+
+  /** Original late-90s warm FM chord swell on desktop boot */
+  public playStartup() {
+    const chord = [311.13, 392.0, 466.16, 587.33, 698.46] // Eb4 - G4 - Bb4 - D5 - F5 (warm 9th)
+    chord.forEach((f, idx) => {
+      const t = idx * 0.075
+      this.bell(f, 1.05 - idx * 0.08, t, 0.036, 2.0)
+      this.tone(f * 0.5, 1.2, t, 'sine', 0.018, undefined, 0.08)
+    })
+    this.noiseTick(0.08, 1200, 0.8, 0.012, 0, 'lowpass')
+  }
+
+  /** Crisp floppy/bell confirmation when collecting a clue */
   public playCollect() {
-    this.tone(587, 0.07, 0, 'triangle', 0.07)
-    this.tone(880, 0.11, 0.06, 'triangle', 0.07)
+    this.noiseTick(0.01, 2800, 2.0, 0.055, 0, 'bandpass')
+    this.bell(783.99, 0.16, 0, 0.055, 2.0) // G5
+    this.bell(1174.66, 0.26, 0.065, 0.05, 2.0) // D6
   }
 
+  /** Classic restrained 90s major chord chime */
   public playSuccess() {
-    this.tone(523.25, 0.11, 0, 'triangle', 0.08)
-    this.tone(659.25, 0.11, 0.09, 'triangle', 0.08)
-    this.tone(783.99, 0.22, 0.18, 'triangle', 0.09)
+    const notes = [523.25, 659.25, 783.99, 1046.5] // C5 - E5 - G5 - C6
+    notes.forEach((f, i) => {
+      this.bell(f, 0.28 + i * 0.06, i * 0.055, 0.048, 2.0)
+    })
   }
 
+  /** Warm late-90s PC mystery chapter-clear arpeggio */
   public playChapterClear() {
-    this.tone(440, 0.14, 0, 'triangle', 0.08)
-    this.tone(554.37, 0.14, 0.11, 'triangle', 0.08)
-    this.tone(659.25, 0.14, 0.22, 'triangle', 0.08)
-    this.tone(880, 0.42, 0.33, 'sine', 0.1)
+    const notes = [293.66, 369.99, 440.0, 587.33, 739.99, 880.0] // D major 90s fanfare
+    notes.forEach((f, i) => {
+      this.bell(f, i === notes.length - 1 ? 0.72 : 0.34, i * 0.085, 0.046, 2.0)
+    })
+    this.tone(293.66, 0.9, 0.12, 'triangle', 0.028, undefined, 0.08)
   }
 
+  /** Iconic Win98 "chord.wav"-inspired dull electric-piano error thud */
   public playError() {
-    this.tone(210, 0.14, 0, 'sawtooth', 0.05)
-    this.tone(175, 0.2, 0.12, 'sawtooth', 0.045)
+    const ctx = this.ensureCtx()
+    if (!ctx) return
+    const now = ctx.currentTime
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(980, now)
+    lp.frequency.exponentialRampToValueAtTime(420, now + 0.28)
+    lp.connect(ctx.destination)
+
+    // Dull minor-2nd/diminished electric-piano chord thud
+    const chord = [196.0, 233.08, 261.63, 311.13]
+    const vol = Math.max(0.0002, 0.036 * this.masterVolume)
+    chord.forEach((f) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(f, now)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.008)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32)
+      osc.connect(gain)
+      gain.connect(lp)
+      osc.start(now)
+      osc.stop(now + 0.34)
+      this.trackNode(osc)
+      osc.onended = () => {
+        try {
+          osc.disconnect()
+          gain.disconnect()
+        } catch {
+          // already disconnected
+        }
+        this.releaseNode(osc)
+      }
+    })
+    this.noiseTick(0.018, 460, 1.0, 0.055, 0, 'lowpass')
+    window.setTimeout(() => {
+      try {
+        lp.disconnect()
+      } catch {
+        // already disconnected
+      }
+    }, 450)
   }
 
+  /** Classic 90s Messenger / BuddyTalk / Outlook "딩-동" notification chime */
   public playNewMail() {
-    this.tone(740, 0.12, 0, 'sine', 0.06)
-    this.tone(987.77, 0.18, 0.12, 'sine', 0.06)
+    this.bell(659.25, 0.26, 0, 0.055, 2.0) // E5
+    this.bell(987.77, 0.42, 0.11, 0.052, 2.0) // B5
+    // faint vintage desktop speaker echo
+    this.tone(987.77, 0.28, 0.28, 'sine', 0.012, undefined, 0.01)
   }
 
-  /** Eerie 1983 4-note Magnolia Station Chime */
+  /** Eerie 1983 4-note Magnolia Station Chime with vintage AM radio character */
   public playChime4(volume = 0.09) {
     const ctx = this.ensureCtx()
     if (!ctx) return
     const notes = [392.0, 523.25, 493.88, 329.63] // G4 - C5 - B4 - E4 (melancholic, uncanny)
+    const now = ctx.currentTime
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.setValueAtTime(980, now)
+    bp.Q.setValueAtTime(0.65, now)
+    bp.connect(ctx.destination)
+
     notes.forEach((f, idx) => {
-      this.tone(f, 0.58, idx * 0.48, 'sine', volume)
-      // subtle detuned overtone for old tape wobble
-      this.tone(f * 1.004, 0.52, idx * 0.48, 'triangle', volume * 0.28)
+      const start = now + idx * 0.48
+      const vol = Math.max(0.0002, volume * this.masterVolume)
+      const osc = ctx.createOscillator()
+      const wobble = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const wGain = ctx.createGain()
+
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(f, start)
+      wobble.type = 'triangle'
+      wobble.frequency.setValueAtTime(f * 1.004, start)
+
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.016)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.62)
+
+      wGain.gain.setValueAtTime(0.0001, start)
+      wGain.gain.exponentialRampToValueAtTime(vol * 0.28, start + 0.016)
+      wGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.56)
+
+      osc.connect(gain)
+      wobble.connect(wGain)
+      gain.connect(bp)
+      wGain.connect(bp)
+      osc.start(start)
+      wobble.start(start)
+      osc.stop(start + 0.65)
+      wobble.stop(start + 0.6)
+      this.trackNode(osc)
+      this.trackNode(wobble)
+      osc.onended = () => {
+        try {
+          osc.disconnect()
+          wobble.disconnect()
+          gain.disconnect()
+          wGain.disconnect()
+        } catch {
+          // already disconnected
+        }
+        this.releaseNode(osc)
+        this.releaseNode(wobble)
+      }
     })
+    window.setTimeout(() => {
+      try {
+        bp.disconnect()
+      } catch {
+        // already disconnected
+      }
+    }, 2800)
   }
 
   public playStaticBurst(duration = 1.4, volume = 0.045) {
     const ctx = this.ensureCtx()
     if (!ctx) return
+    const scaledVol = Math.max(0.0002, volume * this.masterVolume)
     const bufferSize = Math.floor(ctx.sampleRate * duration)
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
     const data = buffer.getChannelData(0)
@@ -296,15 +533,25 @@ class RetroAudioEngine {
     const gain = ctx.createGain()
     const now = ctx.currentTime
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.linearRampToValueAtTime(volume, now + 0.15)
-    gain.gain.setValueAtTime(volume, now + duration - 0.2)
+    gain.gain.linearRampToValueAtTime(scaledVol, now + 0.15)
+    gain.gain.setValueAtTime(scaledVol, now + duration - 0.2)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
 
     source.connect(filter)
     filter.connect(gain)
     gain.connect(ctx.destination)
     source.start(now)
-    this.activeNodes.push(source, filter, gain)
+    this.trackNode(source)
+    source.onended = () => {
+      try {
+        source.disconnect()
+        filter.disconnect()
+        gain.disconnect()
+      } catch {
+        // already disconnected
+      }
+      this.releaseNode(source)
+    }
   }
 
   /** Play real Morse CW audio with faint AM carrier hiss */

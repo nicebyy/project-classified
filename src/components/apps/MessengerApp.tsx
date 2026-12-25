@@ -516,6 +516,10 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
       if (cur >= len) {
         setCompletedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
       } else {
+        const ch = activeTypingMsg.text[cur]
+        if (ch && ch.trim() !== '' && cur % 4 === 0) {
+          retroAudio.playMessengerType()
+        }
         setCharCountById((prev) => ({ ...prev, [id]: cur + 1 }))
       }
     }, CHAR_DELAY_MS)

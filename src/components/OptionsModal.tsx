@@ -53,14 +53,48 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 />{' '}
                 전체 음소거
               </label>
-              <button
-                type="button"
-                className="win98-btn"
-                onClick={() => retroAudio.playChime4(0.085)}
-                disabled={settings.muted || settings.masterVolume === 0}
-              >
-                ♪ 테스트음 재생
-              </button>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => retroAudio.playClick()}
+                  disabled={settings.muted || settings.masterVolume === 0}
+                >
+                  클릭
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => retroAudio.playNewMail()}
+                  disabled={settings.muted || settings.masterVolume === 0}
+                >
+                  알림
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => retroAudio.playError()}
+                  disabled={settings.muted || settings.masterVolume === 0}
+                >
+                  오류
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => retroAudio.playStartup()}
+                  disabled={settings.muted || settings.masterVolume === 0}
+                >
+                  부팅
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => retroAudio.playChime4(0.085)}
+                  disabled={settings.muted || settings.masterVolume === 0}
+                >
+                  ♪ 차임벨
+                </button>
+              </div>
             </div>
             <div className="opt-row">
               <span className="opt-label">마스터 볼륨</span>

@@ -239,24 +239,24 @@ export default function App() {
         pushToast('이전 조사 단계를 진행하면 전달되는 자료입니다.')
         return
       }
-      retroAudio.playClick()
+      retroAudio.playWindowOpen()
       focusWindow(id)
     },
     [focusWindow, unlockedApps, pushToast]
   )
 
   const closeWindow = useCallback((id: AppId) => {
-    retroAudio.playClick()
+    retroAudio.playWindowClose()
     setWindows((prev) => ({ ...prev, [id]: { ...prev[id], isOpen: false } }))
   }, [])
 
   const minimizeWindow = useCallback((id: AppId) => {
-    retroAudio.playClick()
+    retroAudio.playWindowClose()
     setWindows((prev) => ({ ...prev, [id]: { ...prev[id], isMinimized: true } }))
   }, [])
 
   const toggleMaximize = useCallback((id: AppId) => {
-    retroAudio.playClick()
+    retroAudio.playWindowOpen()
     setWindows((prev) => ({ ...prev, [id]: { ...prev[id], isMaximized: !prev[id].isMaximized } }))
   }, [])
 
@@ -472,6 +472,7 @@ export default function App() {
   }
 
   const finishIntro = () => {
+    retroAudio.playStartup()
     setSave((prev) => ({ ...prev, started: true, introSeen: true }))
     setScreen('playing')
   }
