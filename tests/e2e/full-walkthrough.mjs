@@ -174,11 +174,31 @@ async function run() {
     await page.getByRole('button', { name: /데스크탑 접속/ }).click()
 
     await page.getByText('사건 파일: EP.01 령하 1143 kHz').waitFor()
+    assert.equal(await page.locator('.tray-esc-btn').count(), 0, '우측 하단 ESC 메뉴 버튼이 없어야 함')
     await page.locator('.msg-name', { hasText: '이수진 기자' }).waitFor()
     await page.locator('.msg-tut-pill', { hasText: '가이드 0/5' }).waitFor()
+
+    // Test mouse drag resize on active BuddyTalk window
+    const msgWin = page.locator('.win98-window', { hasText: '버디톡 99' })
+    const beforeBox = await msgWin.boundingBox()
+    const seHandle = msgWin.locator('.win98-resize-handle--se')
+    const hBox = await seHandle.boundingBox()
+    await page.mouse.move(hBox.x + hBox.width / 2, hBox.y + hBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(hBox.x + hBox.width / 2 + 80, hBox.y + hBox.height / 2 + 40, { steps: 5 })
+    await page.mouse.up()
+    const afterBox = await msgWin.boundingBox()
+    assert.ok(afterBox.width > beforeBox.width + 40, `창 가로 크기 조절 실패: ${beforeBox.width} -> ${afterBox.width}`)
+    assert.ok(afterBox.height > beforeBox.height + 20, `창 세로 크기 조절 실패: ${beforeBox.height} -> ${afterBox.height}`)
+
+    // Test typewriter hint streaming (click bubble to complete instantly if still typing)
     await page.getByRole('button', { name: '? 현재 힌트 요청' }).click()
+    await page.waitForTimeout(180)
+    await page.locator('.msg-chat-log').click()
+    await page.waitForTimeout(80)
+    await page.locator('.msg-chat-log').click()
     await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
-    console.log('✓ project-classified Main Menu, custom icon, 4-slide Intro & BuddyTalk 99 tutorial OK')
+    console.log('✓ Main Menu, Intro, BuddyTalk typewriter, mouse window resize & tray cleanup OK')
 
     // 2. Wiki: Diff tab, password lock (0217), and verify b3_record is locked before Ch4
     await page.locator('.desktop-icon', { hasText: '령하 위키' }).click()

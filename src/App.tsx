@@ -45,7 +45,7 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
 const ALL_APPS: AppId[] = ['messenger', 'wiki', 'bbs', 'docs', 'media', 'report', 'mail']
 
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 15, x: 130, y: 24, w: 430, h: 560 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 15, x: 126, y: 20, w: 470, h: 580 },
   wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: true, isMinimized: false, isMaximized: false, zIndex: 12, x: 570, y: 18, w: 690, h: 500 },
   report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 250, y: 92, w: 720, h: 510 },
   bbs: { id: 'bbs', title: APP_META.bbs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 155, y: 48, w: 690, h: 460 },
@@ -204,6 +204,10 @@ export default function App() {
 
   const moveWindow = useCallback((id: AppId, x: number, y: number) => {
     setWindows((prev) => ({ ...prev, [id]: { ...prev[id], x, y } }))
+  }, [])
+
+  const resizeWindow = useCallback((id: AppId, x: number, y: number, w: number, h: number) => {
+    setWindows((prev) => ({ ...prev, [id]: { ...prev[id], x, y, w, h } }))
   }, [])
 
   const collectClue = useCallback(
@@ -542,6 +546,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('wiki')}
               onToggleMaximize={() => toggleMaximize('wiki')}
               onMove={(x, y) => moveWindow('wiki', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('wiki', x, y, w, h)}
             >
               <WikiApp
                 currentArticleId={wikiArticleId}
@@ -564,6 +569,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('bbs')}
               onToggleMaximize={() => toggleMaximize('bbs')}
               onMove={(x, y) => moveWindow('bbs', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('bbs', x, y, w, h)}
             >
               <BbsApp
                 collectedClues={save.collectedClues}
@@ -583,6 +589,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('docs')}
               onToggleMaximize={() => toggleMaximize('docs')}
               onMove={(x, y) => moveWindow('docs', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('docs', x, y, w, h)}
             >
               <DocsApp
                 collectedClues={save.collectedClues}
@@ -603,6 +610,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('media')}
               onToggleMaximize={() => toggleMaximize('media')}
               onMove={(x, y) => moveWindow('media', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('media', x, y, w, h)}
             >
               <MediaApp collectedClues={save.collectedClues} onCollectClue={collectClue} />
             </WindowFrame>
@@ -616,6 +624,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('report')}
               onToggleMaximize={() => toggleMaximize('report')}
               onMove={(x, y) => moveWindow('report', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('report', x, y, w, h)}
             >
               <ReportApp
                 collectedClues={save.collectedClues}
@@ -640,6 +649,7 @@ export default function App() {
               onMinimize={() => minimizeWindow('mail')}
               onToggleMaximize={() => toggleMaximize('mail')}
               onMove={(x, y) => moveWindow('mail', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('mail', x, y, w, h)}
             >
               <MailApp
                 collectedClues={save.collectedClues}
@@ -653,11 +663,14 @@ export default function App() {
               win={windows.messenger}
               isActive={activeApp === 'messenger'}
               icon={APP_META.messenger.icon}
+              minW={340}
+              minH={320}
               onFocus={() => focusWindow('messenger')}
               onClose={() => closeWindow('messenger')}
               onMinimize={() => minimizeWindow('messenger')}
               onToggleMaximize={() => toggleMaximize('messenger')}
               onMove={(x, y) => moveWindow('messenger', x, y)}
+              onResize={(x, y, w, h) => resizeWindow('messenger', x, y, w, h)}
             >
               <MessengerApp
                 collectedClues={save.collectedClues}
@@ -715,18 +728,6 @@ export default function App() {
               ))}
             </div>
             <div className="taskbar-tray">
-              <button
-                type="button"
-                className="tray-esc-btn"
-                onClick={() => {
-                  retroAudio.playClick()
-                  setStartOpen(false)
-                  setShowPauseMenu(true)
-                }}
-                title="게임 메뉴 열기 (ESC)"
-              >
-                ESC 메뉴
-              </button>
               <button
                 type="button"
                 className="tray-btn"

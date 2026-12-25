@@ -3162,3 +3162,119 @@ html.text-large .report-paragraph {
 .tray-esc-btn:hover {
   background: #fff;
 }
+
+/* ── Free 8-Direction Window Resize Handles ── */
+.win98-resize-handle {
+  position: absolute;
+  z-index: 30;
+}
+
+.win98-resize-handle--n {
+  top: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.win98-resize-handle--s {
+  bottom: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.win98-resize-handle--e {
+  right: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.win98-resize-handle--w {
+  left: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.win98-resize-handle--nw {
+  top: -4px;
+  left: -4px;
+  width: 11px;
+  height: 11px;
+  cursor: nwse-resize;
+}
+
+.win98-resize-handle--ne {
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  cursor: nesw-resize;
+}
+
+.win98-resize-handle--sw {
+  bottom: -4px;
+  left: -4px;
+  width: 11px;
+  height: 11px;
+  cursor: nesw-resize;
+}
+
+.win98-resize-handle--se {
+  bottom: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+.win98-resize-grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 2px,
+    #707070 2px,
+    #707070 3px,
+    #ffffff 3px,
+    #ffffff 4px
+  );
+  opacity: 0.85;
+}
+
+/* ── Messenger Typewriter Caret & Mail Formatting ── */
+@keyframes blinkCaret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.typing-caret {
+  display: inline-block;
+  margin-left: 2px;
+  color: #1b4332;
+  font-size: 11px;
+  animation: blinkCaret 0.7s step-end infinite;
+}
+
+.msg-bubble.is-typing {
+  cursor: pointer;
+}
+
+.mail-line {
+  line-height: 1.72;
+  font-size: 13px;
+}
+
+.mail-spacer {
+  height: 9px;
+}

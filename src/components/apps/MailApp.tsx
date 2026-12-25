@@ -90,7 +90,19 @@ export const MailApp: React.FC<MailAppProps> = ({
                   <div><strong>수신 일시:</strong> {selectedMail.date}</div>
                   <div><strong>제목:</strong> {selectedMail.subject}</div>
                 </div>
-                <pre className="mail-body">{selectedMail.body}</pre>
+                <div className="mail-body">
+                  {selectedMail.body.split('\n').map((line, li) => (
+                    <div key={li} className={line.trim() === '' ? 'mail-spacer' : 'mail-line'}>
+                      {line.split(/(\*\*[^*]+\*\*)/g).map((part, pi) =>
+                        part.startsWith('**') && part.endsWith('**') ? (
+                          <strong key={pi}>{part.slice(2, -2)}</strong>
+                        ) : (
+                          part
+                        )
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </main>

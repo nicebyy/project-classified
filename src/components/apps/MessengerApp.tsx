@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTER_CLUE_IDS } from '../../data/clues'
 import { REPORT_CHAPTERS } from '../../data/reports'
 import type { AppId } from '../../types'
@@ -18,6 +18,7 @@ interface ChatMessage {
   sender: 'sujin' | 'system' | 'player'
   text: string
   unlocked: boolean
+  isHint?: boolean
 }
 
 const CHAPTER_HINTS: Record<number, string> = {
@@ -29,6 +30,8 @@ const CHAPTER_HINTS: Record<number, string> = {
   6: '마지막 제6장은 위키 [대문]·[상부 보수 수직구]의 [변경 이력(Diff)] 탭과 [접속 및 변경 이력 감사]의 국번(033)을 확인하시면 됩니다.',
 }
 
+const CHAR_DELAY_MS = 22
+
 export const MessengerApp: React.FC<MessengerAppProps> = ({
   collectedClues,
   visitedApps,
@@ -36,7 +39,10 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   solvedChapters,
   onOpenApp,
 }) => {
-  const [hintReply, setHintReply] = useState<string[]>([])
+  const [hintMessages, setHintMessages] = useState<ChatMessage[]>([])
+  const [completedIds, setCompletedIds] = useState<string[]>([])
+  const [charCountById, setCharCountById] = useState<Record<string, number>>({})
+  const logRef = useRef<HTMLDivElement | null>(null)
 
   const extraClueCount = collectedClues.filter((id) => !STARTER_CLUE_IDS.includes(id)).length
   const step1Done = extraClueCount >= 1
@@ -54,7 +60,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   ]
   const tutDoneCount = tutorialSteps.filter((s) => s.done).length
 
-  const messages: ChatMessage[] = useMemo(
+  const baseMessages: ChatMessage[] = useMemo(
     () => [
       {
         id: 'm1',
@@ -144,22 +150,61 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
     [step1Done, step2Done, step3Done, solvedChapters]
   )
 
-  const visibleMessages = messages.filter((m) => m.unlocked)
+  const allUnlocked = useMemo(
+    () => [...baseMessages.filter((m) => m.unlocked), ...hintMessages],
+    [baseMessages, hintMessages]
+  )
+
+  // Derive the next message to stream during render (no cascading setState)
+  const activeTypingMsg = allUnlocked.find(
+    (m) => m.sender === 'sujin' && !completedIds.includes(m.id)
+  ) || null
+  const typingId = activeTypingMsg?.id ?? null
+  const typingChars = typingId ? charCountById[typingId] ?? 0 : 0
+
+  // Advance typewriter cursor inside async timeout callback
+  useEffect(() => {
+    if (!activeTypingMsg) return
+    const id = activeTypingMsg.id
+    const cur = charCountById[id] ?? 0
+    const len = activeTypingMsg.text.length
+    const timer = window.setTimeout(() => {
+      if (cur >= len) {
+        setCompletedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+      } else {
+        setCharCountById((prev) => ({ ...prev, [id]: cur + 1 }))
+      }
+    }, CHAR_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [activeTypingMsg, charCountById])
+
+  // Auto-scroll smoothly as messages appear or stream
+  useEffect(() => {
+    const el = logRef.current
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+  }, [allUnlocked.length, typingChars, completedIds.length])
+
+  const renderedMessages = allUnlocked.filter(
+    (m) => m.sender === 'system' || completedIds.includes(m.id) || m.id === typingId
+  )
+
+  const skipTyping = () => {
+    if (!typingId) return
+    setCompletedIds((prev) => (prev.includes(typingId) ? prev : [...prev, typingId]))
+  }
 
   const askHint = () => {
     retroAudio.playNewMail()
     const nextCh = REPORT_CHAPTERS.find((c) => !solvedChapters.includes(c.id))
-    if (!nextCh) {
-      setHintReply((prev) => [
-        ...prev.slice(-2),
-        '이수진 기자: 제6장까지 모두 완료하셨습니다. [조사 보고서]의 [최종 보고서 전송 (결말)] 버튼을 진행해 주십시오. [인물 관계도]를 마저 완성하셔도 좋습니다.',
-      ])
-    } else {
-      setHintReply((prev) => [
-        ...prev.slice(-2),
-        `이수진 기자 [제${nextCh.id}장 참고]: ${CHAPTER_HINTS[nextCh.id]}`,
-      ])
-    }
+    const text = !nextCh
+      ? '제6장까지 모두 완료하셨습니다. [조사 보고서]의 [최종 보고서 전송 (결말)] 버튼을 진행해 주십시오. [인물 관계도]를 마저 완성하셔도 좋습니다.'
+      : `[제${nextCh.id}장 참고] ${CHAPTER_HINTS[nextCh.id]}`
+    const id = `hint-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setHintMessages((prev) => [
+      ...prev.slice(-2),
+      { id, time: '방금', sender: 'sujin', text, unlocked: true, isHint: true },
+    ])
   }
 
   return (
@@ -170,7 +215,9 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
           <div className="msg-name">
             이수진 기자 <span className="msg-id">(sujin_92)</span>
           </div>
-          <div className="msg-status">● 온라인 · 지역 신문사 사회부 · 공동 취재 파트너</div>
+          <div className="msg-status">
+            {typingId ? '✎ 메시지 입력 중...' : '● 온라인 · 지역 신문사 사회부 · 공동 취재 파트너'}
+          </div>
         </div>
         <div className="msg-tut-pill">가이드 {tutDoneCount}/5</div>
       </div>
@@ -188,28 +235,28 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
       )}
 
       {/* Chat Log */}
-      <div className="msg-chat-log">
-        {visibleMessages.map((m) => (
-          <div key={m.id} className={`msg-bubble-row msg-bubble-row--${m.sender}`}>
-            {m.sender === 'system' ? (
-              <div className="msg-system-line">{m.text}</div>
-            ) : (
-              <div className="msg-bubble">
-                <div className="msg-bubble-meta">
-                  <strong>{m.sender === 'sujin' ? '이수진 기자' : '나'}</strong> · {m.time}
+      <div className="msg-chat-log" ref={logRef} onClick={skipTyping} title={typingId ? '클릭하면 바로 전체 문장 표시' : undefined}>
+        {renderedMessages.map((m) => {
+          const isTyping = m.id === typingId
+          const displayText = isTyping ? m.text.slice(0, typingChars) : m.text
+          return (
+            <div key={m.id} className={`msg-bubble-row msg-bubble-row--${m.sender}`}>
+              {m.sender === 'system' ? (
+                <div className="msg-system-line">{m.text}</div>
+              ) : (
+                <div className={`msg-bubble ${m.isHint ? 'msg-bubble--hint' : ''} ${isTyping ? 'is-typing' : ''}`}>
+                  <div className="msg-bubble-meta">
+                    <strong>이수진 기자</strong> · {m.time}
+                  </div>
+                  <div className="msg-bubble-text">
+                    {displayText}
+                    {isTyping && <span className="typing-caret">▌</span>}
+                  </div>
                 </div>
-                <div className="msg-bubble-text">{m.text}</div>
-              </div>
-            )}
-          </div>
-        ))}
-        {hintReply.map((txt, idx) => (
-          <div key={`hint-${idx}`} className="msg-bubble-row msg-bubble-row--sujin">
-            <div className="msg-bubble msg-bubble--hint">
-              <div className="msg-bubble-text">{txt}</div>
+              )}
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Quick Action Bar */}
