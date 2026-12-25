@@ -3769,6 +3769,7 @@ html.text-large .report-paragraph {
 
 .comm-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   background: #fff;
   border-top: 2px solid #1d3f7a;
@@ -3818,35 +3819,52 @@ html.text-large .report-paragraph {
   color: #1d4ed8;
 }
 
-.comm-col-title {
+.comm-col-title-td {
+  vertical-align: middle;
+}
+
+.comm-title-inner {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .comm-title-text {
   color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comm-row.is-read .comm-title-text {
+  color: #64748b;
+  font-weight: 400;
 }
 
 .comm-row.is-notice .comm-title-text {
   font-weight: 700;
+  color: #0f172a;
 }
 
 .comm-hot-icon {
   color: #d97706;
   font-size: 12px;
+  flex-shrink: 0;
 }
 
 .comm-img-icon {
   font-size: 11px;
   opacity: 0.78;
+  flex-shrink: 0;
 }
 
 .comm-cmt-count {
   font-size: 11px;
   font-weight: 700;
   color: #dc2626;
+  flex-shrink: 0;
 }
 
 .comm-cmt-hit {
@@ -3857,12 +3875,15 @@ html.text-large .report-paragraph {
   border: 1px solid #86efac;
   border-radius: 2px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .comm-col-author {
   font-size: 11px;
   color: #334155;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .comm-ip {
@@ -3902,7 +3923,8 @@ html.text-large .report-paragraph {
 .comm-article {
   background: #fff;
   border: 1px solid #cbd5e1;
-  padding: 12px 14px;
+  padding: 12px 14px 20px;
+  margin-bottom: 10px;
 }
 
 .comm-art-head {

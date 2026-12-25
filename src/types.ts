@@ -252,6 +252,9 @@ export interface GameSave {
   unlockedWiki: string[]
   unlockedDocs: string[]
   readBbs: string[]
+  readCommunity?: string[]
+  communityUpvotes?: string[]
+  communityComments?: Record<string, CommunityComment[]>
   readDocs: string[]
   readMails: string[]
   draftAnswers: Record<string, string> // blankId -> text or clue label

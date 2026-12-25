@@ -9,7 +9,13 @@ interface CommunityAppProps {
   collectedClues: string[]
   currentChapter: number
   focusPostId?: string | null
+  readCommunity?: string[]
+  upvotedIds?: string[]
+  userComments?: Record<string, CommunityComment[]>
   onSelectPost?: (id: string | null) => void
+  onMarkRead?: (id: string) => void
+  onToggleUpvote?: (id: string) => void
+  onAddComment?: (postId: string, comment: CommunityComment) => void
   onCollectClue: (id: string) => void
 }
 
@@ -19,7 +25,13 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   collectedClues,
   currentChapter,
   focusPostId,
+  readCommunity = [],
+  upvotedIds = [],
+  userComments = {},
   onSelectPost,
+  onMarkRead,
+  onToggleUpvote,
+  onAddComment,
   onCollectClue,
 }) => {
   const [selectedTag, setSelectedTag] = useState<'전체' | CommunityTag>('전체')
@@ -28,8 +40,6 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [upvotedIds, setUpvotedIds] = useState<string[]>([])
-  const [userComments, setUserComments] = useState<Record<string, CommunityComment[]>>({})
   const [commentDraft, setCommentDraft] = useState('')
   const [lightboxOpen, setLightboxOpen] = useState(false)
 
@@ -51,7 +61,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   const filteredPosts = useMemo(() => {
     const base = visibleAll.filter((p) => {
       if (selectedTag !== '전체' && p.tag !== selectedTag) return false
-      if (onlyHot && !p.isHot && p.votes < 15) return false
+      if (onlyHot && p.votes < 65) return false
       if (!q) return true
       const allComments = [...p.comments, ...(userComments[p.id] || [])]
       const inTitle = p.title.toLowerCase().includes(q)
@@ -67,7 +77,6 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
     })
 
     return [...base].sort((a, b) => {
-      // Keep 공지 pinned at top when browsing latest without search
       if (!q && sortBy === 'latest' && !onlyHot && selectedTag === '전체') {
         if (a.tag === '공지' && b.tag !== '공지') return -1
         if (b.tag === '공지' && a.tag !== '공지') return 1
@@ -86,6 +95,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
     retroAudio.playClick()
     setSelectedId(id)
     onSelectPost?.(id)
+    onMarkRead?.(id)
     setLightboxOpen(false)
     setCommentDraft('')
   }
@@ -97,17 +107,22 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
     setLightboxOpen(false)
   }
 
+  const resetAllFilters = () => {
+    retroAudio.playClick()
+    setSelectedTag('전체')
+    setOnlyHot(false)
+    setSearchInput('')
+    setSearchQuery('')
+    setSortBy('latest')
+    goList()
+  }
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     retroAudio.playClick()
     setSearchQuery(searchInput)
     setSelectedId(null)
     onSelectPost?.(null)
-  }
-
-  const toggleUpvote = (id: string) => {
-    retroAudio.playClick()
-    setUpvotedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
 
   const submitComment = (e: React.FormEvent) => {
@@ -117,14 +132,11 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
     const newComment: CommunityComment = {
       id: `user-${Date.now()}`,
       author: '조사파트너(나)',
-      ip: '127.0',
+      ip: '내 PC',
       date: '방금',
       text: commentDraft.trim(),
     }
-    setUserComments((prev) => ({
-      ...prev,
-      [selectedPost.id]: [...(prev[selectedPost.id] || []), newComment],
-    }))
+    onAddComment?.(selectedPost.id, newComment)
     setCommentDraft('')
   }
 
@@ -136,12 +148,20 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
     return allComments.some((c) => c.text.toLowerCase().includes(q) || c.author.toLowerCase().includes(q))
   }
 
+  // Prev / Next post navigation within the active list (fallback to visibleAll)
+  const navSource = filteredPosts.some((p) => p.id === selectedPost?.id) ? filteredPosts : visibleAll
+  const curIdx = selectedPost ? navSource.findIndex((p) => p.id === selectedPost.id) : -1
+  const prevPost = curIdx > 0 ? navSource[curIdx - 1] : null
+  const nextPost = curIdx >= 0 && curIdx < navSource.length - 1 ? navSource[curIdx + 1] : null
+
   const postComments = selectedPost
     ? [...selectedPost.comments, ...(userComments[selectedPost.id] || [])]
     : []
   const displayVotes = selectedPost
     ? selectedPost.votes + (upvotedIds.includes(selectedPost.id) ? 1 : 0)
     : 0
+
+  const formatDate = (d: string) => `${d.slice(2, 10)} ${d.slice(11, 16)}`
 
   return (
     <div className="comm-app">
@@ -167,15 +187,8 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
           <button type="submit" className="win98-btn win98-btn-primary">
             검색
           </button>
-          {searchQuery && (
-            <button
-              type="button"
-              className="win98-btn"
-              onClick={() => {
-                setSearchInput('')
-                setSearchQuery('')
-              }}
-            >
+          {(searchQuery || selectedTag !== '전체' || onlyHot) && (
+            <button type="button" className="win98-btn" onClick={resetAllFilters}>
               초기화
             </button>
           )}
@@ -228,22 +241,26 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
       <div className="comm-body">
         {!selectedPost ? (
           <div className="comm-list-wrap">
-            {searchQuery && (
+            {(searchQuery || selectedTag !== '전체' || onlyHot) && (
               <div className="comm-search-banner">
-                <strong>“{searchQuery}”</strong> 통합 검색 결과: <strong>{filteredPosts.length}건</strong> (제목·본문·작성자·댓글 포함)
+                적용 필터:
+                {selectedTag !== '전체' && <> <strong>[{selectedTag}]</strong></>}
+                {onlyHot && <> <strong>[★ 인기글(65+)]</strong></>}
+                {searchQuery && <> <strong>“{searchQuery}”</strong></>}
+                {' · '}결과 <strong>{filteredPosts.length}건</strong> (제목·본문·작성자·댓글 포함)
               </div>
             )}
 
             <table className="comm-table">
               <thead>
                 <tr>
-                  <th style={{ width: 46 }}>번호</th>
-                  <th style={{ width: 52 }}>말머리</th>
+                  <th style={{ width: 42 }}>번호</th>
+                  <th style={{ width: 48 }}>말머리</th>
                   <th>제목</th>
-                  <th style={{ width: 120 }}>글쓴이</th>
-                  <th style={{ width: 92 }}>작성일</th>
-                  <th style={{ width: 48 }}>조회</th>
-                  <th style={{ width: 44 }}>추천</th>
+                  <th style={{ width: 148 }}>글쓴이</th>
+                  <th style={{ width: 102 }}>작성일</th>
+                  <th style={{ width: 44 }}>조회</th>
+                  <th style={{ width: 40 }}>추천</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,28 +268,31 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
                   const totalCmt = p.comments.length + (userComments[p.id]?.length || 0)
                   const votes = p.votes + (upvotedIds.includes(p.id) ? 1 : 0)
                   const matchedInCmt = hasCommentMatch(p.id)
+                  const isRead = readCommunity.includes(p.id)
                   return (
                     <tr
                       key={p.id}
-                      className={`comm-row ${p.tag === '공지' ? 'is-notice' : ''}`}
+                      className={`comm-row ${p.tag === '공지' ? 'is-notice' : ''} ${isRead ? 'is-read' : ''}`}
                       onClick={() => openPost(p.id)}
                     >
                       <td className="comm-col-center">{p.tag === '공지' ? '공지' : p.number}</td>
                       <td className="comm-col-center">
                         <span className={`comm-badge comm-badge--${p.tag}`}>{p.tag}</span>
                       </td>
-                      <td className="comm-col-title">
-                        {p.isHot && <span className="comm-hot-icon">★</span>}
-                        <span className="comm-title-text">{p.title}</span>
-                        {p.image && <span className="comm-img-icon" title="사진 첨부">📷</span>}
-                        <span className="comm-cmt-count">[{totalCmt}]</span>
-                        {matchedInCmt && <span className="comm-cmt-hit">댓글일치</span>}
+                      <td className="comm-col-title-td">
+                        <div className="comm-title-inner">
+                          {p.votes >= 65 && <span className="comm-hot-icon">★</span>}
+                          <span className="comm-title-text">{p.title}</span>
+                          {p.image && <span className="comm-img-icon" title="사진 첨부">📷</span>}
+                          <span className="comm-cmt-count">[{totalCmt}]</span>
+                          {matchedInCmt && <span className="comm-cmt-hit">댓글일치</span>}
+                        </div>
                       </td>
                       <td className="comm-col-author">
                         {p.author}
                         {p.ip && <span className="comm-ip">({p.ip})</span>}
                       </td>
-                      <td className="comm-col-center comm-col-date">{p.date.slice(5, 16)}</td>
+                      <td className="comm-col-center comm-col-date">{formatDate(p.date)}</td>
                       <td className="comm-col-center">{p.views}</td>
                       <td className="comm-col-center comm-col-votes">{votes}</td>
                     </tr>
@@ -283,7 +303,14 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
 
             {filteredPosts.length === 0 && (
               <div className="comm-empty">
-                검색 조건에 맞는 게시글이 없습니다. 다른 키워드(예: 차임벨, 0217, 발파, 용접, 033)로 검색해 보세요.
+                <div>
+                  현재 필터(말머리: <strong>{selectedTag}</strong>
+                  {onlyHot ? ' · 인기글' : ''}
+                  {searchQuery ? ` · 검색어 “${searchQuery}”` : ''})에 맞는 글이 없습니다.
+                </div>
+                <button type="button" className="win98-btn" style={{ marginTop: 6 }} onClick={resetAllFilters}>
+                  필터 전체 초기화
+                </button>
               </div>
             )}
 
@@ -350,13 +377,32 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
               <div className="comm-vote-box">
                 <button
                   type="button"
+                  className="win98-btn"
+                  disabled={!prevPost}
+                  onClick={() => prevPost && openPost(prevPost.id)}
+                >
+                  ◀ 이전글
+                </button>
+                <button
+                  type="button"
                   className={`comm-vote-btn ${upvotedIds.includes(selectedPost.id) ? 'is-voted' : ''}`}
-                  onClick={() => toggleUpvote(selectedPost.id)}
+                  onClick={() => {
+                    retroAudio.playClick()
+                    onToggleUpvote?.(selectedPost.id)
+                  }}
                 >
                   ▲ 추천 <strong>{displayVotes}</strong>
                 </button>
                 <button type="button" className="win98-btn" onClick={goList}>
                   ≡ 목록으로
+                </button>
+                <button
+                  type="button"
+                  className="win98-btn"
+                  disabled={!nextPost}
+                  onClick={() => nextPost && openPost(nextPost.id)}
+                >
+                  다음글 ▶
                 </button>
               </div>
             </div>
@@ -407,7 +453,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
                 <input
                   type="text"
                   className="win98-input comm-cmt-input"
-                  placeholder="메모 겸 댓글 남기기 (현재 세션에 저장됩니다)..."
+                  placeholder="메모 겸 댓글 남기기 (자동 저장됩니다)..."
                   value={commentDraft}
                   onChange={(e) => setCommentDraft(e.target.value)}
                 />

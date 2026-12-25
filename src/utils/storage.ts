@@ -44,6 +44,9 @@ export function createFreshSave(episodeId = 'ep01_ryeongha', started = true): Ga
     unlockedWiki: [],
     unlockedDocs: [],
     readBbs: [],
+    readCommunity: [],
+    communityUpvotes: [],
+    communityComments: {},
     readDocs: [],
     readMails: [],
     draftAnswers: {},
@@ -100,6 +103,9 @@ export function loadAutosave(): GameSave | null {
         return parsed.unlockedApps
       })(),
       notepadText: parsed.notepadText ?? '',
+      readCommunity: parsed.readCommunity ?? [],
+      communityUpvotes: parsed.communityUpvotes ?? [],
+      communityComments: parsed.communityComments ?? {},
       collectedClues: Array.from(new Set([...STARTER_CLUE_IDS, ...(parsed.collectedClues || [])])),
     }
   } catch {

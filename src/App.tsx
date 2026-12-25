@@ -693,7 +693,36 @@ export default function App() {
                 collectedClues={save.collectedClues}
                 currentChapter={currentChapter}
                 focusPostId={focusCommunityPostId}
+                readCommunity={save.readCommunity || []}
+                upvotedIds={save.communityUpvotes || []}
+                userComments={save.communityComments || {}}
                 onSelectPost={setFocusCommunityPostId}
+                onMarkRead={(postId) =>
+                  setSave((prev) => {
+                    const list = prev.readCommunity || []
+                    return list.includes(postId) ? prev : { ...prev, readCommunity: [...list, postId] }
+                  })
+                }
+                onToggleUpvote={(postId) =>
+                  setSave((prev) => {
+                    const list = prev.communityUpvotes || []
+                    return {
+                      ...prev,
+                      communityUpvotes: list.includes(postId)
+                        ? list.filter((x) => x !== postId)
+                        : [...list, postId],
+                    }
+                  })
+                }
+                onAddComment={(postId, comment) =>
+                  setSave((prev) => {
+                    const map = prev.communityComments || {}
+                    return {
+                      ...prev,
+                      communityComments: { ...map, [postId]: [...(map[postId] || []), comment] },
+                    }
+                  })
+                }
                 onCollectClue={collectClue}
               />
             </WindowFrame>
