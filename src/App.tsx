@@ -48,7 +48,7 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
 }
 
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 118, y: 18, w: 520, h: 590 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 114, y: 14, w: 580, h: 620 },
   wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 240, y: 18, w: 760, h: 540 },
   community: { id: 'community', title: APP_META.community.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 175, y: 20, w: 830, h: 555 },
   report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 220, y: 34, w: 760, h: 530 },
@@ -600,17 +600,19 @@ export default function App() {
               <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
               <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
               <div className="desktop-hud-next">
-                {!(save.visitedApps || []).includes('messenger')
-                  ? '다음: [버디톡 99] 메시지를 먼저 확인하세요.'
-                  : save.collectedClues.length <= STARTER_CLUE_IDS.length
-                    ? '다음: [운암 위키]에서 노란 단서 1개 클릭'
-                    : !(save.visitedApps || []).includes('bbs') && !(save.visitedApps || []).includes('docs')
-                      ? '다음: 새로 열린 [한울통신]·[문서함] 열람'
-                      : !(save.visitedApps || []).includes('media')
-                        ? '다음: 새로 열린 [전파·자료실] 확인'
-                        : save.solvedChapters.length === 6
-                          ? '★ [조사 보고서]에서 최종 결말 확인 가능!'
-                          : `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`}
+                {save.solvedChapters.length === 6
+                  ? '★ [조사 보고서]에서 최종 결말 확인 가능!'
+                  : save.solvedChapters.length > 0
+                    ? `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`
+                    : !(save.visitedApps || []).includes('messenger')
+                      ? '다음: [버디톡 99] 메시지를 먼저 확인하세요.'
+                      : save.collectedClues.length <= STARTER_CLUE_IDS.length
+                        ? '다음: [운암 위키]에서 노란 단서 1개 클릭'
+                        : !(save.visitedApps || []).includes('bbs') && !(save.visitedApps || []).includes('docs')
+                          ? '다음: 새로 열린 [한울통신]·[문서함] 열람'
+                          : !(save.visitedApps || []).includes('media')
+                            ? '다음: 새로 열린 [전파·자료실] 확인'
+                            : `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`}
               </div>
             </div>
 
@@ -860,7 +862,12 @@ export default function App() {
                 unlockedApps={unlockedApps}
                 draftAnswers={save.draftAnswers}
                 solvedChapters={save.solvedChapters}
+                visitedWiki={save.visitedWiki}
+                readDocs={save.readDocs}
+                readBbs={save.readBbs}
+                readCommunity={save.readCommunity || []}
                 onOpenApp={openApp}
+                onJumpRef={handleJumpRef}
               />
             </WindowFrame>
 

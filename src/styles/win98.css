@@ -3000,20 +3000,30 @@ html.text-large .report-paragraph {
 .msg-checklist {
   background: #fef9c3;
   border: 1px solid #ca8a04;
-  padding: 7px 10px;
-  font-size: 11.5px;
-  line-height: 1.55;
+  padding: 5px 8px;
+  font-size: 11px;
+  line-height: 1.4;
   flex-shrink: 0;
 }
 
 .msg-checklist-title {
   font-weight: 700;
   color: #854d0e;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+}
+
+.msg-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px 10px;
 }
 
 .msg-check-item {
   color: #3f3f46;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .msg-check-item.is-done {
@@ -3406,6 +3416,98 @@ html.text-large .report-paragraph {
   font-size: 11px;
   padding: 4px 8px;
   flex-shrink: 0;
+}
+
+/* ── Messenger Ordered Chapter Route Strip ── */
+.msg-route-box {
+  background: #f8fafc;
+  border: 1px solid #94a3b8;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.msg-route-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.msg-route-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.msg-route-progress {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #15803d;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.msg-route-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.msg-route-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: #1e293b;
+  background: #e2e8f0;
+  border: 1px solid #94a3b8;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.msg-route-btn:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+.msg-route-btn.is-next {
+  background: #dcfce7;
+  border-color: #15803d;
+  color: #14532d;
+  font-weight: 700;
+}
+
+.msg-route-btn.is-done {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.msg-route-btn.is-locked {
+  background: #f8fafc;
+  border-style: dashed;
+  color: #64748b;
+}
+
+.msg-route-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.msg-search-tip {
+  font-size: 10.5px;
+  color: #334155;
+  background: #fffbeb;
+  border: 1px dashed #d97706;
+  padding: 2px 6px;
+  line-height: 1.35;
 }
 
 /* ── Progressive Chapter Unlock UI & Recommended Refs ── */
