@@ -51,6 +51,10 @@ export interface WikiArticle {
   minChapter?: number
   /** Clue IDs automatically flagged when this article is viewed */
   autoClues?: string[]
+  /** Optional inline archival photo / sketch displayed with the article */
+  image?: string
+  imageCaption?: string
+  imageSource?: string
 }
 
 export interface BbsPost {
@@ -91,6 +95,10 @@ export interface OfficialDoc {
     answer: string
     hint: string
   }
+  /** Optional attached archival photo / blueprint displayed inside the document */
+  image?: string
+  imageCaption?: string
+  imageSource?: string
 }
 
 export interface BroadcastLog {

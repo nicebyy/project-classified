@@ -5,9 +5,9 @@ export const EPISODES: EpisodeMeta[] = [
     id: 'ep01_ryeongha',
     code: 'CASE 01',
     title: '정파(停波) 후 13분: 1143 kHz',
-    subtitle: '1992년 강원도 령하군 괴전파·난수방송 사건',
+    subtitle: '1992년 강원도 운암군 괴전파·난수방송 사건',
     era: '1983 / 1992 / 1999',
-    location: '강원도 령하군 · 제3중계소',
+    location: '강원도 운암군 · 제3중계소',
     status: 'playable',
     playtime: '약 2~3시간 · 6장 + 인물 관계도',
     summary:

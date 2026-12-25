@@ -4,9 +4,12 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   // ── Chapter 1 (1 doc) ──
   {
     id: 'doc_01',
+    image: './images/radio_oscilloscope_1992.jpg',
+    imageCaption: '1992년 AM 1143 kHz 수신 당시 측정 장비와 기록지',
+    imageSource: '체신부 현장 관측 첨부',
     code: '체신-92-0814',
     minChapter: 1,
-    title: '령하산 방송 이상 공식 조사 요약',
+    title: '운암산 방송 이상 공식 조사 요약',
     agency: '체신부 전파관리국',
     date: '1992-08-05',
     classification: '대외비',
@@ -22,15 +25,18 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   // ── Chapter 2 (4 docs) ──
   {
     id: 'doc_03',
+    image: './images/reservoir_1992.jpg',
+    imageCaption: '수질 검사 채수 지점 인근의 기름띠 현황 (1992-07-15)',
+    imageSource: '운암군 보건소 참고 첨부',
     code: '환경-92-119',
     minChapter: 2,
-    title: '령하저수지 수질 검사표 (1983 vs 1992)',
+    title: '운암저수지 수질 검사표 (1983 vs 1992)',
     agency: '강원 보건환경 시험소(사본)',
     date: '1992-07-17',
     classification: '비공개사본',
     stamp: '대외비',
     category: '보건·기상',
-    body: `큰비와 발파 진동 뒤 {{clue:ryeongha_reservoir|령하저수지}} 물을 떠서 검사하니
+    body: `큰비와 발파 진동 뒤 {{clue:ryeongha_reservoir|운암저수지}} 물을 떠서 검사하니
 일반 차량 기름이 아닌 **{{clue:equip_pcb|유독성 기름(냉각유)}}**이 기준치의 4.8배 나왔습니다.
 1983년 6월 몰래 했던 검사 결과와 똑같은 성분입니다.`,
     table: {
@@ -47,7 +53,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     code: '개인-83/92-김',
     minChapter: 2,
     title: '보건소 간호조무사 김순희 개인 노트',
-    agency: '령하 보건소 (개인 기록)',
+    agency: '운암 보건소 (개인 기록)',
     date: '1992-07-24',
     classification: '개인기록',
     stamp: '사본',
@@ -66,13 +72,13 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   },
   {
     id: 'doc_05',
-    code: '령하군-92-0704',
+    code: '운암군-92-0704',
     minChapter: 2,
     title: '산길 확장 발파 공사 허가서(사본)',
-    agency: '령하군청 건설과',
+    agency: '운암군청 건설과',
     date: '1992-07-04',
     classification: '일반',
-    stamp: '령하군수인',
+    stamp: '운암군수인',
     category: '행정·토목',
     body: `결재: 군수 {{clue:mayor_oh|오병철}}
 내용: 산림청 허가·안전 검사 **생략**한 채 1992년 7월 5~11일 화약 6회 폭파({{clue:evt_blasting|무허가 발파}}).
@@ -80,6 +86,9 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   },
   {
     id: 'doc_06',
+    image: './images/bunker_door_1983.jpg',
+    imageCaption: '1983년 서류상 완전 철거로 보고됐으나 남아 있던 지하 B2 방화문',
+    imageSource: '목련 사업 철거 대장 첨부',
     code: '내무-83-M01',
     minChapter: 2,
     title: '목련 사업 철거·예산 정산서',
@@ -101,10 +110,13 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   // ── Chapter 3 (3 docs) ──
   {
     id: 'doc_02',
+    image: './images/bunker_blueprint_sketch.jpg',
+    imageCaption: '지상 중계탑과 지하 B2·B3 구역을 연결하는 배선 및 수직구 단면 스케치',
+    imageSource: '운암산 제3중계소 설비팀 비공개 메모',
     code: '체신-92-부록4B',
     minChapter: 3,
     title: '새벽 02:17 자동 연결 메모',
-    agency: '령하산 제3중계소 설비팀',
+    agency: '운암산 제3중계소 설비팀',
     date: '1992-07-18',
     classification: '비공개사본',
     stamp: '감리확인',
@@ -128,7 +140,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     code: '개인-92-장',
     minChapter: 3,
     title: '장태식의 미발송 편지 (사물함 발견)',
-    agency: '령하중계소 숙직실',
+    agency: '운암중계소 숙직실',
     date: '1992-07-13',
     classification: '개인기록',
     stamp: '유류품',
@@ -159,10 +171,13 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   // ── Chapter 4 (2 docs) ──
   {
     id: 'doc_09',
+    image: './images/vent_shaft_1992.jpg',
+    imageCaption: '긴급 용접 봉쇄 다음 날 촬영된 상부 보수 수직구 현장',
+    imageSource: '약초꾼 제보 필름 사본',
     code: '공사-92-0722',
     minChapter: 4,
     title: '7월 22일 긴급 용접 작업 일지',
-    agency: '령하산 통제선 임시 반장',
+    agency: '운암산 통제선 임시 반장',
     date: '1992-07-22',
     classification: '비공개사본',
     stamp: '출고필',
@@ -192,7 +207,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     code: '인사-83-대조',
     minChapter: 5,
     title: '윤서연 사망일 · 이사일 비교표',
-    agency: '령하군청 / 도립병원 사본',
+    agency: '운암군청 / 도립병원 사본',
     date: '1983-11-20',
     classification: '비공개사본',
     stamp: '대조확인',
@@ -209,6 +224,9 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   },
   {
     id: 'doc_11',
+    image: './images/tape_reel_1983.jpg',
+    imageCaption: 'ROM-83A (녹음 칩)과 연동된 1983년형 릴 테이프 송출 랙',
+    imageSource: '윤서연 녹음실 기록 사진',
     code: '장비-83-ROM',
     minChapter: 5,
     title: '1983년형 녹음 칩(ROM-83A) 설명서',
@@ -239,15 +257,15 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
   // ── Chapter 6 (1 doc) ──
   {
     id: 'doc_14',
-    code: '령하군-99-공고',
+    code: '운암군-99-공고',
     minChapter: 6,
     title: '중계소 철거 재개 공고문',
-    agency: '령하군청',
+    agency: '운암군청',
     date: '1999-12-20',
     classification: '일반',
-    stamp: '령하군청',
+    stamp: '운암군청',
     category: '행정·토목',
-    body: `령하산 제3중계소와 지하 구조를 **{{clue:date_2000_0101|2000-01-01 02:17}}**부터 완전히 철거하고 흙으로 덮습니다.
+    body: `운암산 제3중계소와 지하 구조를 **{{clue:date_2000_0101|2000-01-01 02:17}}**부터 완전히 철거하고 흙으로 덮습니다.
 외부인의 출입 및 기록 열람을 금합니다.`,
   },
 ]

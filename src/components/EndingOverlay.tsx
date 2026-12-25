@@ -72,7 +72,7 @@ export const EndingOverlay: React.FC<EndingOverlayProps> = ({
                 미공개 합성 모듈의 오류였는가, 아니면 검안서 날짜가 어긋난 <strong>윤서연</strong>의 목소리였는가?
               </li>
               <li>
-                <strong>1999년 12월 30일 02:18의 ‘033’ 접속</strong> — 령하군 다이얼업 회선에서 위키를 지운 자는
+                <strong>1999년 12월 30일 02:18의 ‘033’ 접속</strong> — 운암군 다이얼업 회선에서 위키를 지운 자는
                 진실에 닿은 박민수였는가, 권오성 측인가, 아니면 아직 1143 kHz를 듣고 있는 제3자인가?
               </li>
             </ol>
@@ -123,7 +123,7 @@ export const EndingOverlay: React.FC<EndingOverlayProps> = ({
           </div>
           {clock === '2000-01-01 02:17:00' && (
             <div className="ending-quote">
-              “여기는 제3예비망, 령하입니다. 정파 시간 확인을 시작합니다.”
+              “여기는 제3예비망, 운암입니다. 정파 시간 확인을 시작합니다.”
             </div>
           )}
         </div>
@@ -137,7 +137,7 @@ export const EndingOverlay: React.FC<EndingOverlayProps> = ({
             기록된 결론: <strong>{choice}</strong>
           </p>
           <p className="ending-note">
-            본 게임은 가상의 지명(강원도 령하군)·기관·인물로 재구성된 픽션 미스터리입니다.
+            본 게임은 가상의 지명(강원도 운암군)·기관·인물로 재구성된 픽션 미스터리입니다.
           </p>
           <div className="ending-actions">
             <button type="button" className="win98-btn win98-btn-primary" onClick={onCloseToDesktop}>

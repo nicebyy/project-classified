@@ -3,14 +3,14 @@ import type { WikiArticle } from '../types'
 export const WIKI_ARTICLES: WikiArticle[] = [
   {
     id: 'main',
-    title: '대문: 령하 기록보관소',
+    title: '대문: 운암 기록보관소',
     category: '안내',
     minChapter: 1,
     lastEdited: '1999-12-30 02:18',
     editor: '관리자(박민수?)',
-    body: `환영합니다. 이곳은 강원도 {{clue:ryeongha_gun|령하군}}에서 벌어진 **[[incident_1143|1992년 새벽 괴방송 사건]]**의 기록을 모아둔 비공식 보관소입니다.
+    body: `환영합니다. 이곳은 강원도 {{clue:ryeongha_gun|운암군}}에서 벌어진 **[[incident_1143|1992년 새벽 괴방송 사건]]**의 기록을 모아둔 비공식 보관소입니다.
 
-※ **알림 (1999-12-30 02:18 추가)**: 2000년 1월 1일부로 령하산 중계탑 철거 및 흙 덮기 공사가 다시 시작됩니다. 이전 기록 열람을 중지합니다.
+※ **알림 (1999-12-30 02:18 추가)**: 2000년 1월 1일부로 운암산 중계탑 철거 및 흙 덮기 공사가 다시 시작됩니다. 이전 기록 열람을 중지합니다.
 
 ### 처음 보시는 분께
 1. 왼쪽 목록에서 **[[incident_1143|1992년 1143 kHz 사건]]**과 **[[chime_comparison|시작 벨소리 비교표]]**부터 읽어보세요.
@@ -33,12 +33,12 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     diffMeta: {
       date: '1999-12-30 02:18',
       editor: 'guest_033',
-      ipOrRegion: '강원 령하군 지역번호 (033-741-****)',
+      ipOrRegion: '강원 운암군 지역번호 (033-741-****)',
       summary: '문서 상단 경고문 추가 및 입구 좌표 메모 삭제',
       lines: [
-        { type: 'same', text: '환영합니다. 이곳은 강원도 령하군에서 벌어진 1992년 새벽 괴방송 사건 보관소입니다.' },
-        { type: 'removed', text: '- 현재 상태: 령하산 중계탑 지하 2층·3층 구조 조사 중 (박민수, 서울 영등포 02 회선)' },
-        { type: 'added', text: '+ ※ 알림: 2000년 1월 1일부로 령하산 중계탑 철거 공사가 재개됩니다. 열람 중지.' },
+        { type: 'same', text: '환영합니다. 이곳은 강원도 운암군에서 벌어진 1992년 새벽 괴방송 사건 보관소입니다.' },
+        { type: 'removed', text: '- 현재 상태: 운암산 중계탑 지하 2층·3층 구조 조사 중 (박민수, 서울 영등포 02 회선)' },
+        { type: 'added', text: '+ ※ 알림: 2000년 1월 1일부로 운암산 중계탑 철거 공사가 재개됩니다. 열람 중지.' },
         { type: 'removed', text: '- 긴급 메모: 지도 E-7 칸의 숲속 입구 사진은 꼭 문서함 D-09와 비교할 것!' },
         { type: 'same', text: '처음 보시는 분께: 사건 개요부터 읽어보세요.' },
       ],
@@ -46,18 +46,21 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'incident_1143',
+    image: './images/radio_oscilloscope_1992.jpg',
+    imageCaption: '1992년 7월 야간 AM 1143 kHz 수신 기록 책상과 오실로스코프 파형',
+    imageSource: '박민수 백업 아카이브 (1992년 수신 기록)',
     title: '1992년 1143 kHz 사건',
     category: '사건',
     minChapter: 1,
     lastEdited: '1999-12-25 19:40',
     editor: '박민수',
-    body: `**1992년 1143 kHz 사건**은 {{clue:date_0714|1992-07-14}}부터 20일 동안, 강원도 {{clue:ryeongha_gun|령하군}}의 AM 라디오 {{clue:freq_1143|1143 kHz}} 채널에서 정규 방송이 끝난 새벽 **02시 17분~02시 30분({{clue:code_window_13|13분}})**에 정체불명의 방송이 흘러나온 일입니다.
+    body: `**1992년 1143 kHz 사건**은 {{clue:date_0714|1992-07-14}}부터 20일 동안, 강원도 {{clue:ryeongha_gun|운암군}}의 AM 라디오 {{clue:freq_1143|1143 kHz}} 채널에서 정규 방송이 끝난 새벽 **02시 17분~02시 30분({{clue:code_window_13|13분}})**에 정체불명의 방송이 흘러나온 일입니다.
 
 ### 정부의 공식 발표 (1992년 8월)
 정부는 *"큰비 때문에 낡은 방송 기계가 고장 나 {{clue:evt_nk_cover|북한 암호방송 혼선}}이 섞여 들어온 단순 해프닝"*이라고 발표하고 사건을 끝냈습니다.
 
 ### 방송의 순서 (매일 똑같이 13분)
-1. **02:17 ~ 02:18**: 낮고 낡은 {{clue:code_4note|4음 차임벨}} 뒤 여자 아나운서 목소리 (*"여기는 제3예비망, 령하입니다. 상태 보고를 시작합니다."*)
+1. **02:17 ~ 02:18**: 낮고 낡은 {{clue:code_4note|4음 차임벨}} 뒤 여자 아나운서 목소리 (*"여기는 제3예비망, 운암입니다. 상태 보고를 시작합니다."*)
 2. **02:18 ~ 02:27**: 4자리 숫자를 차분하게 읽어줌.
 3. **02:27 ~ 02:29:30**: 지지직거리는 조용한 구간. *(나중에 들어보니 여기에 작은 두드림 소리가 섞여 있었음!)*
 4. **02:29:30 ~ 02:30**: *"이상으로 시험 방송을 마칩니다."*
@@ -75,6 +78,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'chime_comparison',
+    image: './images/tape_reel_1983.jpg',
+    imageCaption: '1983년 녹음실 릴 테이프 송출 랙과 수동 CW TEST 접점 (모스 버튼)',
+    imageSource: '정해강 조사관 보관 사진',
     title: '시작 벨소리 비교표',
     category: '자료',
     minChapter: 1,
@@ -86,7 +92,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
 |---|---|---|---|
 | 북한 암호방송 (1992) | 3음 올라가는 소리 (도-미-솔) | 1.8초 | 바로 뒤 "00호 동지" 호출 |
 | 일반 KBS/지방 라디오 | 5음 밝은 종소리 | 2.5초 | 1986년 이후 바뀜 |
-| **령하 1143 kHz (1992)** | **{{clue:code_4note|4음 차임벨}} (솔-도-시-미)** | **2.2초** | **낮게 내려가는 소리** |
+| **운암 1143 kHz (1992)** | **{{clue:code_4note|4음 차임벨}} (솔-도-시-미)** | **2.2초** | **낮게 내려가는 소리** |
 | **1983년 비밀 국내 시험방송** | **솔-도-시-미** | **2.2초** | **[[magnolia_project|목련 사업]] 전용 신호** |
 
 즉, 1992년 괴방송은 북한에서 온 것이 아니라 **1983년 국내 [[magnolia_project|목련 사업]] 기계에서 직접 나온 소리**입니다.
@@ -95,6 +101,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'magnolia_project',
+    image: './images/archive_room_1983.jpg',
+    imageCaption: '폐기 보류로 묶인 1983년 목련 사업 관련 문서 보관실',
+    imageSource: '비공개 기록보관소 사본',
     title: '목련 사업 (비밀 사업)',
     category: '비밀사업',
     minChapter: 1,
@@ -110,12 +119,15 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   // ── Chapter 2 Batch ──
   {
     id: 'ryeongha_reservoir',
-    title: '령하저수지',
+    image: './images/reservoir_1992.jpg',
+    imageCaption: '1992년 7월 15일 운암저수지 제방에 번진 냉각제 PCB (독성 기름) 유막',
+    imageSource: '한울통신 회원 촬영',
+    title: '운암저수지',
     category: '장소',
     minChapter: 2,
     lastEdited: '1999-12-18 14:05',
     editor: '박민수',
-    body: `{{clue:ryeongha_reservoir|령하저수지}}는 령하산 아래에 있는 마을 식수원입니다. 1992년 7월 초, 큰비와 **오병철** 군수의 {{clue:evt_blasting|무허가 발파}} 공사 직후 물가에 무지갯빛 기름띠와 약품 냄새가 퍼졌습니다.
+    body: `{{clue:ryeongha_reservoir|운암저수지}}는 운암산 아래에 있는 마을 식수원입니다. 1992년 7월 초, 큰비와 **오병철** 군수의 {{clue:evt_blasting|무허가 발파}} 공사 직후 물가에 무지갯빛 기름띠와 약품 냄새가 퍼졌습니다.
 
 군청은 공사 트럭 기름이라고 했지만, **문서함 D-03(수질 검사표)**을 보면 1983년과 1992년 두 번 모두 기계에 쓰던 **{{clue:equip_pcb|유독성 기름(냉각유)}}**이 검출됐습니다.`,
   },
@@ -148,7 +160,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     minChapter: 2,
     lastEdited: '1999-12-12 10:15',
     editor: '박민수',
-    body: `{{clue:kim_soonhee|김순희}}. 령하 보건소에서 오래 일한 간호조무사입니다. 군청이 진료 기록을 전부 거둬가자 개인 노트에 몰래 옮겨 적어 1983년과 1992년 피해가 같다는 증거를 남겼습니다.`,
+    body: `{{clue:kim_soonhee|김순희}}. 운암 보건소에서 오래 일한 간호조무사입니다. 군청이 진료 기록을 전부 거둬가자 개인 노트에 몰래 옮겨 적어 1983년과 1992년 피해가 같다는 증거를 남겼습니다.`,
   },
   {
     id: 'person_oh',
@@ -157,17 +169,20 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     minChapter: 2,
     lastEdited: '1999-12-12 10:30',
     editor: '박민수',
-    body: `{{clue:mayor_oh|오병철}}. 1992년 당시 령하군수입니다. 허가 없이 폭약을 써서 산길을 넓히는 {{clue:evt_blasting|무허가 발파}} 공사를 밀어붙였고, 이 진동 때문에 숨겨둔 지하 시설이 금 가고 물이 찼습니다.`,
+    body: `{{clue:mayor_oh|오병철}}. 1992년 당시 운암군수입니다. 허가 없이 폭약을 써서 산길을 넓히는 {{clue:evt_blasting|무허가 발파}} 공사를 밀어붙였고, 이 진동 때문에 숨겨둔 지하 시설이 금 가고 물이 찼습니다.`,
   },
   // ── Chapter 3 Batch ──
   {
     id: 'ryeongha_relay',
-    title: '령하산 제3중계소',
+    image: './images/relay_tower_1992.jpg',
+    imageCaption: '해발 1,100m 운암산 제3중계소 전경 (1992-07-18 새벽)',
+    imageSource: '정해강 조사관 촬영 사본',
+    title: '운암산 제3중계소',
     category: '장소',
     minChapter: 3,
     lastEdited: '1999-12-30 02:18',
     editor: 'guest_033',
-    body: `{{clue:ryeongha_relay|령하산 제3중계소}}는 산 정상의 무인 방송탑입니다.
+    body: `{{clue:ryeongha_relay|운암산 제3중계소}}는 산 정상의 무인 방송탑입니다.
 
 - **쉬는 시간**: 매일 새벽 **02:17 ~ 02:30({{clue:code_window_13|13분}})** 동안 방송을 끄고 기계를 식힙니다.
 - **자동 연결**: 이때 낡은 {{clue:equip_ups|비상 보조 배터리}}가 켜지면서, 없앤 줄 알았던 **{{clue:b2_control|지하 B2 제어실}}** 회선이 방송탑에 자동으로 이어졌습니다.
@@ -176,10 +191,10 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     diffMeta: {
       date: '1999-12-30 02:18',
       editor: 'guest_033',
-      ipOrRegion: '강원 령하군 지역번호 (033-741-****)',
+      ipOrRegion: '강원 운암군 지역번호 (033-741-****)',
       summary: '지하 단면도 및 입구 좌표 언급 삭제',
       lines: [
-        { type: 'same', text: '령하산 제3중계소는 산 정상의 무인 방송탑이다.' },
+        { type: 'same', text: '운암산 제3중계소는 산 정상의 무인 방송탑이다.' },
         { type: 'removed', text: '- 경고: 1992-07-22 용접된 숲속 입구는 지도 E-7 칸에 있으며 아래 사다리가 지하 2층과 이어진다.' },
         { type: 'removed', text: '- 비밀 열람 암호는 0217 (새벽 방송 시작 시각). 지하 3층은 도면에서 빠졌다.' },
         { type: 'added', text: '+ 공식 기록상 모든 지하 공간은 1983년 완전히 메워졌으며 재조사 계획은 없다.' },
@@ -203,6 +218,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   // ── Chapter 4 Batch ──
   {
     id: 'person_park',
+    image: './images/yagi_antenna_1992.jpg',
+    imageCaption: '박도현이 운암산 능선에서 신호 분리·방향 탐지에 쓴 야기 안테나와 녹음기',
+    imageSource: '한울통신 산악무선 제보 사진',
     title: '박도현',
     category: '인물',
     minChapter: 4,
@@ -218,12 +236,15 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'vent_shaft_doc',
+    image: './images/vent_shaft_1992.jpg',
+    imageCaption: '1992년 7월 22일 새벽 용접 봉쇄된 상부 보수 수직구 (지도 칸 E-7)',
+    imageSource: '약초꾼 제보 필름 (박민수 복원)',
     title: '상부 보수 수직구',
     category: '장소',
     minChapter: 4,
     lastEdited: '1999-12-30 02:18',
     editor: 'guest_033',
-    body: `*(본문 대부분이 1999-12-30 02:18 령하군 쪽 접속으로 삭제되었습니다.)*
+    body: `*(본문 대부분이 1999-12-30 02:18 운암군 쪽 접속으로 삭제되었습니다.)*
 
 남아 있는 정보:
 - 이름: {{clue:vent_shaft|상부 보수 수직구}} (숲속 지하 사다리 입구, 깊이 14m)
@@ -233,7 +254,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     diffMeta: {
       date: '1999-12-30 02:18',
       editor: 'guest_033',
-      ipOrRegion: '강원 령하군 지역번호 (033-741-****)',
+      ipOrRegion: '강원 운암군 지역번호 (033-741-****)',
       summary: '좌표 및 7월 22일 용접 의혹 삭제',
       lines: [
         { type: 'removed', text: '- 세 곳 방향이 만나는 칸: 지도 E-7 (숲길 4번 커브 옆 70m)' },
@@ -273,6 +294,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'archive_0217',
+    image: './images/archive_room_1983.jpg',
+    imageCaption: '0217 암호로 봉인돼 있던 목련 사업 원본 문서함',
+    imageSource: '박민수 백업 아카이브',
     title: '비밀 폴더: 0217',
     category: '제한문서',
     minChapter: 5,
@@ -293,6 +317,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   },
   {
     id: 'b3_record',
+    image: './images/bunker_blueprint_sketch.jpg',
+    imageCaption: '지상 중계탑 · 은폐된 지하 B2 · 도면 누락 지하 B3 단면 스케치',
+    imageSource: '비공식 복원 도면 (1984 메모 사본)',
     title: '지하 B3 구역 (비공개)',
     category: '제한문서',
     minChapter: 5,
@@ -316,7 +343,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
     editor: '박민수',
     body: `{{clue:seo_minsu|박민수}} (1969년생). 박도현의 형이자 이 위키의 개설자입니다.
 
-줄곧 **{{clue:origin_seoul|서울 영등포}}**(지역번호 \`02\`) 집에서 7년간 자료를 모으다, 1999년 12월 26일 자료를 넘기고 령하산으로 떠났습니다. 그런데 **12월 30일 새벽**, 서울이 아닌 곳에서 누군가 위키에 들어와 자료를 지웠습니다. → [[log_1999|접속 기록 확인]]`,
+줄곧 **{{clue:origin_seoul|서울 영등포}}**(지역번호 \`02\`) 집에서 7년간 자료를 모으다, 1999년 12월 26일 자료를 넘기고 운암산으로 떠났습니다. 그런데 **12월 30일 새벽**, 서울이 아닌 곳에서 누군가 위키에 들어와 자료를 지웠습니다. → [[log_1999|접속 기록 확인]]`,
   },
   {
     id: 'log_1999',
@@ -331,9 +358,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
 |---|---|---|---|
 | 1999-12-25 19:40 | park_ms | **{{clue:origin_seoul|서울 영등포}} (02-674-****)** | 사건 문서 정리 |
 | 1999-12-26 22:14 | park_ms | 서울 영등포 (02-674-****) | 백업 자료 전달 |
-| **{{clue:date_1999_1230|1999-12-30 02:18}}** | **guest_033** | **{{clue:code_area_033|033}}-741-**** (령하군)** | **경고문 추가 및 입구 좌표 {{clue:evt_wiki_wipe|문서 무단 삭제}}** |
+| **{{clue:date_1999_1230|1999-12-30 02:18}}** | **guest_033** | **{{clue:code_area_033|033}}-741-**** (운암군)** | **경고문 추가 및 입구 좌표 {{clue:evt_wiki_wipe|문서 무단 삭제}}** |
 
-※ \`033-741\`은 강원도 **령하군** 지역번호입니다. 서울에 살던 박민수가 직접 들어온 건지, 다른 누군가가 들어온 건지 확인되지 않았습니다.
+※ \`033-741\`은 강원도 **운암군** 지역번호입니다. 서울에 살던 박민수가 직접 들어온 건지, 다른 누군가가 들어온 건지 확인되지 않았습니다.
 
 ※ 그리고 **1992-08-02** 마지막 9초 음성:
 > *"1992년 8월 2일. 수신을 확인했습니다. 다음 정기 확인은… **{{clue:date_2000_0101|2000-01-01 02:17}}**입니다."* ({{clue:evt_y2k_rollover|다음 확인 2000년}})`,

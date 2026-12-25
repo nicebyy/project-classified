@@ -3462,3 +3462,155 @@ html.text-large .report-paragraph {
   background: #fef3c7;
   border-color: #fff #92400e #92400e #fff;
 }
+
+/* Inline Archival Evidence Figures (No Result Found visual style) */
+.evidence-figure {
+  margin: 0 0 14px 0;
+  padding: 6px;
+  background: #f5f2e8;
+  border: 1px solid #9ca3af;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.14);
+  cursor: zoom-in;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.evidence-figure:hover {
+  transform: translateY(-1px);
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.22);
+}
+
+.evidence-figure--paper {
+  background: #efe9d6;
+  border: 1px dashed #78716c;
+}
+
+.evidence-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid #44403c;
+  filter: contrast(1.04) sepia(0.08);
+}
+
+.evidence-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #1f2937;
+  line-height: 1.4;
+}
+
+.evidence-cap-text {
+  font-weight: 600;
+}
+
+.evidence-zoom-hint {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  background: #1e3a5f;
+  color: #f8fafc;
+  border-radius: 2px;
+}
+
+.evidence-source {
+  font-size: 10.5px;
+  color: #57534e;
+  margin-top: 2px;
+}
+
+.cutaway-sketch-wrap {
+  margin-bottom: 8px;
+  border: 2px inset #808080;
+  background: #f5f2e8;
+  cursor: zoom-in;
+  padding: 3px;
+}
+
+.cutaway-sketch-img {
+  width: 100%;
+  max-height: 155px;
+  object-fit: cover;
+  display: block;
+}
+
+.cutaway-sketch-cap {
+  font-size: 10.5px;
+  color: #374151;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* Evidence Image Lightbox */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.lightbox-window {
+  position: relative;
+  width: min(860px, 92vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-body {
+  padding: 10px;
+  background: #c0c0c0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.lightbox-img-wrap {
+  background: #111;
+  border: 2px inset #808080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+  display: block;
+}
+
+.lightbox-meta {
+  background: #f5f2e8;
+  border: 1px solid #78716c;
+  padding: 8px 10px;
+}
+
+.lightbox-caption {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #111827;
+}
+
+.lightbox-source {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #57534e;
+}
+
+.lightbox-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+

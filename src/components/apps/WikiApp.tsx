@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { WIKI_ARTICLES } from '../../data/wikiArticles'
 import { retroAudio } from '../../utils/audio'
+import { ImageLightbox } from '../ImageLightbox'
 import { RichText } from '../RichText'
 
 interface WikiAppProps {
@@ -32,6 +33,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
   const [search, setSearch] = useState('')
   const [pwInput, setPwInput] = useState('')
   const [pwError, setPwError] = useState('')
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   const activeId = currentArticleId || 'main'
   const visibleArticles = useMemo(
@@ -135,7 +137,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
         {/* Sidebar index */}
         <aside className="wiki-sidebar">
           <div className="wiki-logo-box">
-            <div className="wiki-logo-title">령하 기록보관소</div>
+            <div className="wiki-logo-title">운암 기록보관소</div>
             <div className="wiki-logo-sub">공개 {visibleArticles.length}/{WIKI_ARTICLES.length}문서</div>
           </div>
           <div className="wiki-search-box">
@@ -241,14 +243,35 @@ export const WikiApp: React.FC<WikiAppProps> = ({
                 {pwError && <div className="lock-error">{pwError}</div>}
               </div>
             ) : tab === 'body' ? (
-              <RichText
-                text={article.body}
-                collectedClues={collectedClues}
-                visitedWiki={visitedWiki}
-                onCollectClue={onCollectClue}
-                onOpenWiki={go}
-                theme="wiki"
-              />
+              <>
+                {article.image && (
+                  <figure className="evidence-figure" onClick={() => { retroAudio.playClick(); setLightboxOpen(true) }}>
+                    <img src={article.image} alt={article.imageCaption || article.title} className="evidence-img" />
+                    <figcaption className="evidence-caption">
+                      <span className="evidence-cap-text">📷 {article.imageCaption || article.title}</span>
+                      <span className="evidence-zoom-hint">클릭해서 확대</span>
+                    </figcaption>
+                    {article.imageSource && <div className="evidence-source">출처: {article.imageSource}</div>}
+                  </figure>
+                )}
+                <RichText
+                  text={article.body}
+                  collectedClues={collectedClues}
+                  visitedWiki={visitedWiki}
+                  onCollectClue={onCollectClue}
+                  onOpenWiki={go}
+                  theme="wiki"
+                />
+                {lightboxOpen && article.image && (
+                  <ImageLightbox
+                    src={article.image}
+                    title={article.title}
+                    caption={article.imageCaption}
+                    source={article.imageSource}
+                    onClose={() => setLightboxOpen(false)}
+                  />
+                )}
+              </>
             ) : tab === 'talk' ? (
               <div className="wiki-talk">
                 {article.talk && article.talk.length > 0 ? (

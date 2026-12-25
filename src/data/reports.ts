@@ -45,9 +45,9 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
   },
   {
     id: 2,
-    title: '제2장: 령하저수지와 사라진 1983년',
+    title: '제2장: 운암저수지와 사라진 1983년',
     subtitle: '두 번의 기름 유출, 두 번의 은폐',
-    objective: '새로 열린 령하저수지·권오성·오병철 자료와 문서함 D-03~D-06을 맞춰보세요.',
+    objective: '새로 열린 운암저수지·권오성·오병철 자료와 문서함 D-03~D-06을 맞춰보세요.',
     hint: '문서함 [목련 사업 정산서(D-06)]는 잠겨 있습니다. 암호는 새벽 방송 시작 시각 4자리(0217)입니다.',
     recommendedRefs: [
       { app: 'docs', label: '문서함: D-03 수질 검사표', targetId: 'doc_03' },
@@ -236,7 +236,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
       { type: 'blank', blankId: 'c6_seoul' },
       { type: 'text', text: ' 지역(02)에서 접속했으나, ' },
       { type: 'blank', blankId: 'c6_logdate' },
-      { type: 'text', text: ' 에 강원 령하군 지역번호 ' },
+      { type: 'text', text: ' 에 강원 운암군 지역번호 ' },
       { type: 'blank', blankId: 'c6_033' },
       { type: 'text', text: ' 에서 입구 좌표에 대한 ' },
       { type: 'blank', blankId: 'c6_wipe' },
@@ -263,7 +263,7 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
 
 export const RELATION_SLOTS: RelationSlot[] = [
   { id: 'rel_kwon', clueId: 'kwon_oseong', role: '1983 목련 사업 책임자 / 1992 은폐 지시', x: 50, y: 15, hint: '내무부 특수통신단 실장 출신.' },
-  { id: 'rel_oh', clueId: 'mayor_oh', role: '1992 령하군수 / 무허가 발파 강행', x: 82, y: 24, hint: '1992년 7월 산길 발파 결재자.' },
+  { id: 'rel_oh', clueId: 'mayor_oh', role: '1992 운암군수 / 무허가 발파 강행', x: 82, y: 24, hint: '1992년 7월 산길 발파 결재자.' },
   { id: 'rel_yun', clueId: 'yun_seoyeon', role: '1983 아나운서 / 목련 원부 복사·사망 모순', x: 18, y: 34, hint: '1143 kHz 여자 목소리 주인.' },
   { id: 'rel_jang', clueId: 'jang_taesik', role: '1983 문 용접 / 1992-07-14 지하 고립', x: 50, y: 50, hint: '옛 군 통신병 출신 공사 반장.' },
   { id: 'rel_jeong', clueId: 'jeong_haegang', role: '1992 전파 조사관 / 메모에 단서 숨김', x: 18, y: 69, hint: '윤서연의 대학 후배.' },
@@ -276,10 +276,10 @@ export const INITIAL_MAILS: MailItem[] = [
     id: 'mail_start',
     from: '박민수 (park_ms@hanul.net)',
     date: '1999-12-26 22:16',
-    subject: '령하 기록보관소 백업을 넘깁니다 (먼저 읽어주세요)',
+    subject: '운암 기록보관소 백업을 넘깁니다 (먼저 읽어주세요)',
     body: `안녕하세요. 박도현의 형 박민수입니다.
 
-2000년 1월 1일 철거가 다시 시작되기 전에 령하산에 직접 가 보기로 했습니다.
+2000년 1월 1일 철거가 다시 시작되기 전에 운암산에 직접 가 보기로 했습니다.
 어디서부터 봐야 할지 헷갈리지 않도록 **자료를 1장부터 6장까지 순서대로** 열리도록 묶어 두었습니다.
 
 ■ 간단 진행 방법
@@ -298,7 +298,7 @@ export const INITIAL_MAILS: MailItem[] = [
     unlockChapter: 1,
     isAlert: true,
     body: `제1장 검증을 마쳤습니다!
-이제 **령하저수지 수질 검사표(D-03), 간호조무사 노트(D-04), 발파 허가서(D-05), 정산서(D-06)**와
+이제 **운암저수지 수질 검사표(D-03), 간호조무사 노트(D-04), 발파 허가서(D-05), 정산서(D-06)**와
 위키의 **권오성·오병철·김순희** 문서가 새로 열렸습니다.
 
 ※ D-06 정산서의 잠금 암호는 **새벽 방송 시작 시각 4자리(0217)**입니다.`,

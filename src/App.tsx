@@ -36,7 +36,7 @@ import { isBlankValueCorrect } from './utils/validation'
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
   messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진 기자(sujin_92)님과 공동 취재 중' },
-  wiki: { label: '령하 위키', icon: '🌐', title: 'Internet Explorer — 령하 기록보관소 (1999)' },
+  wiki: { label: '운암 위키', icon: '🌐', title: 'Internet Explorer — 운암 기록보관소 (1999)' },
   bbs: { label: '한울통신', icon: '💻', title: '한울통신(HANUL-NET) 전파/무선연구회 백업' },
   docs: { label: '문서함', icon: '📁', title: '관공서·기관 스캔 문서함 (1979~1999)' },
   media: { label: '전파·자료실', icon: '📻', title: 'AM 1143 kHz 전파·모스·지도·사진 자료실' },
@@ -577,7 +577,7 @@ export default function App() {
 
             {/* Status HUD */}
             <div className="desktop-hud">
-              <div className="desktop-hud-title">📁 사건 파일: EP.01 령하 1143 kHz</div>
+              <div className="desktop-hud-title">📁 사건 파일: EP.01 운암 1143 kHz</div>
               <div>보고서 완료: <strong>{save.solvedChapters.length} / 6장</strong> ({overallPct}%)</div>
               <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
               <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
@@ -585,7 +585,7 @@ export default function App() {
                 {!(save.visitedApps || []).includes('messenger')
                   ? '다음: [버디톡 99] 메시지를 먼저 확인하세요.'
                   : save.collectedClues.length <= STARTER_CLUE_IDS.length
-                    ? '다음: [령하 위키]에서 노란 단서 1개 클릭'
+                    ? '다음: [운암 위키]에서 노란 단서 1개 클릭'
                     : !(save.visitedApps || []).includes('bbs') && !(save.visitedApps || []).includes('docs')
                       ? '다음: 새로 열린 [한울통신]·[문서함] 열람'
                       : !(save.visitedApps || []).includes('media')
@@ -819,7 +819,7 @@ export default function App() {
           {/* Start Menu (In-universe programs only) */}
           {startOpen && (
             <div className="start-menu">
-              <div className="start-menu-banner">령하OS 99</div>
+              <div className="start-menu-banner">운암OS 99</div>
               <div className="start-menu-items">
                 {unlockedApps.map((id) => (
                   <button key={id} type="button" className="start-menu-item" onClick={() => openApp(id)}>

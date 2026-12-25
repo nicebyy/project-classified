@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { OFFICIAL_DOCS } from '../../data/officialDocs'
 import { retroAudio } from '../../utils/audio'
+import { ImageLightbox } from '../ImageLightbox'
 import { RichText } from '../RichText'
 
 interface DocsAppProps {
@@ -32,6 +33,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   const [selectedId, setSelectedId] = useState<string>(OFFICIAL_DOCS[0].id)
   const [pwInput, setPwInput] = useState('')
   const [pwErr, setPwErr] = useState('')
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   const visibleAll = useMemo(
     () => OFFICIAL_DOCS.filter((d) => (d.minChapter ?? 1) <= currentChapter),
@@ -160,12 +162,33 @@ export const DocsApp: React.FC<DocsAppProps> = ({
               </div>
             ) : (
               <>
+                {doc.image && (
+                  <figure className="evidence-figure evidence-figure--paper" onClick={() => { retroAudio.playClick(); setLightboxOpen(true) }}>
+                    <img src={doc.image} alt={doc.imageCaption || doc.title} className="evidence-img" />
+                    <figcaption className="evidence-caption">
+                      <span className="evidence-cap-text">📎 첨부 자료: {doc.imageCaption || doc.title}</span>
+                      <span className="evidence-zoom-hint">클릭해서 확대</span>
+                    </figcaption>
+                    {doc.imageSource && <div className="evidence-source">출처: {doc.imageSource}</div>}
+                  </figure>
+                )}
+
                 <RichText
                   text={doc.body}
                   collectedClues={collectedClues}
                   onCollectClue={onCollectClue}
                   theme="paper"
                 />
+
+                {lightboxOpen && doc.image && (
+                  <ImageLightbox
+                    src={doc.image}
+                    title={doc.title}
+                    caption={doc.imageCaption}
+                    source={doc.imageSource}
+                    onClose={() => setLightboxOpen(false)}
+                  />
+                )}
 
                 {doc.table && (
                   <div className="rt-table-wrap paper-table-wrap">

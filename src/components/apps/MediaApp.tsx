@@ -9,6 +9,7 @@ import {
   TRIANGULATION_POSTS,
 } from '../../data/radioAndMap'
 import { retroAudio } from '../../utils/audio'
+import { ImageLightbox } from '../ImageLightbox'
 
 interface MediaAppProps {
   collectedClues: string[]
@@ -37,6 +38,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
   const [activePosts, setActivePosts] = useState<string[]>([])
   const [selectedFloor, setSelectedFloor] = useState<'B1' | 'B2' | 'B3'>('B2')
   const [selectedPhotoId, setSelectedPhotoId] = useState(PHOTO_RECORDS[0].id)
+  const [sketchZoom, setSketchZoom] = useState(false)
 
   const ch4Unlocked = currentChapter >= 4
 
@@ -82,16 +84,16 @@ export const MediaApp: React.FC<MediaAppProps> = ({
     <div className="media-app">
       <div className="media-tabs">
         <button type="button" className={`media-tab ${effectiveTab === 'logs' ? 'is-active' : ''}`} onClick={() => selectTab('logs')}>
-          📻 숫자 로그 &amp; 해독기
+          📻 난수 해독기 (4자리 코드)
         </button>
         <button type="button" className={`media-tab ${effectiveTab === 'morse' ? 'is-active' : ''}`} onClick={() => selectTab('morse')}>
-          {ch4Unlocked ? '··— 모스 소리 분석기' : '🔒 모스 소리 분석기 (4장)'}
+          {ch4Unlocked ? '··— CW 모스 분석기' : '🔒 CW 모스 분석기 (4장)'}
         </button>
         <button type="button" className={`media-tab ${effectiveTab === 'map' ? 'is-active' : ''}`} onClick={() => selectTab('map')}>
-          {ch4Unlocked ? '🗺 3곳 방향 지도 & 단면도' : '🔒 3곳 방향 지도 (4장)'}
+          {ch4Unlocked ? '🗺 삼각측량 지도 (3곳 방향)' : '🔒 삼각측량 지도 (4장)'}
         </button>
         <button type="button" className={`media-tab ${effectiveTab === 'photos' ? 'is-active' : ''}`} onClick={() => selectTab('photos')}>
-          {ch4Unlocked ? '📷 현장 사진 (5)' : '🔒 현장 사진 (4장)'}
+          {ch4Unlocked ? `📷 현장 사진 (${PHOTO_RECORDS.length})` : '🔒 현장 사진 (4장)'}
         </button>
       </div>
 
@@ -101,10 +103,10 @@ export const MediaApp: React.FC<MediaAppProps> = ({
             <div className="lock-icon">🔒</div>
             <h3>제4장 자료 — 아직 열리지 않았습니다</h3>
             <p className="lock-hint">
-              [조사 보고서] <strong>제3장</strong>까지 완료하면 모스 소리 분석기, 3곳 방향 지도, 현장 사진 5장이 순서대로 공개됩니다.
+              [조사 보고서] <strong>제3장</strong>까지 완료하면 CW 모스 분석기, 삼각측량 지도, 현장 사진 {PHOTO_RECORDS.length}장이 순서대로 공개됩니다.
             </p>
             <button type="button" className="win98-btn win98-btn-primary" onClick={() => selectTab('logs')}>
-              숫자 로그 &amp; 해독기로 돌아가기
+              난수 해독기로 돌아가기
             </button>
           </div>
         )}
@@ -112,7 +114,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
         {effectiveTab === 'logs' && (
           <div className="logs-pane">
             <div className="decoder-box">
-              <div className="decoder-title">4자리 숫자 해독기 (지하 상태 자동 보고)</div>
+              <div className="decoder-title">난수 해독기 — 4자리 상태 코드 (지하 자동 수치)</div>
               <div className="decoder-row">
                 <input
                   type="text"
@@ -126,14 +128,14 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                   해독
                 </button>
                 <button type="button" className="win98-btn" onClick={() => { retroAudio.playChime4(); onCollectClue('code_4note') }}>
-                  ♪ 시작 벨소리 듣기
+                  ♪ 4음 차임벨 듣기
                 </button>
                 <button
                   type="button"
                   className={`clue-token clue-token--wiki ${collectedClues.includes('evt_telemetry') ? 'is-collected' : ''}`}
                   onClick={() => onCollectClue('evt_telemetry')}
                 >
-                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}지하 상태 자동 보고
+                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}상태 계측 보고 (자동 수치)
                 </button>
               </div>
               <div className="decoder-result">{decodeResult.summary}</div>
@@ -263,7 +265,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
           <div className="map-pane">
             <div className="map-col">
               <div className="map-head">
-                <strong>령하산 3곳 방향 지도</strong>
+                <strong>운암산 3곳 방향 지도</strong>
                 <span>아래 3곳을 모두 클릭하면 선이 만나는 지도 칸이 드러납니다.</span>
               </div>
               <div className="map-svg-wrap">
@@ -292,7 +294,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
 
                   {/* Reservoir */}
                   <path d="M 38 78 Q 50 72 62 79 Q 58 88 46 87 Q 36 85 38 78 Z" fill="#9bc2cf" stroke="#5c8a99" strokeWidth="0.5" />
-                  <text x="50" y="83.5" fontSize="2.4" fill="#1e4959" textAnchor="middle">령하저수지</text>
+                  <text x="50" y="83.5" fontSize="2.4" fill="#1e4959" textAnchor="middle">운암저수지</text>
 
                   {/* Bearing Rays */}
                   {TRIANGULATION_POSTS.filter((p) => activePosts.includes(p.id)).map((p) => (
@@ -354,31 +356,52 @@ export const MediaApp: React.FC<MediaAppProps> = ({
 
             <div className="cutaway-col">
               <div className="map-head">
-                <strong>제3중계소 지하 구조도</strong>
-                <span>층을 클릭해 설명을 확인하세요.</span>
+                <strong>제3중계소 지하 단면도</strong>
+                <span>도면을 클릭해 확대하거나 층을 눌러 설명을 확인하세요.</span>
+              </div>
+              <div
+                className="cutaway-sketch-wrap"
+                onClick={() => { retroAudio.playClick(); setSketchZoom(true) }}
+                title="클릭해서 지하 단면 스케치 확대"
+              >
+                <img
+                  src="./images/bunker_blueprint_sketch.jpg"
+                  alt="운암산 제3중계소 지하 단면 스케치"
+                  className="cutaway-sketch-img"
+                />
+                <div className="cutaway-sketch-cap">🔍 지하 B1 / B2 / B3 단면 스케치 (클릭 확대)</div>
               </div>
               <div className="floor-stack">
                 <button type="button" className={`floor-btn ${selectedFloor === 'B1' ? 'is-active' : ''}`} onClick={() => setSelectedFloor('B1')}>
-                  <strong>지상 / B1</strong> — 방송탑 &amp; 비상 보조 배터리
+                  <strong>지상 / B1</strong> — 방송탑 &amp; 예비 UPS (비상 배터리)
                 </button>
                 <button type="button" className={`floor-btn ${selectedFloor === 'B2' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B2'); onCollectClue('b2_control') }}>
-                  <strong>지하 B2 (숨겨짐)</strong> — 제어실 · 비상 모스 버튼 · 기름 탱크
+                  <strong>지하 B2 (은폐)</strong> — 제어실 · CW TEST 접점 (모스 버튼)
                 </button>
                 <button type="button" className={`floor-btn floor-b3 ${selectedFloor === 'B3' ? 'is-active' : ''}`} onClick={() => { setSelectedFloor('B3'); onCollectClue('b3_vault') }}>
-                  <strong>지하 B3 (도면 없음)</strong> — 방음 녹음실 · ???
+                  <strong>지하 B3 (도면 누락)</strong> — 방음 녹음실 · ???
                 </button>
               </div>
               <div className="floor-detail">
                 {selectedFloor === 'B1' && (
-                  <p>공식 서류상 유일한 건물. 매일 02:17~02:30(13분) 방송이 쉬는 동안 <strong>비상 보조 배터리</strong>가 지하 2층 회선과 자동으로 이어진다. 1992년 7월 22일 북쪽 E-7 칸의 <strong>상부 보수 수직구(14m)</strong>가 용접으로 막혔다.</p>
+                  <p>공식 서류상 유일한 건물. 매일 02:17~02:30(13분) 정파(방송 중단) 동안 <strong>예비 UPS (비상 배터리)</strong>가 지하 2층 회선과 자동으로 이어진다. 1992년 7월 22일 북쪽 E-7 칸의 <strong>상부 보수 수직구 (숲속 지하 사다리 입구, 14m)</strong>가 용접 봉쇄됐다.</p>
                 )}
                 {selectedFloor === 'B2' && (
-                  <p>1983년 서류에는 없앤 걸로 적혔지만 실제로 남아 있던 <strong>지하 B2 제어실</strong>. 철문 고장으로 7월 14일 장태식이 갇혔고, 7월 21일 박도현이 숲속 입구로 내려간 공간. <strong>유독성 기름(냉각유)</strong>이 새어 산소가 급격히 줄었다.</p>
+                  <p>1983년 서류에는 철거된 걸로 적혔지만 실제로 남아 있던 <strong>지하 B2 제어실</strong>. 방화문 고장으로 7월 14일 장태식이 갇혔고, 7월 21일 박도현이 수직구로 내려간 공간. <strong>냉각제 PCB (독성 기름)</strong>가 새어 산소가 급격히 줄었다.</p>
                 )}
                 {selectedFloor === 'B3' && (
                   <p>1983년 B2보다 먼저 막힌 맨 아래 방음실. 1992년 7월 31일 인원 숫자가 <code>02 → 03</code>으로 뛰고 층 번호가 <code>03</code>으로 찍혔다. 8월 2일 9초 음성의 울림도 이곳과 닮았다.</p>
                 )}
               </div>
+              {sketchZoom && (
+                <ImageLightbox
+                  src="./images/bunker_blueprint_sketch.jpg"
+                  title="운암산 제3중계소 지하 단면 스케치"
+                  caption="지상 중계탑(B1) 아래로 은폐된 지하 B2 제어실과 도면에서 누락된 B3 방음실을 보여주는 비공식 복원 도면입니다."
+                  source="비공식 복원 도면 (1984 메모 사본)"
+                  onClose={() => setSketchZoom(false)}
+                />
+              )}
             </div>
           </div>
         )}

@@ -12,7 +12,7 @@ export const BBS_POSTS: BbsPost[] = [
     handle: 'HL2-SRM',
     date: '92/07/14 09:12',
     views: 148,
-    body: `강원도 {{clue:ryeongha_gun|령하군}} 읍내에서 라디오 듣는 사람입니다.
+    body: `강원도 {{clue:ryeongha_gun|운암군}} 읍내에서 라디오 듣는 사람입니다.
 어젯밤({{clue:date_0714|1992-07-14}}) 새벽 2시 17분에 방송이 끝나자마자
 {{clue:freq_1143|1143 kHz}}에서 옛날 시험방송 같은 {{clue:code_4note|4음 차임벨}}(솔-도-시-미)이 울리더니
 여자 목소리로 4자리 숫자를 계속 읽어주더군요.
@@ -39,7 +39,7 @@ export const BBS_POSTS: BbsPost[] = [
     board: '자유게시판',
     number: 1,
     minChapter: 2,
-    title: '령하저수지 물에서 기름 냄새 나고 머리가 아픕니다',
+    title: '운암저수지 물에서 기름 냄새 나고 머리가 아픕니다',
     author: '하류주민',
     handle: 'RYEONG92',
     date: '92/07/16 18:10',
@@ -109,8 +109,8 @@ export const BBS_POSTS: BbsPost[] = [
     date: '92/07/23 02:44',
     views: 194,
     body: `글이 지워지기 전에 적어둔 3곳 방향 기록입니다.
-1) 령하읍 우체국 옥상: 북서쪽
-2) 령하저수지 제방 끝: 정북쪽
+1) 운암읍 우체국 옥상: 북서쪽
+2) 운암저수지 제방 끝: 정북쪽
 3) 국도 구 휴게소: 북동쪽
 
 세 선이 만나는 곳은 본 건물보다 북쪽 숲속, {{clue:vent_shaft|상부 보수 수직구}} 근처입니다.
