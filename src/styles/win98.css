@@ -2690,126 +2690,356 @@ html.text-large .report-paragraph {
   margin-bottom: 14px;
 }
 
-/* MainMenu Episode Achievements */
-.ach-panel {
-  border: 1px solid #2e4234;
-  background: rgba(12, 20, 15, 0.72);
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-
-.ach-panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.ach-panel-title {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: #93c49d;
-  font-weight: 700;
-}
-
-.ach-panel-counts {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #cbd8cd;
-}
-
-.ach-panel-counts strong {
-  color: #fde68a;
-}
-
-.ach-ending-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.ach-ending-card {
-  padding: 7px 9px;
-  border: 1px solid #334155;
-  background: rgba(15, 23, 42, 0.6);
+/* MainMenu Dedicated Achievements & Ending Vault */
+.vault-wrap {
+  border: 1px solid #304436;
+  background: rgba(11, 18, 15, 0.9);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 12px;
+  min-height: 100%;
+  overflow: visible;
 }
 
-.ach-ending-card.is-locked {
-  opacity: 0.6;
+.vault-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.ach-ending-card--normal.is-unlocked {
-  border-color: #94a3b8;
-  background: rgba(148, 163, 184, 0.14);
+.vault-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #f1f6f2;
+  letter-spacing: -0.01em;
 }
 
-.ach-ending-card--true.is-unlocked {
-  border-color: #facc15;
-  background: rgba(250, 204, 21, 0.12);
-}
-
-.ach-ending-card--hidden.is-unlocked {
-  border-color: #f87171;
-  background: rgba(239, 68, 68, 0.16);
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
-}
-
-.ach-ending-code {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-}
-
-.ach-ending-card--normal.is-unlocked .ach-ending-code {
-  color: #e2e8f0;
-}
-
-.ach-ending-card--true.is-unlocked .ach-ending-code {
-  color: #fde68a;
-}
-
-.ach-ending-card--hidden.is-unlocked .ach-ending-code {
-  color: #fca5a5;
-}
-
-.ach-ending-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: #e2e8f0;
-}
-
-.ach-ending-title {
-  font-size: 11px;
+.vault-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
   color: #8ba890;
 }
 
-.ach-bonus-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 10px;
+.vault-ep-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.ach-bonus-chip {
+.vault-ep-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #2e4234;
+  background: rgba(15, 25, 19, 0.85);
+  color: #b7cbb9;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.vault-ep-tab small {
+  color: #7d9682;
+}
+
+.vault-ep-tab.is-active {
+  border-color: #6ee7b7;
+  background: rgba(20, 52, 37, 0.85);
+  color: #ecfdf5;
+}
+
+.vault-ep-tab.is-active small {
+  color: #fde68a;
+}
+
+.vault-ep-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vault-summary {
+  border: 1px solid #293c2e;
+  background: rgba(8, 13, 10, 0.7);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vault-summary-stats {
+  display: flex;
+  gap: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #9cb2a0;
+}
+
+.vault-summary-stats strong {
+  color: #fde68a;
+}
+
+.vault-bar {
+  height: 5px;
+  background: #1b2820;
+  overflow: hidden;
+}
+
+.vault-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #34d399, #fde047);
+  transition: width 250ms ease;
+}
+
+.vault-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-section-title {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #8fa698;
-  padding: 3px 6px;
-  border: 1px dashed #35503c;
+  letter-spacing: 0.08em;
+  color: #84b390;
+  font-weight: 700;
 }
 
-.ach-bonus-chip.is-unlocked {
-  color: #86efac;
-  border-style: solid;
-  border-color: #3f6f4c;
-  background: rgba(34, 84, 52, 0.25);
+.vault-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.vault-grid--endings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vault-grid--mastery {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.vault-card {
+  position: relative;
+  border: 1px solid #2c3e33;
+  background: rgba(14, 22, 18, 0.88);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  cursor: default;
+  outline: none;
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+
+.vault-card:hover,
+.vault-card:focus-visible {
+  z-index: 30;
+  transform: translateY(-2px);
+  border-color: #6ee7b7;
+  background: rgba(20, 34, 27, 0.96);
+}
+
+.vault-card--normal.is-unlocked {
+  border-color: #d6a26d;
+  background: rgba(54, 38, 22, 0.42);
+}
+
+.vault-card--true.is-unlocked {
+  border-color: #34d399;
+  background: rgba(14, 52, 38, 0.48);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.16);
+}
+
+.vault-card--hidden.is-unlocked {
+  border-color: #facc15;
+  background: rgba(58, 48, 12, 0.48);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+}
+
+.vault-card--mastery.is-unlocked {
+  border-color: #6ea8fe;
+  background: rgba(18, 36, 52, 0.48);
+}
+
+.vault-medal-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #354a3d;
+  margin-bottom: 4px;
+  background: #0a100d;
+  flex-shrink: 0;
+}
+
+.vault-medal-wrap--sm {
+  width: 68px;
+  height: 68px;
+}
+
+.vault-card.is-unlocked .vault-medal-wrap {
+  border-color: #d1fae5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.vault-medal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vault-card.is-locked .vault-medal-img {
+  filter: grayscale(1) brightness(0.24) contrast(1.1);
+}
+
+.vault-lock-seal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.vault-lock-seal--sm {
+  font-size: 16px;
+}
+
+.vault-code {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: #829889;
+}
+
+.vault-card--normal.is-unlocked .vault-code {
+  color: #fdba74;
+}
+
+.vault-card--true.is-unlocked .vault-code {
+  color: #6ee7b7;
+}
+
+.vault-card--hidden.is-unlocked .vault-code {
+  color: #fde047;
+}
+
+.vault-card--mastery.is-unlocked .vault-code {
+  color: #93c5fd;
+}
+
+.vault-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e5eee7;
+}
+
+.vault-title {
+  font-size: 11px;
+  color: #8aa392;
+  font-family: var(--font-mono);
+}
+
+.vault-card.is-unlocked .vault-title {
+  color: #fef08a;
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* Smooth custom hover tooltip for locked (???) and unlocked badges */
+.vault-tooltip {
+  position: absolute;
+  left: 50%;
+  width: 240px;
+  padding: 9px 11px;
+  background: #0a120f;
+  border: 1px solid #6ee7b7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+  color: #e5efe8;
+  text-align: left;
+  font-size: 11.5px;
+  line-height: 1.48;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 130ms ease, transform 130ms ease, visibility 130ms ease;
+  z-index: 60;
+}
+
+.vault-tooltip--down {
+  top: calc(100% + 8px);
+  transform: translate(-50%, -4px);
+}
+
+.vault-tooltip--up {
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+}
+
+.vault-card:hover .vault-tooltip,
+.vault-card:focus-visible .vault-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* Keep leftmost/rightmost tooltips inside the vault shell */
+.vault-grid > .vault-card:first-child .vault-tooltip {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
+.vault-grid > .vault-card:first-child .vault-tooltip--down {
+  transform: translate(0, -4px);
+}
+
+.vault-grid > .vault-card:first-child:hover .vault-tooltip,
+.vault-grid > .vault-card:first-child:focus-visible .vault-tooltip {
+  transform: translate(0, 0);
+}
+
+.vault-grid > .vault-card:last-child .vault-tooltip {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+
+.vault-grid > .vault-card:last-child .vault-tooltip--down {
+  transform: translate(0, -4px);
+}
+
+.vault-grid > .vault-card:last-child:hover .vault-tooltip,
+.vault-grid > .vault-card:last-child:focus-visible .vault-tooltip {
+  transform: translate(0, 0);
+}
+
+.vault-tip-head {
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.vault-tip-head.is-done {
+  color: #6ee7b7;
+}
+
+.vault-tip-body {
+  color: #e2e8f0;
+}
+
+.vault-tip-cond {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed #2e4234;
+  font-size: 10.5px;
+  color: #94a3b8;
 }
 
 .dossier-cta {

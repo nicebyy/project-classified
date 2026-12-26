@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { BADGES_BY_EPISODE, isBadgeUnlocked } from '../data/achievements'
 import { EPISODES } from '../data/episodes'
-import type { EndingTier, EpisodeAchievements, EpisodeMeta } from '../types'
+import type { EpisodeAchievements, EpisodeMeta } from '../types'
 import { retroAudio } from '../utils/audio'
 import { computeAchievementCounts, createEmptyAchievements } from '../utils/storage'
 
@@ -18,12 +19,6 @@ interface MainMenuProps {
   onQuit: () => void
 }
 
-const ENDING_CARDS: { tier: EndingTier; code: string; name: string; title: string }[] = [
-  { tier: 'normal', code: 'NORMAL', name: '보통 엔딩', title: '종결된 사건' },
-  { tier: 'true', code: 'TRUE', name: '트루 엔딩', title: '기록은 남는다' },
-  { tier: 'hidden', code: 'HIDDEN', name: '히든 엔딩', title: '제3예비망 응답' },
-]
-
 export const MainMenu: React.FC<MainMenuProps> = ({
   hasProgress,
   progressPct,
@@ -37,10 +32,27 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onOpenOptions,
   onQuit,
 }) => {
-  const [view, setView] = useState<'home' | 'episodes'>('home')
+  const [view, setView] = useState<'home' | 'episodes' | 'achievements'>('home')
   const [selectedEp, setSelectedEp] = useState<EpisodeMeta>(EPISODES[0])
-  const selectedAch = achievementsByEp[selectedEp.id] ?? createEmptyAchievements()
-  const achCounts = computeAchievementCounts(selectedAch)
+  const [vaultEpId, setVaultEpId] = useState<string>(EPISODES[0].id)
+
+  const playableEps = EPISODES.filter((e) => e.status === 'playable')
+  const totalAchDone = playableEps.reduce(
+    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).totalCount,
+    0
+  )
+  const totalAchMax = playableEps.reduce(
+    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).totalMax,
+    0
+  )
+
+  const vaultEp = EPISODES.find((e) => e.id === vaultEpId) ?? EPISODES[0]
+  const vaultAch = achievementsByEp[vaultEp.id] ?? createEmptyAchievements()
+  const vaultCounts = computeAchievementCounts(vaultAch)
+  const vaultBadges = BADGES_BY_EPISODE[vaultEp.id] ?? []
+  const endingBadges = vaultBadges.filter((b) => b.group === 'ending')
+  const masteryBadges = vaultBadges.filter((b) => b.group === 'mastery')
+  const vaultPct = vaultCounts.totalMax > 0 ? Math.round((vaultCounts.totalCount / vaultCounts.totalMax) * 100) : 0
 
   // Play atmospheric ambient BGM on Main Menu (auto-resumes on first user gesture if browser pauses audio)
   useEffect(() => {
@@ -121,6 +133,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </button>
             <button
               type="button"
+              className={`menu-nav-btn ${view === 'achievements' ? 'is-active' : ''}`}
+              onClick={() => {
+                retroAudio.playClick()
+                setView('achievements')
+              }}
+            >
+              <span>🏆 업적 보관함</span>
+              <small>{totalAchDone}/{totalAchMax}</small>
+            </button>
+            <button
+              type="button"
               className="menu-nav-btn"
               onClick={() => {
                 retroAudio.playClick()
@@ -159,7 +182,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         </aside>
 
-        {/* Right Showcase / Episode Selector (opens via 새로하기) */}
+        {/* Right Panel: Home Dossier / Episode Selector / Dedicated Achievements Vault */}
         <section className="menu-right">
           {view === 'home' ? (
             <div className="dossier-card">
@@ -180,50 +203,138 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <span>분량: {selectedEp.playtime}</span>
                 <span>오디오: 앰비언트 BGM · 4음 차임벨 · 모스 부호</span>
               </div>
-
-              {selectedEp.status === 'playable' && (
-                <div className="ach-panel">
-                  <div className="ach-panel-head">
-                    <span className="ach-panel-title">CASE ACHIEVEMENTS · 에피소드 업적 &amp; 엔딩 수집</span>
-                    <span className="ach-panel-counts">
-                      엔딩 <strong>{achCounts.endingsCount}/3</strong> · 업적 <strong>{achCounts.totalCount}/{achCounts.totalMax}</strong>
-                    </span>
-                  </div>
-
-                  <div className="ach-ending-row">
-                    {ENDING_CARDS.map((card) => {
-                      const unlocked = selectedAch.unlockedEndings.includes(card.tier)
-                      return (
-                        <div
-                          key={card.tier}
-                          className={`ach-ending-card ach-ending-card--${card.tier} ${unlocked ? 'is-unlocked' : 'is-locked'}`}
-                        >
-                          <div className="ach-ending-code">
-                            {card.code} · {unlocked ? '✓ 달성' : '미달성'}
-                          </div>
-                          <div className="ach-ending-name">{card.name}</div>
-                          <div className="ach-ending-title">{unlocked ? card.title : '???'}</div>
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  <div className="ach-bonus-grid">
-                    <div className={`ach-bonus-chip ${selectedAch.relationsComplete ? 'is-unlocked' : ''}`}>
-                      {selectedAch.relationsComplete ? '☑' : '☐'} 인물 관계도 7/7
-                    </div>
-                    <div className={`ach-bonus-chip ${selectedAch.ciphersUnlocked ? 'is-unlocked' : ''}`}>
-                      {selectedAch.ciphersUnlocked ? '☑' : '☐'} 0217 봉인 해제 (2/2)
-                    </div>
-                    <div className={`ach-bonus-chip ${selectedAch.allMorseDecoded ? 'is-unlocked' : ''}`}>
-                      {selectedAch.allMorseDecoded ? '☑' : '☐'} CW 모스 전량 해독
-                    </div>
-                    <div className={`ach-bonus-chip ${selectedAch.triangulationDone ? 'is-unlocked' : ''}`}>
-                      {selectedAch.triangulationDone ? '☑' : '☐'} 삼각측량 교차 (E-7)
-                    </div>
-                  </div>
+            </div>
+          ) : view === 'achievements' ? (
+            <div className="vault-wrap">
+              <div className="vault-head">
+                <div>
+                  <h2>엔딩 &amp; 업적 보관함</h2>
+                  <div className="vault-sub">미해금(???) 뱃지에 마우스를 올리면 획득 조건을 확인할 수 있습니다.</div>
                 </div>
-              )}
+                <button
+                  type="button"
+                  className="win98-btn"
+                  onClick={() => {
+                    retroAudio.playClick()
+                    setView('home')
+                  }}
+                >
+                  ← 돌아가기
+                </button>
+              </div>
+
+              <div className="vault-ep-tabs">
+                {EPISODES.map((ep) => {
+                  const locked = ep.status !== 'playable'
+                  const cnt = computeAchievementCounts(achievementsByEp[ep.id])
+                  return (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      disabled={locked}
+                      className={`vault-ep-tab ${vaultEp.id === ep.id ? 'is-active' : ''}`}
+                      onClick={() => {
+                        retroAudio.playClick()
+                        setVaultEpId(ep.id)
+                      }}
+                    >
+                      <span>{ep.code}</span>
+                      <small>{locked ? '준비 중' : `${cnt.totalCount}/${cnt.totalMax}`}</small>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="vault-summary">
+                <div className="vault-summary-stats">
+                  <span>엔딩 <strong>{vaultCounts.endingsCount}/{vaultCounts.endingsMax}</strong></span>
+                  <span>조사 뱃지 <strong>{vaultCounts.bonusCount}/{vaultCounts.bonusMax}</strong></span>
+                  <span>달성률 <strong>{vaultPct}%</strong></span>
+                </div>
+                <div className="vault-bar">
+                  <div className="vault-bar-fill" style={{ width: `${vaultPct}%` }} />
+                </div>
+              </div>
+
+              <div className="vault-section">
+                <div className="vault-section-title">ENDING MEDALS · 엔딩 칭호 &amp; 뱃지</div>
+                <div className="vault-grid vault-grid--endings">
+                  {endingBadges.map((badge) => {
+                    const unlocked = isBadgeUnlocked(badge, vaultAch)
+                    return (
+                      <div
+                        key={badge.id}
+                        tabIndex={0}
+                        className={`vault-card vault-card--ending vault-card--${badge.tier} ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                      >
+                        <div className="vault-medal-wrap">
+                          <img src={badge.image} alt={unlocked ? badge.title : '미해금 뱃지'} className="vault-medal-img" />
+                          {!unlocked && <span className="vault-lock-seal">🔒</span>}
+                        </div>
+                        <div className="vault-code">
+                          {badge.code} · {unlocked ? '✓ 해금' : '미달성'}
+                        </div>
+                        <div className="vault-label">{badge.label}</div>
+                        <div className="vault-title">{unlocked ? badge.title : '???'}</div>
+
+                        <div className="vault-tooltip vault-tooltip--down" role="tooltip">
+                          {unlocked ? (
+                            <>
+                              <div className="vault-tip-head is-done">✓ 해금 완료 · {badge.title}</div>
+                              <div className="vault-tip-body">{badge.unlockedDesc}</div>
+                              <div className="vault-tip-cond">조건: {badge.howToUnlock}</div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="vault-tip-head">🔒 해금 조건</div>
+                              <div className="vault-tip-body">{badge.howToUnlock}</div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="vault-section">
+                <div className="vault-section-title">INVESTIGATION BADGES · 조사 기록 뱃지</div>
+                <div className="vault-grid vault-grid--mastery">
+                  {masteryBadges.map((badge) => {
+                    const unlocked = isBadgeUnlocked(badge, vaultAch)
+                    return (
+                      <div
+                        key={badge.id}
+                        tabIndex={0}
+                        className={`vault-card vault-card--mastery ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                      >
+                        <div className="vault-medal-wrap vault-medal-wrap--sm">
+                          <img src={badge.image} alt={unlocked ? badge.title : '미해금 뱃지'} className="vault-medal-img" />
+                          {!unlocked && <span className="vault-lock-seal vault-lock-seal--sm">🔒</span>}
+                        </div>
+                        <div className="vault-code">{badge.code}</div>
+                        <div className="vault-label">{badge.label}</div>
+                        <div className="vault-title">{unlocked ? badge.title : '???'}</div>
+
+                        <div className="vault-tooltip vault-tooltip--up" role="tooltip">
+                          {unlocked ? (
+                            <>
+                              <div className="vault-tip-head is-done">✓ 해금 완료 · {badge.title}</div>
+                              <div className="vault-tip-body">{badge.unlockedDesc}</div>
+                              <div className="vault-tip-cond">조건: {badge.howToUnlock}</div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="vault-tip-head">🔒 해금 조건</div>
+                              <div className="vault-tip-body">{badge.howToUnlock}</div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
           ) : (
             <div className="ep-grid-wrap">
@@ -281,3 +392,4 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     </div>
   )
 }
+

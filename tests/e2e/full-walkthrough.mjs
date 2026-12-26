@@ -154,6 +154,14 @@ async function run() {
     assert.equal(await page.locator('.menu-nav-btn > span', { hasText: '에피소드 선택' }).count(), 0, '메인 메뉴에 별도 에피소드 선택 버튼이 없어야 함')
     await page.locator('.menu-bgm-btn').waitFor()
 
+    assert.equal(await page.locator('.ach-panel').count(), 0, '메인 화면 케이스 카드에는 업적 패널이 없어야 함')
+    await page.locator('.menu-nav-btn', { hasText: '업적 보관함' }).click()
+    await page.getByRole('heading', { name: '엔딩 & 업적 보관함' }).waitFor()
+    const hiddenCard = page.locator('.vault-card--hidden')
+    await hiddenCard.hover()
+    await hiddenCard.locator('.vault-tooltip', { hasText: 'CW 모스 부호 4건 전량 해독' }).waitFor()
+    await page.getByRole('button', { name: '← 돌아가기' }).click()
+
     await page.locator('.menu-nav-btn', { hasText: '환경 설정' }).click()
     await page.locator('.modal-window', { hasText: '환경 설정 (옵션)' }).waitFor()
     await page.getByRole('button', { name: '크게 (15px)' }).click()
