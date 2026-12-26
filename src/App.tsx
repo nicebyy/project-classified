@@ -65,7 +65,7 @@ const APP_META: Record<AppId, { label: string; icon: string; title: string }> = 
 }
 
 const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 114, y: 14, w: 580, h: 620 },
+  messenger: { id: 'messenger', title: APP_META.messenger.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 15, x: 118, y: 20, w: 490, h: 570 },
   wiki: { id: 'wiki', title: APP_META.wiki.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 240, y: 18, w: 760, h: 540 },
   community: { id: 'community', title: APP_META.community.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 12, x: 175, y: 20, w: 830, h: 555 },
   report: { id: 'report', title: APP_META.report.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 11, x: 220, y: 34, w: 760, h: 530 },

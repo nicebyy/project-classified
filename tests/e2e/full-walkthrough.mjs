@@ -194,10 +194,13 @@ async function run() {
     await page.locator('.win98-window', { hasText: '메모장' }).locator('.win98-ctrl-close').click()
     console.log('✓ Notepad scratchpad input & close OK')
 
-    // Open BuddyTalk 99 -> unlocks Wiki & Report
+    // Open BuddyTalk 99 -> unlocks Wiki & Report (pure chat UI without dashboard panels)
     await page.locator('.desktop-icon', { hasText: '버디톡 99' }).click()
     await page.locator('.msg-name', { hasText: '이수진 기자' }).waitFor()
-    await page.locator('.msg-next-goal', { hasText: 'STEP 1' }).waitFor()
+    assert.equal(await page.locator('.msg-next-goal').count(), 0, '지금 할 일 배너가 없어야 함')
+    assert.equal(await page.locator('.msg-route-box').count(), 0, '취재 동선 박스가 없어야 함')
+    assert.equal(await page.locator('.msg-checklist').count(), 0, '초기 조사 절차 체크리스트가 없어야 함')
+    assert.equal(await page.locator('.msg-actions .win98-btn').count(), 1, '하단 바에는 힌트 요청 버튼만 있어야 함')
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).waitFor()
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).waitFor()
 
@@ -214,16 +217,16 @@ async function run() {
     assert.ok(afterBox.width > beforeBox.width + 40, `창 가로 크기 조절 실패: ${beforeBox.width} -> ${afterBox.width}`)
     assert.ok(afterBox.height > beforeBox.height + 20, `창 세로 크기 조절 실패: ${beforeBox.height} -> ${afterBox.height}`)
 
-    // Test typewriter hint streaming
+    // Test typewriter hint streaming & conversational inline link
     await page.getByRole('button', { name: '? 현재 힌트 요청' }).click()
-    await page.waitForTimeout(180)
-    await page.locator('.msg-chat-log').click()
-    await page.waitForTimeout(60)
-    await page.locator('.msg-chat-log').click()
-    await page.waitForTimeout(60)
-    await page.locator('.msg-chat-log').click()
+    await page.waitForTimeout(160)
+    for (let i = 0; i < 6; i++) {
+      await page.locator('.msg-chat-log').click()
+      await page.waitForTimeout(40)
+    }
+    await page.locator('.msg-inline-link', { hasText: '운암 위키: 1143 kHz 사건' }).waitFor()
     await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
-    console.log('✓ BuddyTalk typewriter, next-goal banner & mouse window resize OK')
+    console.log('✓ Pure BuddyTalk chat UI, inline link, typewriter hints & mouse window resize OK')
 
     // 2. Wiki (Ch1): Verify progressive gating — only 4 starter articles visible initially!
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
