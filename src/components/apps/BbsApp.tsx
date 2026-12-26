@@ -57,7 +57,7 @@ export const BbsApp: React.FC<BbsAppProps> = ({
       setStatusMsg(`손상된 쪽지: 조사 보고서 제${p.unlockChapter}장 완료 시 복원됩니다.`)
       return
     }
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setBoard(p.board)
     setSelectedId(id)
     onSelectPost?.(id)
@@ -112,7 +112,7 @@ export const BbsApp: React.FC<BbsAppProps> = ({
               type="button"
               className={`bbs-tab ${effectiveBoard === b ? 'is-active' : ''}`}
               onClick={() => {
-                retroAudio.playClick()
+                retroAudio.playIeTick()
                 setBoard(b)
                 setSelectedId(null)
                 onSelectPost?.(null)
@@ -127,7 +127,7 @@ export const BbsApp: React.FC<BbsAppProps> = ({
             type="button"
             className="bbs-tab bbs-back-btn"
             onClick={() => {
-              retroAudio.playClick()
+              retroAudio.playIeTick()
               setSelectedId(null)
               onSelectPost?.(null)
             }}

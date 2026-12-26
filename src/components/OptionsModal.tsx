@@ -57,10 +57,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 <button
                   type="button"
                   className="win98-btn"
-                  onClick={() => retroAudio.playClick()}
+                  onClick={() => retroAudio.playIeTick()}
                   disabled={settings.muted || settings.masterVolume === 0}
                 >
-                  클릭
+                  IE 틱
                 </button>
                 <button
                   type="button"

@@ -340,7 +340,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <div className="ep-grid-wrap">
               <div className="ep-grid-head">
                 <h2>새로하기 — 에피소드 선택</h2>
-                <button type="button" className="win98-btn" onClick={() => setView('home')}>
+                <button type="button" className="win98-btn" onClick={() => { retroAudio.playClick(); setView('home') }}>
                   ← 돌아가기
                 </button>
               </div>

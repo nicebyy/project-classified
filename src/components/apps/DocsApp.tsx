@@ -58,7 +58,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
   const isLocked = doc.password !== undefined && !unlockedDocs.includes(doc.id)
 
   const handleSelect = (id: string) => {
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setSelectedId(id)
     onSelectDoc?.(id)
     setPwInput('')
@@ -91,7 +91,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
             type="button"
             className={`win98-btn docs-cat-btn ${effectiveCat === c ? 'is-pressed' : ''}`}
             onClick={() => {
-              retroAudio.playClick()
+              retroAudio.playIeTick()
               setCat(c)
             }}
           >
@@ -168,7 +168,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
             ) : (
               <>
                 {doc.image && (
-                  <figure className="evidence-figure evidence-figure--paper" onClick={() => { retroAudio.playClick(); setLightboxOpen(true) }}>
+                  <figure className="evidence-figure evidence-figure--paper" onClick={() => { retroAudio.playIeTick(); setLightboxOpen(true) }}>
                     <img src={doc.image} alt={doc.imageCaption || doc.title} className="evidence-img" />
                     <figcaption className="evidence-caption">
                       <span className="evidence-cap-text">📎 첨부 자료: {doc.imageCaption || doc.title}</span>

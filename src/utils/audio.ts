@@ -331,10 +331,22 @@ class RetroAudioEngine {
     this.tone(freq * 1.003, duration * 0.85, startOffset, 'triangle', gainLevel * 0.16, undefined, 0.01)
   }
 
-  /** Classic Windows 98 IE navigation "start.wav"-style crisp wooden click */
+  /** Classic Windows 98 crisp UI button click */
   public playClick() {
-    this.noiseTick(0.012, 2400, 1.8, 0.095, 0, 'bandpass')
-    this.tone(1820, 0.024, 0, 'triangle', 0.045, 760, 0.002)
+    this.noiseTick(0.008, 3100, 2.1, 0.16, 0, 'bandpass')
+    this.tone(1680, 0.02, 0, 'triangle', 0.085, 640, 0.0015)
+  }
+
+  /** Iconic Windows 98 / Internet Explorer 5 navigation "start.wav" crisp dry "틱!" */
+  public playIeTick() {
+    // 1. Razor-tight high-mid consonant snap ("ㅌ")
+    this.noiseTick(0.006, 3600, 2.4, 0.24, 0, 'bandpass')
+    // 2. Bright woody-metallic rim flick
+    this.tone(3100, 0.011, 0, 'sine', 0.095, 1380, 0.001)
+    // 3. Dry hollow body knock ("ㅣ→ㄱ")
+    this.tone(1480, 0.024, 0.002, 'triangle', 0.145, 520, 0.0015)
+    // 4. Tight muted wooden release tail (zero reverb)
+    this.noiseTick(0.014, 1550, 2.0, 0.055, 0.006, 'bandpass')
   }
 
   /** Soft ascending Win98 popup / folder open tick */

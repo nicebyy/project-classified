@@ -364,7 +364,7 @@ export default function App() {
         }
         return
       }
-      retroAudio.playClick()
+      retroAudio.playIeTick()
       if (ref.app === 'wiki' && ref.targetId) {
         navigateWiki(ref.targetId)
       } else if (ref.app === 'community' && ref.targetId) {

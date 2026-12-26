@@ -92,7 +92,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   }, [visibleAll, selectedTag, onlyHot, q, sortBy, userComments])
 
   const openPost = (id: string) => {
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setSelectedId(id)
     onSelectPost?.(id)
     onMarkRead?.(id)
@@ -101,14 +101,14 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   }
 
   const goList = () => {
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setSelectedId(null)
     onSelectPost?.(null)
     setLightboxOpen(false)
   }
 
   const resetAllFilters = () => {
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setSelectedTag('전체')
     setOnlyHot(false)
     setSearchInput('')
@@ -119,7 +119,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setSearchQuery(searchInput)
     setSelectedId(null)
     onSelectPost?.(null)
@@ -204,7 +204,6 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
               type="button"
               className={`comm-tag-btn ${selectedTag === t ? 'is-active' : ''}`}
               onClick={() => {
-                retroAudio.playClick()
                 setSelectedTag(t)
                 goList()
               }}
@@ -218,7 +217,6 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
             type="button"
             className={`comm-hot-btn ${onlyHot ? 'is-active' : ''}`}
             onClick={() => {
-              retroAudio.playClick()
               setOnlyHot((v) => !v)
               goList()
             }}
@@ -346,7 +344,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
                 <figure
                   className="evidence-figure"
                   onClick={() => {
-                    retroAudio.playClick()
+                    retroAudio.playIeTick()
                     setLightboxOpen(true)
                   }}
                 >
@@ -387,7 +385,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
                   type="button"
                   className={`comm-vote-btn ${upvotedIds.includes(selectedPost.id) ? 'is-voted' : ''}`}
                   onClick={() => {
-                    retroAudio.playClick()
+                    retroAudio.playIeTick()
                     onToggleUpvote?.(selectedPost.id)
                   }}
                 >

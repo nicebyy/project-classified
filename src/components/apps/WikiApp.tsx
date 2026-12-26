@@ -54,7 +54,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
   const diffUnlocked = currentChapter >= 6
 
   const go = (id: string) => {
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     setTabState({ articleId: id, tab: 'body' })
     setPwInput('')
     setPwError('')
@@ -67,7 +67,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
 
   const goBack = () => {
     if (histIdx <= 0) return
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     const nextIdx = histIdx - 1
     setHistIdx(nextIdx)
     setTabState({ articleId: history[nextIdx], tab: 'body' })
@@ -77,7 +77,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
 
   const goForward = () => {
     if (histIdx >= history.length - 1) return
-    retroAudio.playClick()
+    retroAudio.playIeTick()
     const nextIdx = histIdx + 1
     setHistIdx(nextIdx)
     setTabState({ articleId: history[nextIdx], tab: 'body' })
@@ -195,21 +195,21 @@ export const WikiApp: React.FC<WikiAppProps> = ({
             <button
               type="button"
               className={`wiki-tab ${tab === 'body' ? 'is-active' : ''}`}
-              onClick={() => setTab('body')}
+              onClick={() => { retroAudio.playIeTick(); setTab('body') }}
             >
               문서 본문
             </button>
             <button
               type="button"
               className={`wiki-tab ${tab === 'talk' ? 'is-active' : ''}`}
-              onClick={() => setTab('talk')}
+              onClick={() => { retroAudio.playIeTick(); setTab('talk') }}
             >
               토론 ({article.talk?.length ?? 0})
             </button>
             <button
               type="button"
               className={`wiki-tab ${tab === 'diff' ? 'is-active' : ''} ${diffUnlocked && article.diffMeta ? 'has-diff' : ''}`}
-              onClick={() => setTab('diff')}
+              onClick={() => { retroAudio.playIeTick(); setTab('diff') }}
             >
               변경 이력(Diff) {diffUnlocked && article.diffMeta ? '★' : ''}
             </button>
@@ -254,7 +254,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
             ) : tab === 'body' ? (
               <>
                 {article.image && (
-                  <figure className="evidence-figure" onClick={() => { retroAudio.playClick(); setLightboxOpen(true) }}>
+                  <figure className="evidence-figure" onClick={() => { retroAudio.playIeTick(); setLightboxOpen(true) }}>
                     <img src={article.image} alt={article.imageCaption || article.title} className="evidence-img" />
                     <figcaption className="evidence-caption">
                       <span className="evidence-cap-text">📷 {article.imageCaption || article.title}</span>
