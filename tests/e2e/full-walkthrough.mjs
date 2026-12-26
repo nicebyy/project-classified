@@ -325,16 +325,10 @@ async function run() {
     // Future chapters must be locked in Ch1
     await page.locator('.report-ch-btn.is-locked', { hasText: '🔒 제2장' }).waitFor()
 
-    // Test clickable chapter reference jump link to Docs resets category filter!
-    await page.locator('.chapter-ref-btn', { hasText: '문서함: 공식 조사 요약' }).click()
-    assert.equal(await page.locator('.docs-list-item').count(), 1, '점프 후 문서함 분류 필터가 자동으로 전체로 풀려야 함')
-    await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
-
-    // Test clickable chapter reference jump link to Wiki!
-    await page.locator('.chapter-ref-btn', { hasText: '위키: 시작 벨소리 비교표' }).click()
-    await page.locator('.wiki-article-title', { hasText: '시작 벨소리 비교표' }).waitFor()
-    console.log('✓ Report chapter jump links verified (Docs filter auto-reset + Wiki body reset)!')
-    await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
+    // Report must NOT spoon-feed objectives or clickable reference lists
+    assert.equal(await page.locator('.report-objective').count(), 0, '조사 보고서에 이번 장 목표 박스가 없어야 함')
+    assert.equal(await page.locator('.chapter-refs').count(), 0, '조사 보고서에 이번 장 볼 자료 박스가 없어야 함')
+    console.log('✓ Report UI cleaned: no objective or recommended refs spoon-feeding!')
 
     // Test wrong answer rejected first in Ch1
     await page.locator('.blank-slot', { hasText: '마을 이름' }).click()

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { CLUE_MAP, CLUES } from '../../data/clues'
 import { RELATION_SLOTS, REPORT_CHAPTERS } from '../../data/reports'
-import type { ClueCategory, ReportBlank, ReportRefLink } from '../../types'
+import type { ClueCategory, ReportBlank } from '../../types'
 import { retroAudio } from '../../utils/audio'
 
 interface ReportAppProps {
@@ -10,13 +10,11 @@ interface ReportAppProps {
   solvedBlanks: string[]
   solvedChapters: number[]
   currentChapter: number
-  unlockedApps?: string[]
   relationAnswers: Record<string, string>
   solvedRelations: string[]
   onUpdateDraft: (blankId: string, value: string) => void
   onVerifyChapter: (chapterId: number) => { newlySolved: number; completed: boolean }
   onUpdateRelation: (slotId: string, clueLabel: string) => boolean
-  onJumpRef: (ref: ReportRefLink) => void
   onTriggerEnding: () => void
 }
 
@@ -26,13 +24,11 @@ export const ReportApp: React.FC<ReportAppProps> = ({
   solvedBlanks,
   solvedChapters,
   currentChapter,
-  unlockedApps,
   relationAnswers,
   solvedRelations,
   onUpdateDraft,
   onVerifyChapter,
   onUpdateRelation,
-  onJumpRef,
   onTriggerEnding,
 }) => {
   const [mode, setMode] = useState<'chapters' | 'relations'>('chapters')
@@ -168,32 +164,6 @@ export const ReportApp: React.FC<ReportAppProps> = ({
                 </div>
                 {isChapterSolved && <div className="verified-stamp">검증완료</div>}
               </div>
-
-              <div className="report-objective">
-                <strong>이번 장 목표:</strong> {chapter.objective}
-              </div>
-
-              {chapter.recommendedRefs && chapter.recommendedRefs.length > 0 && (
-                <div className="chapter-refs">
-                  <div className="chapter-refs-label">📌 이번 장에서 볼 자료 (클릭 시 바로 이동):</div>
-                  <div className="chapter-refs-row">
-                    {chapter.recommendedRefs.map((ref, ri) => {
-                      const isAppLocked = unlockedApps ? !unlockedApps.includes(ref.app) : false
-                      return (
-                        <button
-                          key={ri}
-                          type="button"
-                          className={`win98-btn chapter-ref-btn ${isAppLocked ? 'is-locked' : ''}`}
-                          title={isAppLocked ? '이전 단계를 진행하면 열립니다' : `${ref.label} 바로 열기`}
-                          onClick={() => onJumpRef(ref)}
-                        >
-                          {isAppLocked ? `🔒 ${ref.label}` : `↗ ${ref.label}`}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
 
               <div className="report-paragraph">
                 {chapter.segments.map((seg, i) => {

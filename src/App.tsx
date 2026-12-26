@@ -996,13 +996,11 @@ export default function App() {
                 solvedBlanks={save.solvedBlanks}
                 solvedChapters={save.solvedChapters}
                 currentChapter={currentChapter}
-                unlockedApps={unlockedApps}
                 relationAnswers={save.relationAnswers}
                 solvedRelations={save.solvedRelations}
                 onUpdateDraft={updateDraft}
                 onVerifyChapter={verifyChapter}
                 onUpdateRelation={updateRelation}
-                onJumpRef={handleJumpRef}
                 onTriggerEnding={() => setShowEnding(true)}
               />
             </WindowFrame>
