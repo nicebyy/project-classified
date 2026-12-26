@@ -69,9 +69,22 @@ ipcMain.handle('win:set-size', (_ev, { width, height }) => {
   if (!mainWindow) return false
   if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false)
   if (mainWindow.isMaximized()) mainWindow.unmaximize()
-  mainWindow.setSize(Math.max(1024, Number(width) || 1280), Math.max(680, Number(height) || 820))
+  const { screen } = require('electron')
+  const disp = screen.getDisplayMatching(mainWindow.getBounds())
+  const maxW = Math.max(1024, disp.workAreaSize.width)
+  const maxH = Math.max(680, disp.workAreaSize.height)
+  const targetW = Math.min(maxW, Math.max(1024, Number(width) || 1280))
+  const targetH = Math.min(maxH, Math.max(680, Number(height) || 820))
+  mainWindow.setSize(targetW, targetH)
   mainWindow.center()
   return true
+})
+
+ipcMain.handle('win:set-zoom', (_ev, factor) => {
+  if (!mainWindow) return 1
+  const safe = Math.min(1.75, Math.max(0.85, Number(factor) || 1))
+  mainWindow.webContents.setZoomFactor(safe)
+  return safe
 })
 
 ipcMain.handle('app:quit', () => {

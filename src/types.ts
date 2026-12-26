@@ -286,7 +286,8 @@ export interface EpisodeMeta {
 
 export type DisplayMode = 'windowed' | 'fullscreen'
 export type CrtIntensity = 'low' | 'mid' | 'high'
-export type TextScale = 'normal' | 'large'
+export type TextScale = 'normal' | 'large' | 'xlarge' | 'xxlarge'
+export type UiScale = 100 | 115 | 125 | 150
 
 export interface GameSettings {
   muted: boolean
@@ -297,6 +298,7 @@ export interface GameSettings {
   crtEnabled: boolean
   crtIntensity: CrtIntensity
   textScale: TextScale
+  uiScale?: UiScale
 }
 
 export interface SaveSlotRecord {
@@ -335,6 +337,7 @@ export interface ElectronAPI {
   setFullscreen: (flag: boolean) => Promise<boolean>
   isFullscreen: () => Promise<boolean>
   setWindowSize: (width: number, height: number) => Promise<boolean>
+  setZoomFactor?: (factor: number) => Promise<number>
   quit: () => Promise<void>
 }
 

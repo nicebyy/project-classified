@@ -1,5 +1,5 @@
 import React from 'react'
-import type { CrtIntensity, DisplayMode, GameSettings, TextScale } from '../types'
+import type { CrtIntensity, DisplayMode, GameSettings, TextScale, UiScale } from '../types'
 import { retroAudio } from '../utils/audio'
 
 interface OptionsModalProps {
@@ -11,9 +11,20 @@ interface OptionsModalProps {
 }
 
 const SIZE_PRESETS: { label: string; w: number; h: number }[] = [
-  { label: '1280 × 820 (기본)', w: 1280, h: 820 },
-  { label: '1440 × 900', w: 1440, h: 900 },
-  { label: '1600 × 900 (와이드)', w: 1600, h: 900 },
+  { label: '1280×820', w: 1280, h: 820 },
+  { label: '1440×900', w: 1440, h: 900 },
+  { label: '1600×900', w: 1600, h: 900 },
+  { label: '1920×1080 FHD', w: 1920, h: 1080 },
+  { label: '2560×1440 QHD', w: 2560, h: 1440 },
+]
+
+const UI_SCALE_PRESETS: UiScale[] = [100, 115, 125, 150]
+
+const TEXT_SCALE_PRESETS: { id: TextScale; label: string }[] = [
+  { id: 'normal', label: '보통 (13px)' },
+  { id: 'large', label: '크게 (15px)' },
+  { id: 'xlarge', label: '아주 크게 (17px)' },
+  { id: 'xxlarge', label: '특대 (19px)' },
 ]
 
 export const OptionsModal: React.FC<OptionsModalProps> = ({
@@ -24,6 +35,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   onApplyDisplayMode,
 }) => {
   const isElectron = Boolean(window.electronAPI?.isElectron)
+  const uiScale = settings.uiScale ?? 100
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
@@ -159,6 +171,24 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 ))}
               </div>
             </div>
+            <div className="opt-row">
+              <span className="opt-label">화면 배율 (UI 확대)</span>
+              <div className="opt-btn-group">
+                {UI_SCALE_PRESETS.map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    className={`win98-btn ${uiScale === pct ? 'is-pressed' : ''}`}
+                    onClick={() => {
+                      retroAudio.playClick()
+                      onChange({ uiScale: pct })
+                    }}
+                  >
+                    {pct}%{pct === 125 ? ' (큰 모니터)' : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
           </fieldset>
 
           {/* Visual */}
@@ -193,17 +223,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             <div className="opt-row">
               <span className="opt-label">문서 글자 크기</span>
               <div className="opt-btn-group">
-                {(['normal', 'large'] as TextScale[]).map((sc) => (
+                {TEXT_SCALE_PRESETS.map((sc) => (
                   <button
-                    key={sc}
+                    key={sc.id}
                     type="button"
-                    className={`win98-btn ${settings.textScale === sc ? 'is-pressed' : ''}`}
+                    className={`win98-btn ${settings.textScale === sc.id ? 'is-pressed' : ''}`}
                     onClick={() => {
                       retroAudio.playClick()
-                      onChange({ textScale: sc })
+                      onChange({ textScale: sc.id })
                     }}
                   >
-                    {sc === 'normal' ? '보통 (13px)' : '크게 (15px)'}
+                    {sc.label}
                   </button>
                 ))}
               </div>

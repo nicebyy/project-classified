@@ -36,6 +36,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   crtEnabled: true,
   crtIntensity: 'mid',
   textScale: 'normal',
+  uiScale: 100,
 }
 
 export const ALL_APP_IDS: AppId[] = [

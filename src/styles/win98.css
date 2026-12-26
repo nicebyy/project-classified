@@ -2653,9 +2653,68 @@ textarea {
 
 html.text-large .rt-root,
 html.text-large .mail-body,
-html.text-large .report-paragraph {
+html.text-large .report-paragraph,
+html.text-large .msg-bubble-text,
+html.text-large .comm-post-body,
+html.text-large .comm-cmt-text,
+html.text-large .comm-title-inner,
+html.text-large .bbs-body,
+html.text-large .docs-body,
+html.text-large .docs-table,
+html.text-large .wiki-nav-item,
+html.text-large .wiki-talk-item,
+html.text-large .diff-line,
+html.text-large .notepad-textarea,
+html.text-large .buddy-noti-text {
   font-size: 15px;
+  line-height: 1.65;
 }
+
+html.text-xlarge .rt-root,
+html.text-xlarge .mail-body,
+html.text-xlarge .report-paragraph,
+html.text-xlarge .msg-bubble-text,
+html.text-xlarge .comm-post-body,
+html.text-xlarge .comm-cmt-text,
+html.text-xlarge .comm-title-inner,
+html.text-xlarge .bbs-body,
+html.text-xlarge .docs-body,
+html.text-xlarge .docs-table,
+html.text-xlarge .wiki-nav-item,
+html.text-xlarge .wiki-talk-item,
+html.text-xlarge .diff-line,
+html.text-xlarge .notepad-textarea,
+html.text-xlarge .buddy-noti-text {
+  font-size: 17px;
+  line-height: 1.68;
+}
+
+html.text-xxlarge .rt-root,
+html.text-xxlarge .mail-body,
+html.text-xxlarge .report-paragraph,
+html.text-xxlarge .msg-bubble-text,
+html.text-xxlarge .comm-post-body,
+html.text-xxlarge .comm-cmt-text,
+html.text-xxlarge .comm-title-inner,
+html.text-xxlarge .bbs-body,
+html.text-xxlarge .docs-body,
+html.text-xxlarge .docs-table,
+html.text-xxlarge .wiki-nav-item,
+html.text-xxlarge .wiki-talk-item,
+html.text-xxlarge .diff-line,
+html.text-xxlarge .notepad-textarea,
+html.text-xxlarge .buddy-noti-text {
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+html.text-large .wiki-article-title { font-size: 23px; }
+html.text-xlarge .wiki-article-title { font-size: 26px; }
+html.text-xxlarge .wiki-article-title { font-size: 29px; }
+
+html.text-large .blank-slot { font-size: 14px; }
+html.text-xlarge .blank-slot { font-size: 16px; }
+html.text-xxlarge .blank-slot { font-size: 18px; }
 
 /* ── Full Game Main Menu ── */
 .main-menu-screen {
@@ -3358,7 +3417,7 @@ html.text-large .report-paragraph {
 }
 
 .modal-window {
-  width: min(560px, 95vw);
+  width: min(640px, 95vw);
   max-height: 90vh;
 }
 

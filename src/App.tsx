@@ -192,10 +192,24 @@ export default function App() {
     retroAudio.setVolume(settings.masterVolume)
   }, [settings])
 
-  // Apply text scale class on root
+  // Apply 4-tier text scale class & UI zoom scale (native Electron zoom on desktop, CSS zoom in browser)
   useEffect(() => {
-    document.documentElement.classList.toggle('text-large', settings.textScale === 'large')
+    const root = document.documentElement
+    root.classList.remove('text-large', 'text-xlarge', 'text-xxlarge')
+    if (settings.textScale === 'large') root.classList.add('text-large')
+    else if (settings.textScale === 'xlarge') root.classList.add('text-xlarge')
+    else if (settings.textScale === 'xxlarge') root.classList.add('text-xxlarge')
   }, [settings.textScale])
+
+  useEffect(() => {
+    const factor = (settings.uiScale ?? 100) / 100
+    if (window.electronAPI?.setZoomFactor) {
+      document.documentElement.style.zoom = ''
+      window.electronAPI.setZoomFactor(factor).catch(() => {})
+    } else {
+      document.documentElement.style.zoom = factor === 1 ? '' : String(factor)
+    }
+  }, [settings.uiScale])
 
   const pushToast = useCallback((text: string) => {
     setToasts((prev) => {
