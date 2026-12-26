@@ -1,21 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTER_CLUE_IDS } from '../../data/clues'
 import { REPORT_CHAPTERS } from '../../data/reports'
-import type { AppId, ReportRefLink } from '../../types'
+import type { AppId } from '../../types'
 import { retroAudio } from '../../utils/audio'
 
 interface MessengerAppProps {
   collectedClues: string[]
   visitedApps: AppId[]
-  unlockedApps: AppId[]
-  draftAnswers: Record<string, string>
   solvedChapters: number[]
   visitedWiki?: string[]
   readDocs?: string[]
   readBbs?: string[]
   readCommunity?: string[]
-  onOpenApp: (id: AppId) => void
-  onJumpRef?: (ref: ReportRefLink) => void
 }
 
 interface ChatMessage {
@@ -26,8 +22,6 @@ interface ChatMessage {
   unlocked: boolean
   isHint?: boolean
   hintChapter?: number
-  actionRef?: ReportRefLink
-  actionLabel?: string
 }
 
 const CHAPTER_HINTS: Record<number, [string, string, string]> = {
@@ -68,18 +62,14 @@ const CHAR_DELAY_MS = 20
 export const MessengerApp: React.FC<MessengerAppProps> = ({
   collectedClues,
   visitedApps,
-  unlockedApps,
   solvedChapters,
   visitedWiki = [],
   readDocs = [],
   readBbs = [],
   readCommunity = [],
-  onOpenApp,
-  onJumpRef,
 }) => {
   const [hintMessages, setHintMessages] = useState<ChatMessage[]>([])
   const [charCountById, setCharCountById] = useState<Record<string, number>>({})
-  const [openedMediaTabs, setOpenedMediaTabs] = useState<string[]>([])
   const logRef = useRef<HTMLDivElement | null>(null)
 
   const extraClueCount = collectedClues.filter((id) => !STARTER_CLUE_IDS.includes(id)).length
@@ -106,15 +96,15 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
       kwon: visitedWiki.includes('person_kwon') || solvedChapters.includes(2),
     }
     const ch3Read = {
-      logs: openedMediaTabs.includes('logs') || readDocs.includes('doc_08') || solvedChapters.includes(3),
+      logs: readDocs.includes('doc_08') || solvedChapters.includes(3),
       doc08: readDocs.includes('doc_08') || solvedChapters.includes(3),
       doc02: readDocs.includes('doc_02') || solvedChapters.includes(3),
       doc07: readDocs.includes('doc_07') || solvedChapters.includes(3),
       cm09: readCommunity.includes('cm_09') || solvedChapters.includes(3),
     }
     const ch4Read = {
-      map: openedMediaTabs.includes('map') || openedMediaTabs.includes('morse') || readCommunity.includes('cm_12') || solvedChapters.includes(4),
-      morse: openedMediaTabs.includes('morse') || readCommunity.includes('cm_12') || solvedChapters.includes(4),
+      map: readCommunity.includes('cm_12') || solvedChapters.includes(4),
+      morse: readCommunity.includes('cm_12') || solvedChapters.includes(4),
       cm12: readCommunity.includes('cm_12') || solvedChapters.includes(4),
       doc09: readDocs.includes('doc_09') || solvedChapters.includes(4),
       park: visitedWiki.includes('person_park') || solvedChapters.includes(4),
@@ -161,8 +151,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '자료가 방대해서 한꺼번에 펼치면 흐름을 놓치기 쉽습니다. 먼저 [운암 위키]에서 ‘1143 kHz 사건’ 개요를 보시고, 본문 안의 노란색 단서를 하나만 클릭해 수집해 보시겠습니까? 메모가 필요하시면 바탕화면의 [메모장]에 자유롭게 적어두시면 됩니다.',
         unlocked: true,
-        actionRef: { app: 'wiki', label: '운암 위키: 1143 kHz 사건', targetId: 'incident_1143' },
-        actionLabel: '운암 위키: 1143 kHz 사건 열기 →',
       },
       // Step 1 -> deliver Community, BBS, Docs
       {
@@ -186,8 +174,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '먼저 ‘괴방송 직전에 울린 벨소리가 정말 북한 방송 것인가?’라는 질문부터 잡겠습니다. [위키: 시작 벨소리 비교표]를 열어 4음 차임벨의 출처를 비교해 보시겠습니까?',
         unlocked: step1Done && ch1Read.incident,
-        actionRef: { app: 'wiki', label: '위키: 시작 벨소리 비교표', targetId: 'chime_comparison' },
-        actionLabel: '위키: 시작 벨소리 비교표 →',
       },
       // Step 2 -> deliver Media
       {
@@ -219,8 +205,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '비교표를 확인하셨군요. 4음 차임벨이 1983년 ‘목련 사업’의 신호음과 겹칩니다. 다음으로 [운암 갤러리: 차임벨 분석글]과 댓글을 확인해 보십시오. 검색창에 "차임벨"이나 "기름띠"를 입력하셔도 바로 나옵니다.',
         unlocked: step1Done && ch1Read.chime,
-        actionRef: { app: 'community', label: '갤러리: 차임벨 분석글', targetId: 'cm_04' },
-        actionLabel: '갤러리: 차임벨 분석글 →',
       },
       {
         id: 'ch1_s3',
@@ -228,8 +212,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '동호인들 분석도 같은 곳을 가리키네요. 네 번째 순서로 [한울통신 #1~#2]에서 당시 직접 들었던 청취 기록과 방송 길이를 맞춰 보시겠습니다.',
         unlocked: step1Done && ch1Read.cm04,
-        actionRef: { app: 'bbs', label: '한울통신 #1~#2', targetId: 'bbs_01' },
-        actionLabel: '한울통신 #1~#2 →',
       },
       {
         id: 'ch1_s4',
@@ -237,8 +219,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '이제 제1장의 마지막 자료입니다. [문서함: 공식 조사 요약]을 열어 정부의 공식 해명과 실제 녹취가 어디서 어긋나는지 대조해 보십시오.',
         unlocked: step1Done && ch1Read.bbs01,
-        actionRef: { app: 'docs', label: '문서함: 공식 조사 요약', targetId: 'doc_01' },
-        actionLabel: '문서함: 공식 조사 요약 →',
       },
       {
         id: 'ch1_done',
@@ -246,8 +226,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제1장 자료 5건을 모두 짚어 보셨습니다. 이제 [조사 보고서] 제1장의 빈칸을 채우고 [이 장 검증하기]를 눌러 주십시오. 확인되면 바로 제2장 자료를 보내드리겠습니다.',
         unlocked: ch1Read.doc01 && !solvedChapters.includes(1),
-        actionRef: { app: 'report', label: '조사 보고서 제1장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Chapter 2 ──
@@ -264,8 +242,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제1장 검증이 깔끔하게 끝났습니다. 대남 난수 혼선 (북한 암호방송) 발표는 사실과 달랐습니다. 여기서 다음 의문이 이어집니다. 1983년 ‘목련 사업’의 신호가 왜 하필 9년 뒤 1992년 7월에 다시 움직였을까요? 제보 속 저수지 기름띠가 걸립니다. 새로 열린 [문서함: D-03 수질 검사표]부터 먼저 살펴보시겠습니까?',
         unlocked: solvedChapters.includes(1),
-        actionRef: { app: 'docs', label: '문서함: D-03 수질 검사표', targetId: 'doc_03' },
-        actionLabel: '문서함: D-03 수질 검사표 →',
       },
       {
         id: 'ch2_s1',
@@ -273,8 +249,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '저수지에서 검출된 기름 성분이 확인됐습니다. 두 번째 순서로 [문서함: D-05 발파 허가서]를 확인해 1992년 7월 초 누가 무리하게 산길 발파를 결재했는지 짚어 보겠습니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.doc03,
-        actionRef: { app: 'docs', label: '문서함: D-05 발파 허가서', targetId: 'doc_05' },
-        actionLabel: '문서함: D-05 발파 허가서 →',
       },
       {
         id: 'ch2_s2',
@@ -282,8 +256,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1992년 발파 정황이 보였습니다. 이제 세 번째 순서로 [문서함: D-06 정산서]를 열어 보십시오. 잠겨 있는 문서는 방송이 멈추는 정파 시각 4자리(0217)로 봉인이 풀립니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.doc05,
-        actionRef: { app: 'docs', label: '문서함: D-06 정산서', targetId: 'doc_06' },
-        actionLabel: '문서함: D-06 정산서 (0217) →',
       },
       {
         id: 'ch2_s3',
@@ -291,8 +263,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1983년 허위 철거의 정황이 잡혔군요. 네 번째로 [운암 갤러리: 저수지 기름띠]에서 발표보다 먼저 현장을 본 주민 증언을 확인해 보십시오. 검색창에 "발파"나 "D-06"을 입력해 보셔도 됩니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.doc06,
-        actionRef: { app: 'community', label: '갤러리: 저수지 기름띠', targetId: 'cm_06' },
-        actionLabel: '갤러리: 저수지 기름띠 →',
       },
       {
         id: 'ch2_s4',
@@ -300,8 +270,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '이제 제2장 마지막 자료입니다. [위키: 권오성] 문서를 열어 1983년 책임자가 9년 뒤까지 어떻게 개입했는지 연결해 보시겠습니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.cm06,
-        actionRef: { app: 'wiki', label: '위키: 권오성', targetId: 'person_kwon' },
-        actionLabel: '위키: 권오성 →',
       },
       {
         id: 'ch2_done',
@@ -309,8 +277,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제2장 자료를 모두 확인하셨습니다. [조사 보고서] 제2장 빈칸을 정리해 검증해 주십시오. 마치시면 다음 단서가 되는 전파 로그와 함께 제3장 자료를 보내드리겠습니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.kwon && !solvedChapters.includes(2),
-        actionRef: { app: 'report', label: '조사 보고서 제2장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Chapter 3 ──
@@ -327,8 +293,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1983년 허위 철거와 1992년 무허가 발파가 겹쳐 냉각제 PCB (독성 기름)가 흘러나왔군요. 그런데 단순 오염 사고라면 설명되지 않는 점이 하나 더 있습니다. 왜 매일 새벽 4자리 숫자가 20일 가까이 이어졌을까요? 먼저 [전파·자료실: 1143 kHz 로그]의 날짜별 흐름부터 살펴보시겠습니다.',
         unlocked: solvedChapters.includes(2),
-        actionRef: { app: 'media', label: '전파: 1143 kHz 로그', targetId: 'logs' },
-        actionLabel: '전파: 1143 kHz 로그 →',
       },
       {
         id: 'ch3_s1',
@@ -336,8 +300,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '숫자 변화를 보셨군요. 두 번째 순서로 [문서함: D-08 숫자 읽는 법]을 열어 그 4자리 숫자가 간첩 암호가 아니라 어떤 기준표인지 확인해 보십시오.',
         unlocked: solvedChapters.includes(2) && ch3Read.logs,
-        actionRef: { app: 'docs', label: '문서함: D-08 숫자 읽는 법', targetId: 'doc_08' },
-        actionLabel: '문서함: D-08 숫자 읽는 법 →',
       },
       {
         id: 'ch3_s2',
@@ -345,8 +307,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '자동 상태 계측 보고였군요. 이제 세 번째 순서로 [문서함: D-02 자동 연결]에서 정파 시각(02:17)마다 어떤 보조 전원이 지하 제어실과 이어지는지 보시겠습니다.',
         unlocked: solvedChapters.includes(2) && ch3Read.doc08,
-        actionRef: { app: 'docs', label: '문서함: D-02 자동 연결', targetId: 'doc_02' },
-        actionLabel: '문서함: D-02 자동 연결 →',
       },
       {
         id: 'ch3_s3',
@@ -354,8 +314,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '기계 연결 구조가 잡혔습니다. 네 번째로는 [문서함: D-07 장태식 편지]를 읽어, 그 숫자 뒤에 실제로 갇힌 사람이 있었는지 육필 기록으로 확인해 주십시오.',
         unlocked: solvedChapters.includes(2) && ch3Read.doc02,
-        actionRef: { app: 'docs', label: '문서함: D-07 장태식 편지', targetId: 'doc_07' },
-        actionLabel: '문서함: D-07 장태식 편지 →',
       },
       {
         id: 'ch3_s4',
@@ -363,8 +321,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '마지막 다섯 번째로 [운암 갤러리: 4자리 숫자 해독] 글과 댓글을 확인해 보십시오. 검색창에 "장태식"이나 "4자리"를 입력하셔도 바로 나옵니다.',
         unlocked: solvedChapters.includes(2) && ch3Read.doc07,
-        actionRef: { app: 'community', label: '갤러리: 4자리 숫자 해독', targetId: 'cm_09' },
-        actionLabel: '갤러리: 4자리 숫자 해독 →',
       },
       {
         id: 'ch3_done',
@@ -372,8 +328,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제3장 자료 확인이 끝났습니다. [조사 보고서] 제3장 빈칸을 정리해 검증해 주십시오. 완료되면 모스 분석기·삼각측량 지도·현장 사진 9장을 바로 열어드리겠습니다.',
         unlocked: solvedChapters.includes(2) && ch3Read.cm09 && !solvedChapters.includes(3),
-        actionRef: { app: 'report', label: '조사 보고서 제3장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Chapter 4 ──
@@ -390,8 +344,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '숫자는 암호가 아니라 지하 상태를 알리는 자동 보고였고, 장태식 씨가 안에서 생존 신호를 보내고 있었습니다. 그런데 로그 후반부에서 인원이 ‘01’ 이상으로 늘어납니다. 누가 더 들어갔는지 추적해야 합니다. 먼저 새로 열린 [전파·자료실: 삼각측량 지도]에서 세 지점을 모두 눌러 위치를 잡아 보시겠습니까?',
         unlocked: solvedChapters.includes(3),
-        actionRef: { app: 'media', label: '전파: 삼각측량 지도', targetId: 'map' },
-        actionLabel: '전파: 삼각측량 지도 →',
       },
       {
         id: 'ch4_s1',
@@ -399,8 +351,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '교차 위치를 확인하셨군요. 두 번째 순서로 [전파·자료실: CW 모스 분석기]를 열어 잡음 속 빠른 모스 신호가 누구의 손버릇인지 들어 보십시오.',
         unlocked: solvedChapters.includes(3) && ch4Read.map,
-        actionRef: { app: 'media', label: '전파: CW 모스 분석기', targetId: 'morse' },
-        actionLabel: '전파: CW 모스 분석기 →',
       },
       {
         id: 'ch4_s2',
@@ -408,8 +358,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '세 번째 순서로 [운암 갤러리: 박도현 실종 전 글]을 확인해 보십시오. 검색창에 "HL0-DHY"나 "E-7", "용접"으로 검색해 보셔도 좋습니다.',
         unlocked: solvedChapters.includes(3) && ch4Read.morse,
-        actionRef: { app: 'community', label: '갤러리: 박도현 실종 전 글', targetId: 'cm_12' },
-        actionLabel: '갤러리: 박도현 실종 전 글 →',
       },
       {
         id: 'ch4_s3',
@@ -417,8 +365,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '산에 오르기 직전 남긴 흔적이 보였습니다. 네 번째로 [문서함: D-09 용접 일지]에서 다음 날 숲속 입구에 무슨 일이 벌어졌는지 대조해 보십시오.',
         unlocked: solvedChapters.includes(3) && ch4Read.cm12,
-        actionRef: { app: 'docs', label: '문서함: D-09 용접 일지', targetId: 'doc_09' },
-        actionLabel: '문서함: D-09 용접 일지 →',
       },
       {
         id: 'ch4_s4',
@@ -426,8 +372,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '마지막 다섯 번째로 [위키: 박도현] 문서를 열어 실종 날짜와 동호회 별명, 장비 기록을 정리해 두겠습니다. 한울통신 [쪽지함]의 정해강 조사관 쪽지도 함께 보시면 좋습니다.',
         unlocked: solvedChapters.includes(3) && ch4Read.doc09,
-        actionRef: { app: 'wiki', label: '위키: 박도현', targetId: 'person_park' },
-        actionLabel: '위키: 박도현 →',
       },
       {
         id: 'ch4_done',
@@ -435,8 +379,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제4장 자료를 모두 살펴보셨습니다. [조사 보고서] 제4장을 검증해 주시면 위키 [지하 B3 구역]과 윤서연 기록을 바로 이어 보내드리겠습니다.',
         unlocked: solvedChapters.includes(3) && ch4Read.park && !solvedChapters.includes(4),
-        actionRef: { app: 'report', label: '조사 보고서 제4장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Chapter 5 ──
@@ -453,8 +395,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '박도현 씨가 E-7 칸의 상부 보수 수직구로 내려간 다음 날, 누군가 입구를 용접해 막아 버렸습니다. 이제 두 사람만 남았을 텐데 마지막 기록에는 숫자 ‘03’과 정체불명의 여성 목소리가 찍혀 있습니다. 먼저 새로 열린 [문서함: D-10 사망/이사 표]의 날짜 모순부터 확인해 보시겠습니까?',
         unlocked: solvedChapters.includes(4),
-        actionRef: { app: 'docs', label: '문서함: D-10 사망/이사 표', targetId: 'doc_10' },
-        actionLabel: '문서함: D-10 사망/이사 표 →',
       },
       {
         id: 'ch5_s1',
@@ -462,8 +402,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '사망 기록일과 전입신고 날짜가 정면으로 어긋나네요. 두 번째 순서로 [문서함: D-11 ROM-83A]를 열어 기존 녹음 칩에 들어 있는 음성과 비교해 보시겠습니다.',
         unlocked: solvedChapters.includes(4) && ch5Read.doc10,
-        actionRef: { app: 'docs', label: '문서함: D-11 ROM-83A', targetId: 'doc_11' },
-        actionLabel: '문서함: D-11 ROM-83A →',
       },
       {
         id: 'ch5_s2',
@@ -471,8 +409,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '녹음 칩 규격에도 없는 말이 섞여 있었습니다. 이제 세 번째 순서로 [문서함: D-13 윤서연 쪽지]를 읽어 그녀가 1983년에 무엇을 빼내려 했는지 확인하십시오.',
         unlocked: solvedChapters.includes(4) && ch5Read.doc11,
-        actionRef: { app: 'docs', label: '문서함: D-13 윤서연 쪽지', targetId: 'doc_13' },
-        actionLabel: '문서함: D-13 윤서연 쪽지 →',
       },
       {
         id: 'ch5_s3',
@@ -480,8 +416,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '네 번째 순서로 [운암 갤러리: 9초 음성·03 분석]을 확인해 보십시오. 검색창에 "윤서연"이나 "ROM-83A", "03"을 입력하셔도 됩니다.',
         unlocked: solvedChapters.includes(4) && ch5Read.doc13,
-        actionRef: { app: 'community', label: '갤러리: 9초 음성·03 분석', targetId: 'cm_16' },
-        actionLabel: '갤러리: 9초 음성·03 분석 →',
       },
       {
         id: 'ch5_s4',
@@ -489,8 +423,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '이제 제5장의 마지막 자료입니다. [위키: 지하 B3 구역]을 열어 마지막 모스 신호가 가리키는 방향을 확인해 주십시오.',
         unlocked: solvedChapters.includes(4) && ch5Read.cm16,
-        actionRef: { app: 'wiki', label: '위키: 지하 B3 구역', targetId: 'b3_record' },
-        actionLabel: '위키: 지하 B3 구역 →',
       },
       {
         id: 'ch5_done',
@@ -498,8 +430,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '제5장 자료 확인이 끝났습니다. [조사 보고서] 제5장을 검증하시면 마지막 제6장(1999년 12월 30일 새벽 기록)을 바로 열어드리겠습니다.',
         unlocked: solvedChapters.includes(4) && ch5Read.b3 && !solvedChapters.includes(5),
-        actionRef: { app: 'report', label: '조사 보고서 제5장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Chapter 6 ──
@@ -516,8 +446,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1983년에 사망 처리된 윤서연 씨가 나흘 뒤 이사 신고를 했고, 녹음 칩에 없는 말이 1992년 방송에 흘러나왔습니다. 이제 마지막 단계입니다. 박민수 씨가 남긴 위키 기록 자체가 12월 30일 새벽에 무단 삭제됐습니다. 먼저 [위키: 접속 및 수정 기록]에서 지역번호 변화를 확인해 보시겠습니까?',
         unlocked: solvedChapters.includes(5),
-        actionRef: { app: 'wiki', label: '위키: 접속 및 수정 기록', targetId: 'log_1999' },
-        actionLabel: '위키: 접속 및 수정 기록 →',
       },
       {
         id: 'ch6_s1',
@@ -525,8 +453,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '서울 영등포(02)에서만 접속하던 계정이 새벽에 강원 지역번호(033)로 찍혔습니다. 이제 열린 [위키: 대문 > 변경 이력(Diff)] 탭을 보신 뒤, [운암 갤러리: 새벽 위키 삭제 목격]도 확인해 보십시오. 검색어는 "033"이나 "2000년"이 좋습니다.',
         unlocked: solvedChapters.includes(5) && ch6Read.log99,
-        actionRef: { app: 'community', label: '갤러리: 새벽 위키 삭제 목격', targetId: 'cm_17' },
-        actionLabel: '갤러리: 새벽 위키 삭제 목격 →',
       },
       {
         id: 'ch6_s2',
@@ -534,8 +460,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '새벽 시간대 실시간 목격담까지 일치하네요. 다음은 [문서함: D-14 철거 공고]를 열어 2000년 1월 1일에 예정된 작업을 확인해 주십시오.',
         unlocked: solvedChapters.includes(5) && ch6Read.cm17,
-        actionRef: { app: 'docs', label: '문서함: D-14 철거 공고', targetId: 'doc_14' },
-        actionLabel: '문서함: D-14 철거 공고 →',
       },
       {
         id: 'ch6_s3',
@@ -543,8 +467,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '이제 정말 마지막 자료입니다. [한울통신 #8 마지막 9초]를 읽어 녹음 말미의 9초 음성과 예고 시각을 연결해 보시겠습니다.',
         unlocked: solvedChapters.includes(5) && ch6Read.doc14,
-        actionRef: { app: 'bbs', label: '한울통신 #8 마지막 9초', targetId: 'bbs_08' },
-        actionLabel: '한울통신 #8 마지막 9초 →',
       },
       {
         id: 'ch6_done',
@@ -552,8 +474,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1983년부터 1999년까지 모든 자료를 확인하셨습니다. [조사 보고서] 제6장 빈칸을 채우고 검증을 눌러 주십시오.',
         unlocked: solvedChapters.includes(5) && ch6Read.bbs08 && !solvedChapters.includes(6),
-        actionRef: { app: 'report', label: '조사 보고서 제6장' },
-        actionLabel: '조사 보고서 열기 →',
       },
 
       // ── Complete ──
@@ -563,11 +483,9 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         sender: 'sujin',
         text: '1983년부터 1999년까지 모든 고리를 끝까지 검증해 주셨습니다. 진심으로 수고 많으셨습니다. 원하시면 [인물 관계도]까지 마저 정리해 보시고, [조사 보고서] 상단의 [최종 보고서 전송]으로 이번 공동 취재를 마무리하시면 되겠습니다. 저는 편집국 데스크에 송고 준비를 해두겠습니다.',
         unlocked: solvedChapters.includes(6),
-        actionRef: { app: 'report', label: '최종 보고서 열기' },
-        actionLabel: '최종 보고서 열기 →',
       },
     ]
-  }, [step1Done, step2Done, step3Done, solvedChapters, visitedWiki, readDocs, readBbs, readCommunity, openedMediaTabs])
+  }, [step1Done, step2Done, step3Done, solvedChapters, visitedWiki, readDocs, readBbs, readCommunity])
 
   // Lazy-init completedIds so loading a mid-game save via 이어하기 doesn't re-type 20 old messages
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
@@ -619,18 +537,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   const skipTyping = () => {
     if (!typingId) return
     setCompletedIds((prev) => (prev.includes(typingId) ? prev : [...prev, typingId]))
-  }
-
-  const jumpTo = (ref: ReportRefLink) => {
-    if (ref.app === 'media' && ref.targetId) {
-      const targetTab = ref.targetId
-      setOpenedMediaTabs((prev) => (prev.includes(targetTab) ? prev : [...prev, targetTab]))
-    }
-    if (onJumpRef) {
-      onJumpRef(ref)
-    } else {
-      onOpenApp(ref.app)
-    }
   }
 
   const chapterHintCount = activeChapter
@@ -699,7 +605,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         {renderedMessages.map((m) => {
           const isTyping = m.id === typingId
           const displayText = isTyping ? m.text.slice(0, typingChars) : m.text
-          const canShowAction = !isTyping && m.actionRef && unlockedApps.includes(m.actionRef.app)
           return (
             <div key={m.id} className={`msg-bubble-row msg-bubble-row--${m.sender}`}>
               {m.sender === 'system' ? (
@@ -713,20 +618,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
                     {displayText}
                     {isTyping && <span className="typing-caret">▌</span>}
                   </div>
-                  {canShowAction && m.actionRef && (
-                    <div className="msg-bubble-action">
-                      <button
-                        type="button"
-                        className="msg-inline-link"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          jumpTo(m.actionRef!)
-                        }}
-                      >
-                        {m.actionLabel || `${m.actionRef.label} →`}
-                      </button>
-                    </div>
-                  )}
                 </div>
               )}
             </div>

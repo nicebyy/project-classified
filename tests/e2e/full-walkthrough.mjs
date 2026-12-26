@@ -234,9 +234,10 @@ async function run() {
       await page.locator('.msg-chat-log').click()
       await page.waitForTimeout(40)
     }
-    await page.locator('.msg-inline-link', { hasText: '운암 위키: 1143 kHz 사건' }).waitFor()
+    assert.equal(await page.locator('.msg-inline-link').count(), 0, '버디톡 말풍선 안에 직접 이동 링크가 없어야 함')
+    await page.locator('.msg-bubble-text', { hasText: '운암 위키' }).first().waitFor()
     await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
-    console.log('✓ Pure BuddyTalk chat UI, inline link, typewriter hints & mouse window resize OK')
+    console.log('✓ Pure BuddyTalk text-only chat UI, typewriter hints & mouse window resize OK')
 
     // 2. Wiki (Ch1): Verify progressive gating — only 4 starter articles visible initially!
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()

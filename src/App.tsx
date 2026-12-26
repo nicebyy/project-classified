@@ -26,7 +26,6 @@ import type {
   EpisodeAchievements,
   GameSave,
   GameSettings,
-  ReportRefLink,
   SaveSlotRecord,
   WindowState,
 } from './types'
@@ -409,36 +408,6 @@ export default function App() {
         : { ...prev, visitedWiki: [...prev.visitedWiki, id] }
     )
   }, [])
-
-  const handleJumpRef = useCallback(
-    (ref: ReportRefLink) => {
-      if (!unlockedApps.includes(ref.app)) {
-        retroAudio.playError()
-        if (ref.app === 'bbs' || ref.app === 'docs' || ref.app === 'community') {
-          pushToast('먼저 [운암 위키]에서 노란색 단서를 1개 클릭하면 [운암 갤러리]·[한울통신]·[문서함]이 열립니다.')
-        } else if (ref.app === 'media') {
-          pushToast('먼저 [운암 갤러리]·[한울통신]·[문서함] 중 하나를 열어보면 [전파·자료실]이 열립니다.')
-        } else {
-          pushToast('이전 조사 단계를 진행하면 전달되는 자료입니다.')
-        }
-        return
-      }
-      retroAudio.playIeTick()
-      if (ref.app === 'wiki' && ref.targetId) {
-        navigateWiki(ref.targetId)
-      } else if (ref.app === 'community' && ref.targetId) {
-        setFocusCommunityPostId(ref.targetId)
-      } else if (ref.app === 'docs' && ref.targetId) {
-        setFocusDocId(ref.targetId)
-      } else if (ref.app === 'bbs' && ref.targetId) {
-        setFocusPostId(ref.targetId)
-      } else if (ref.app === 'media' && ref.targetId) {
-        setMediaFocusTab(ref.targetId)
-      }
-      focusWindow(ref.app)
-    },
-    [focusWindow, navigateWiki, unlockedApps, pushToast]
-  )
 
   const syncAchievements = useCallback((nextSave: GameSave, newlySeenEnding?: EndingTier) => {
     const epId = nextSave.episodeId || 'ep01_ryeongha'
@@ -1040,15 +1009,11 @@ export default function App() {
               <MessengerApp
                 collectedClues={save.collectedClues}
                 visitedApps={save.visitedApps || []}
-                unlockedApps={unlockedApps}
-                draftAnswers={save.draftAnswers}
                 solvedChapters={save.solvedChapters}
                 visitedWiki={save.visitedWiki}
                 readDocs={save.readDocs}
                 readBbs={save.readBbs}
                 readCommunity={save.readCommunity || []}
-                onOpenApp={openApp}
-                onJumpRef={handleJumpRef}
               />
             </WindowFrame>
 
