@@ -191,9 +191,11 @@ async function run() {
     assert.equal(await page.locator('.desktop-icon', { hasText: '운암 위키' }).count(), 0, '초기에는 위키가 잠겨 있어야 함')
     assert.equal(await page.locator('.desktop-icon', { hasText: '메모장' }).count(), 1, '초기부터 메모장이 있어야 함')
 
-    // Wait for delayed BuddyTalk 99 notification ping
+    // Wait for delayed BuddyTalk 99 notification ping (desktop + tray + bottom-right popup)
     await page.locator('.desktop-icon.is-alert', { hasText: '버디톡 99' }).waitFor({ timeout: 3000 })
-    console.log('✓ Clean empty desktop + delayed BuddyTalk 99 notification ping OK')
+    await page.locator('.tray-msg-btn.is-alert').waitFor()
+    await page.locator('.buddy-noti', { hasText: '이수진 기자' }).waitFor()
+    console.log('✓ Clean empty desktop + BuddyTalk bottom popup, tray alert & notification ping OK')
 
     // Test Notepad scratchpad
     await page.locator('.desktop-icon', { hasText: '메모장' }).click()

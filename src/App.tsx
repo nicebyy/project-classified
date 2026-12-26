@@ -31,6 +31,7 @@ import type {
   WindowState,
 } from './types'
 import { retroAudio } from './utils/audio'
+import { getMessengerEvents } from './utils/messengerEvents'
 import {
   ALL_APP_IDS,
   buildChapterCheckpoint,
@@ -122,11 +123,39 @@ export default function App() {
   const topZRef = useRef(20)
   const toastIdRef = useRef(1)
 
+  const [seenMsgIds, setSeenMsgIds] = useState<string[]>(() => {
+    const initial = loadAutosave()
+    if (!initial || !(initial.visitedApps || []).includes('messenger')) return []
+    return getMessengerEvents(initial).map((e) => e.id)
+  })
+  const [buddyNoti, setBuddyNoti] = useState<{ id: string; preview: string } | null>(null)
+  const buddyNotiTimerRef = useRef<number | null>(null)
+  const notifiedMsgIdsRef = useRef<Set<string>>(new Set(seenMsgIds))
+
   const unlockedApps = useMemo(
     () => save.unlockedApps ?? ALL_APP_IDS,
     [save.unlockedApps]
   )
   const currentChapter = Math.min(REPORT_CHAPTERS.length, save.solvedChapters.length + 1)
+
+  const messengerEvents = useMemo(() => getMessengerEvents(save), [save])
+  const unreadMessengerEvents = useMemo(
+    () => messengerEvents.filter((e) => !seenMsgIds.includes(e.id)),
+    [messengerEvents, seenMsgIds]
+  )
+  const isMessengerFocused =
+    windows.messenger.isOpen && !windows.messenger.isMinimized && activeApp === 'messenger'
+  const messengerUnreadCount = isMessengerFocused ? 0 : unreadMessengerEvents.length
+
+  const showBuddyPopup = useCallback((id: string, preview: string) => {
+    setBuddyNoti({ id, preview })
+    if (buddyNotiTimerRef.current !== null) {
+      window.clearTimeout(buddyNotiTimerRef.current)
+    }
+    buddyNotiTimerRef.current = window.setTimeout(() => {
+      setBuddyNoti((curr) => (curr?.id === id ? null : curr))
+    }, 6800)
+  }, [])
 
   // Global ESC key: close top-most modal or toggle centered Pause Menu in-game
   useEffect(() => {
@@ -180,17 +209,41 @@ export default function App() {
     })
   }, [])
 
-  // Calm empty desktop first -> 850ms later, BuddyTalk 99 rings to start the game!
+  // Calm empty desktop first -> 850ms later, BuddyTalk 99 rings + bottom popup slides up!
   useEffect(() => {
     if (screen !== 'playing') return
     if ((save.visitedApps || []).includes('messenger')) return
     const timer = window.setTimeout(() => {
+      if (notifiedMsgIdsRef.current.has('intro')) return
+      notifiedMsgIdsRef.current.add('intro')
       retroAudio.playNewMail()
       setMessengerPinged(true)
-      pushToast('💬 버디톡 99: 이수진 기자(sujin_92)님이 메시지를 보냈습니다.')
+      showBuddyPopup(
+        'intro',
+        '안녕하십니까. 이수진 기자입니다. 먼저 [운암 위키]부터 함께 확인해 보시겠습니까?'
+      )
     }, 850)
     return () => window.clearTimeout(timer)
-  }, [screen, save.visitedApps, pushToast])
+  }, [screen, save.visitedApps, showBuddyPopup])
+
+  // Notify player via bottom-right popup, tray icon, and taskbar blink whenever a new BuddyTalk message arrives
+  useEffect(() => {
+    if (screen !== 'playing') return
+    if (!(save.visitedApps || []).includes('messenger')) return
+    if (isMessengerFocused) return
+    const fresh = messengerEvents.filter(
+      (e) => e.id !== 'intro' && !notifiedMsgIdsRef.current.has(e.id) && !seenMsgIds.includes(e.id)
+    )
+    if (fresh.length === 0) return
+    fresh.forEach((e) => notifiedMsgIdsRef.current.add(e.id))
+    const latest = fresh[fresh.length - 1]
+    const timer = window.setTimeout(() => {
+      retroAudio.playNewMail()
+      setMessengerPinged(true)
+      showBuddyPopup(latest.id, latest.preview)
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [screen, save.visitedApps, isMessengerFocused, messengerEvents, seenMsgIds, showBuddyPopup])
 
   const updateSettings = useCallback((patch: Partial<GameSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }))
@@ -239,7 +292,13 @@ export default function App() {
     (id: AppId) => {
       topZRef.current += 1
       const z = topZRef.current
-      if (id === 'messenger') setMessengerPinged(false)
+      if (id === 'messenger') {
+        setMessengerPinged(false)
+        setBuddyNoti(null)
+        const ids = messengerEvents.map((e) => e.id)
+        setSeenMsgIds((prev) => Array.from(new Set([...prev, ...ids])))
+        ids.forEach((mid) => notifiedMsgIdsRef.current.add(mid))
+      }
       setWindows((prev) => ({
         ...prev,
         [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: z },
@@ -269,7 +328,7 @@ export default function App() {
       setActiveApp(id)
       setStartOpen(false)
     },
-    [pushToast]
+    [pushToast, messengerEvents]
   )
 
   const openApp = useCallback(
@@ -546,6 +605,9 @@ export default function App() {
     setMediaFocusTab(null)
     setActiveApp('messenger')
     setMessengerPinged(false)
+    setSeenMsgIds([])
+    notifiedMsgIdsRef.current.clear()
+    setBuddyNoti(null)
     setShowEnding(false)
     setStartOpen(false)
     setScreen('intro')
@@ -668,7 +730,7 @@ export default function App() {
           <div className="desktop" onMouseDown={() => setStartOpen(false)}>
             <div className="desktop-icons">
               {unlockedApps.map((id) => {
-                const isMsgAlert = id === 'messenger' && messengerPinged
+                const isMsgAlert = id === 'messenger' && (messengerPinged || messengerUnreadCount > 0)
                 return (
                   <button
                     key={id}
@@ -682,8 +744,8 @@ export default function App() {
                       {id === 'mail' && unreadMailCount > 0 && (
                         <span className="desktop-badge">{unreadMailCount}</span>
                       )}
-                      {id === 'messenger' && (isMsgAlert || !save.solvedChapters.includes(1)) && (
-                        <span className="desktop-badge">{isMsgAlert ? '1' : 'N'}</span>
+                      {id === 'messenger' && isMsgAlert && (
+                        <span className="desktop-badge">{messengerUnreadCount > 0 ? messengerUnreadCount : '1'}</span>
                       )}
                       {id === 'report' && save.solvedChapters.length === 6 && (
                         <span className="desktop-badge">!</span>
@@ -1039,25 +1101,44 @@ export default function App() {
               <span>🪟</span> 시작
             </button>
             <div className="taskbar-windows">
-              {openWindowsList.map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  className={`win98-btn taskbar-win-btn ${activeApp === w.id && !w.isMinimized ? 'is-pressed' : ''}`}
-                  onClick={() => {
-                    retroAudio.playClick()
-                    if (activeApp === w.id && !w.isMinimized) {
-                      minimizeWindow(w.id)
-                    } else {
-                      focusWindow(w.id)
-                    }
-                  }}
-                >
-                  {APP_META[w.id].icon} {APP_META[w.id].label}
-                </button>
-              ))}
+              {openWindowsList.map((w) => {
+                const isAlert = w.id === 'messenger' && messengerUnreadCount > 0
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    className={`win98-btn taskbar-win-btn ${activeApp === w.id && !w.isMinimized ? 'is-pressed' : ''} ${isAlert ? 'is-alert' : ''}`}
+                    onClick={() => {
+                      retroAudio.playClick()
+                      if (activeApp === w.id && !w.isMinimized) {
+                        minimizeWindow(w.id)
+                      } else {
+                        focusWindow(w.id)
+                      }
+                    }}
+                  >
+                    {APP_META[w.id].icon} {APP_META[w.id].label}
+                    {isAlert && <span className="taskbar-win-badge">{messengerUnreadCount}</span>}
+                  </button>
+                )
+              })}
             </div>
             <div className="taskbar-tray">
+              <button
+                type="button"
+                className={`tray-msg-btn ${messengerUnreadCount > 0 || messengerPinged ? 'is-alert' : ''}`}
+                onClick={() => openApp('messenger')}
+                title={
+                  messengerUnreadCount > 0
+                    ? `버디톡 99 — 새 메시지 ${messengerUnreadCount}건`
+                    : '버디톡 99 열기'
+                }
+              >
+                💬
+                {messengerUnreadCount > 0 && (
+                  <span className="tray-msg-count">{messengerUnreadCount}</span>
+                )}
+              </button>
               <button
                 type="button"
                 className="tray-btn"
@@ -1071,6 +1152,40 @@ export default function App() {
               </span>
             </div>
           </div>
+
+          {/* Classic 1999 BuddyTalk Bottom-Right Notification Popup */}
+          {buddyNoti && screen === 'playing' && (
+            <div className="buddy-noti" role="status" aria-live="polite">
+              <div className="buddy-noti-bar">
+                <span>💬 버디톡 99 — 새 메시지</span>
+                <button
+                  type="button"
+                  className="buddy-noti-close"
+                  aria-label="알림 닫기"
+                  onClick={() => setBuddyNoti(null)}
+                >
+                  ×
+                </button>
+              </div>
+              <button
+                type="button"
+                className="buddy-noti-body"
+                onClick={() => {
+                  retroAudio.playWindowOpen()
+                  focusWindow('messenger')
+                }}
+              >
+                <div className="buddy-noti-avatar">이</div>
+                <div className="buddy-noti-content">
+                  <div className="buddy-noti-sender">
+                    이수진 기자 <span>(sujin_92)</span>
+                  </div>
+                  <div className="buddy-noti-text">{buddyNoti.preview}</div>
+                  <div className="buddy-noti-cta">클릭하여 대화창 열기 →</div>
+                </div>
+              </button>
+            </div>
+          )}
 
           {/* Ending Overlay */}
           {showEnding && (
