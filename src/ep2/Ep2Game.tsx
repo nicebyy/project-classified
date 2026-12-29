@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArtifactInspectModal } from '../components/ArtifactInspectModal'
 import { BagDrawer } from '../components/BagDrawer'
+import { BagIcon, LockSmallIcon, MenuLinesIcon, VolumeOffIcon, VolumeOnIcon } from '../components/icons/EscapeIcons'
 import { retroAudio } from '../utils/audio'
+import { getItemVisual } from '../utils/itemAssets'
 import { Ep2LaptopOS } from './components/Ep2LaptopOS'
 import { MapOverlayPuzzle } from './components/MapOverlayPuzzle'
 import { RelicBoxOverlay } from './components/RelicBoxOverlay'
@@ -637,14 +640,14 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
             className={save.currentRoom === 'office' ? 'is-active' : ''}
             onClick={() => moveToRoom('office', 'wood')}
           >
-            🏠 임시 조사실
+            임시 조사실
           </button>
           <button
             type="button"
             className={save.currentRoom === 'storage' ? 'is-active' : ''}
             onClick={() => moveToRoom('storage', 'wood')}
           >
-            🧰 현장 창고
+            현장 창고
           </button>
           <button
             type="button"
@@ -652,7 +655,7 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
             disabled={!save.flags.surveyPadlockUnlocked && save.currentRoom !== 'survey'}
             onClick={() => moveToRoom('survey', 'iron')}
           >
-            🏚 폐 측량 막사 {!save.flags.surveyPadlockUnlocked && '🔒'}
+            폐 측량 막사 {!save.flags.surveyPadlockUnlocked && <LockSmallIcon size={11} />}
           </button>
           <button
             type="button"
@@ -660,7 +663,7 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
             disabled={!save.flags.chamberUnlocked && save.currentRoom !== 'chamber'}
             onClick={() => moveToRoom('chamber', 'stone')}
           >
-            ⛩ 13번 석실 {!save.flags.chamberUnlocked && '🔒'}
+            13번 석실 {!save.flags.chamberUnlocked && <LockSmallIcon size={11} />}
           </button>
         </nav>
         <div className="ep2-top-actions">
@@ -671,7 +674,13 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
               onClick={() => setEquippedItem(null)}
               title="클릭하여 장착 해제"
             >
-              {equippedDef.icon} {equippedDef.name} ✕
+              <img
+                src={getItemVisual(equippedDef.id).src}
+                alt={equippedDef.name}
+                className="ep-top-thumb"
+                style={{ filter: getItemVisual(equippedDef.id).filter }}
+              />
+              {equippedDef.name}
             </button>
           )}
           <button
@@ -683,13 +692,13 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
             }}
             aria-label="가방 열기"
           >
-            🎒 가방 <span>{save.inventory.length}</span>
+            <BagIcon size={15} /> 가방 <span>{save.inventory.length}</span>
           </button>
           <button type="button" className="ep2-icon-btn" onClick={onToggleMute} title="음소거">
-            {muted ? '🔇' : '🔊'}
+            {muted ? <VolumeOffIcon size={15} /> : <VolumeOnIcon size={15} />}
           </button>
           <button type="button" className="ep2-icon-btn" onClick={() => setShowPause(true)} title="메뉴 (ESC)">
-            ☰
+            <MenuLinesIcon size={15} />
           </button>
         </div>
       </header>
@@ -807,14 +816,18 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
         <BagDrawer
           title="현장 가방 (소지품)"
           equippedName={equippedDef?.name}
-          items={save.inventory.map((id) => ({
-            id,
-            name: EP2_ITEMS[id].name,
-            icon: EP2_ITEMS[id].icon,
-            shortDesc: EP2_ITEMS[id].shortDesc,
-            equipped: equippedItem === id,
-            badge: EP2_ITEMS[id].combinableWith ? '조합 가능' : undefined,
-          }))}
+          items={save.inventory.map((id) => {
+            const vis = getItemVisual(id)
+            return {
+              id,
+              name: EP2_ITEMS[id].name,
+              image: vis.src,
+              imageFilter: vis.filter,
+              shortDesc: EP2_ITEMS[id].shortDesc,
+              equipped: equippedItem === id,
+              badge: EP2_ITEMS[id].combinableWith ? '조합 가능' : undefined,
+            }
+          })}
           onSelect={(id) => {
             const itemId = id as Ep2ItemId
             const itemDef = EP2_ITEMS[itemId]
@@ -1068,33 +1081,27 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
         </div>
       )}
 
-      {/* Inventory Item Inspect Modal */}
+      {/* Interactive 3D Artifact Inspect Modal */}
       {inspectItem && (
-        <div className="ep2-modal-backdrop" onClick={() => setInspectItem(null)}>
-          <div className="ep2-inspect-card" onClick={(e) => e.stopPropagation()}>
-            <div className="ep2-inspect-icon">{EP2_ITEMS[inspectItem].icon}</div>
-            <h3>{EP2_ITEMS[inspectItem].inspectTitle}</h3>
-            <p>{EP2_ITEMS[inspectItem].inspectBody}</p>
-            {EP2_ITEMS[inspectItem].inspectDetail && (
-              <div className="ep2-inspect-detail">{EP2_ITEMS[inspectItem].inspectDetail}</div>
-            )}
-            <div className="ep2-code-actions">
-              {inspectItem === 'ledger_1938' && (
-                <button
-                  type="button"
-                  className="ep2-primary-btn"
-                  onClick={() => {
+        <ArtifactInspectModal
+          title={EP2_ITEMS[inspectItem].inspectTitle}
+          image={getItemVisual(inspectItem).src}
+          imageFilter={getItemVisual(inspectItem).filter}
+          body={EP2_ITEMS[inspectItem].inspectBody}
+          detail={EP2_ITEMS[inspectItem].inspectDetail}
+          primaryAction={
+            inspectItem === 'ledger_1938'
+              ? {
+                  label: 'UV 손전등으로 감식하기',
+                  onClick: () => {
                     setInspectItem(null)
                     setOverlay('uv_ledger')
-                  }}
-                >
-                  🟣 UV 손전등으로 감식하기
-                </button>
-              )}
-              <button type="button" className="win98-btn" onClick={() => setInspectItem(null)}>닫기</button>
-            </div>
-          </div>
-        </div>
+                  },
+                }
+              : undefined
+          }
+          onClose={() => setInspectItem(null)}
+        />
       )}
 
       {/* Centered ESC Pause Menu */}

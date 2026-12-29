@@ -2037,3 +2037,149 @@
   position: relative;
   flex-shrink: 0;
 }
+
+/* ──────────────────────────────────────────────────────────
+   Photorealistic Item Cards, 3D Artifact Viewer & Monoline Icons
+   ────────────────────────────────────────────────────────── */
+
+.bag-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bag-slot-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bag-slot-card:hover .bag-slot-photo {
+  transform: scale(1.06);
+}
+
+.bag-slot-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.bag-slot-card {
+  transition: transform 0.16s ease-out, border-color 0.16s ease, box-shadow 0.16s ease;
+  transform-style: preserve-3d;
+}
+
+.bag-slot-art {
+  height: 112px;
+  overflow: hidden;
+}
+
+.ep-top-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+}
+
+.ep2-bag-btn,
+.ep3-manual-btn,
+.ep2-icon-btn,
+.ep2-equipped-pill,
+.bag-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Interactive 3D Artifact Examination Modal */
+.artifact-inspect-modal {
+  width: min(500px, 94vw);
+  background: #12141a;
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  border-radius: 8px;
+  padding: 20px 22px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+  animation: ep2CardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.artifact-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.artifact-modal-head h3 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  color: #f8fafc;
+}
+
+.artifact-stage-3d {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 310px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  cursor: grab;
+}
+
+.artifact-card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 310px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.8);
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.artifact-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.artifact-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.artifact-desc-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: #e5e7eb;
+}
+
+.artifact-detail-tag {
+  margin-top: 10px;
+  padding: 6px 10px;
+  background: #231d14;
+  border: 1px solid rgba(217, 119, 6, 0.65);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.artifact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

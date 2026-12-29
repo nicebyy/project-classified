@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArtifactInspectModal } from '../components/ArtifactInspectModal'
 import { BagDrawer } from '../components/BagDrawer'
+import { BagIcon, BookIcon, LockSmallIcon, MenuLinesIcon, VolumeOffIcon, VolumeOnIcon } from '../components/icons/EscapeIcons'
 import { retroAudio } from '../utils/audio'
+import { getItemVisual } from '../utils/itemAssets'
 import { Ep3LaptopOS } from './components/Ep3LaptopOS'
 import { ExorcismRitualOverlay } from './components/ExorcismRitualOverlay'
 import { ManualBookModal } from './components/ManualBookModal'
@@ -94,6 +97,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
   const [introIdx, setIntroIdx] = useState(0)
   const [overlay, setOverlay] = useState<Ep3OverlayMode>('none')
   const [showBag, setShowBag] = useState(false)
+  const [inspectItem, setInspectItem] = useState<string | null>(null)
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number } | null>(null)
   const [zoomInspect, setZoomInspect] = useState<{ title: string; caption: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -575,16 +579,16 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
         </div>
 
         <nav className="ep2-room-nav">
-          <button type="button" className={save.currentRoom === 'shrine' ? 'is-active' : ''} onClick={() => moveToRoom('shrine')}>⛩ 산신각</button>
-          <button type="button" className={save.currentRoom === 'hideout' ? 'is-active' : ''} onClick={() => moveToRoom('hideout')}>🏚 은신처</button>
-          <button type="button" className={save.currentRoom === 'vestibule' ? 'is-active' : ''} onClick={() => moveToRoom('vestibule')}>🕯 굴혈 전실</button>
+          <button type="button" className={save.currentRoom === 'shrine' ? 'is-active' : ''} onClick={() => moveToRoom('shrine')}>산신각</button>
+          <button type="button" className={save.currentRoom === 'hideout' ? 'is-active' : ''} onClick={() => moveToRoom('hideout')}>은신처</button>
+          <button type="button" className={save.currentRoom === 'vestibule' ? 'is-active' : ''} onClick={() => moveToRoom('vestibule')}>굴혈 전실</button>
           <button
             type="button"
             className={save.currentRoom === 'sanctum' ? 'is-active' : ''}
             disabled={!save.flags.sanctumUnlocked && save.currentRoom !== 'sanctum'}
             onClick={() => moveToRoom('sanctum')}
           >
-            🔔 제령 석실 {!save.flags.sanctumUnlocked && '🔒'}
+            제령 석실 {!save.flags.sanctumUnlocked && <LockSmallIcon size={11} />}
           </button>
         </nav>
 
@@ -593,7 +597,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
             귀기 <strong>{save.impurity}%</strong>
           </div>
           <button type="button" className="ep3-manual-btn" onClick={() => { ep3Audio.playPageFlip(); setOverlay('manual') }}>
-            📖 편람
+            <BookIcon size={14} /> 편람
           </button>
           <button
             type="button"
@@ -604,10 +608,10 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
             }}
             aria-label="가방 열기"
           >
-            🎒 가방 <span>{save.inventory.length}</span>
+            <BagIcon size={14} /> 가방 <span>{save.inventory.length}</span>
           </button>
-          <button type="button" className="ep2-icon-btn" onClick={onToggleMute}>{muted ? '🔇' : '🔊'}</button>
-          <button type="button" className="ep2-icon-btn" onClick={() => setShowPause(true)}>☰</button>
+          <button type="button" className="ep2-icon-btn" onClick={onToggleMute}>{muted ? <VolumeOffIcon size={15} /> : <VolumeOnIcon size={15} />}</button>
+          <button type="button" className="ep2-icon-btn" onClick={() => setShowPause(true)}><MenuLinesIcon size={15} /></button>
         </div>
       </header>
 
@@ -708,15 +712,19 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
           items={save.inventory
             .map((id) => EP3_ITEMS[id])
             .filter(Boolean)
-            .map((item) => ({
-              id: item.id,
-              name: item.name,
-              icon: item.icon,
-              shortDesc: item.shortDesc,
-              badge: item.isManual ? '책자 열기' : undefined,
-            }))}
+            .map((item) => {
+              const vis = getItemVisual(item.id)
+              return {
+                id: item.id,
+                name: item.name,
+                image: vis.src,
+                imageFilter: vis.filter,
+                shortDesc: item.shortDesc,
+                badge: item.isManual ? '책자 열기' : undefined,
+              }
+            })}
           extraAction={{
-            label: '📖 제례 편람 열기',
+            label: '편람 열기',
             onClick: () => {
               ep3Audio.playPageFlip()
               setShowBag(false)
@@ -731,10 +739,38 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
               setShowBag(false)
               setOverlay('manual')
             } else {
-              showNotice(`${item.icon} ${item.name} — ${item.inspectBody}`)
+              setShowBag(false)
+              setInspectItem(id)
             }
           }}
+          onInspect={(id) => {
+            retroAudio.playClick()
+            setShowBag(false)
+            setInspectItem(id)
+          }}
           onClose={() => setShowBag(false)}
+        />
+      )}
+
+      {inspectItem && EP3_ITEMS[inspectItem] && (
+        <ArtifactInspectModal
+          title={EP3_ITEMS[inspectItem].inspectTitle}
+          image={getItemVisual(inspectItem).src}
+          imageFilter={getItemVisual(inspectItem).filter}
+          body={EP3_ITEMS[inspectItem].inspectBody}
+          primaryAction={
+            EP3_ITEMS[inspectItem].isManual
+              ? {
+                  label: '편람 펼쳐 읽기',
+                  onClick: () => {
+                    ep3Audio.playPageFlip()
+                    setInspectItem(null)
+                    setOverlay('manual')
+                  },
+                }
+              : undefined
+          }
+          onClose={() => setInspectItem(null)}
         />
       )}
 
