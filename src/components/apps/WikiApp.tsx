@@ -314,17 +314,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
                       </div>
                       <div>
                         <strong>편집자/회선:</strong> {article.diffMeta.editor} —{' '}
-                        <button
-                          type="button"
-                          className="clue-token clue-token--wiki"
-                          onClick={() => {
-                            onCollectClue('code_area_033')
-                            onCollectClue('date_1999_1230')
-                            onCollectClue('evt_wiki_wipe')
-                          }}
-                        >
-                          + {article.diffMeta.ipOrRegion}
-                        </button>
+                        <code className="inline-code">{article.diffMeta.ipOrRegion}</code>
                       </div>
                       <div>
                         <strong>요약:</strong> {article.diffMeta.summary}

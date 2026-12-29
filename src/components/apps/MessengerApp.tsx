@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { STARTER_CLUE_IDS } from '../../data/clues'
 import { REPORT_CHAPTERS } from '../../data/reports'
 import type { AppId } from '../../types'
 import { retroAudio } from '../../utils/audio'
@@ -20,47 +19,11 @@ interface ChatMessage {
   sender: 'sujin' | 'system'
   text: string
   unlocked: boolean
-  isHint?: boolean
-  hintChapter?: number
-}
-
-const CHAPTER_HINTS: Record<number, [string, string, string]> = {
-  1: [
-    '먼저 공식 발표가 맞는지부터 의심해 보십시오. 방송이 시작될 때 늘 똑같이 울리던 짧은 벨소리에 출처가 숨어 있습니다.',
-    '[위키 > 시작 벨소리 비교표]와 [한울통신 #1~#2]를 나란히 보시면 됩니다. [운암 갤러리]에서 "차임벨"이나 "기름띠"를 검색해 보셔도 좋습니다.',
-    '4음 차임벨은 북한 방송이 아니라 1983년 국내 비밀 사업인 [목련 사업]의 신호음과 일치합니다. 제1장 보고서에 이어 채워 보십시오.',
-  ],
-  2: [
-    '9년 전 끝났다고 발표된 사업의 기름이 1992년에 다시 나왔습니다. 두 시점을 잇는 공사와 인물 두 명을 찾으시면 됩니다.',
-    '[문서함 > D-03 수질 검사표 · D-05 발파 허가서 · D-06 정산서]가 핵심입니다. [운암 갤러리]에서 "발파"나 "D-06"도 검색해 보십시오.',
-    '잠긴 [D-06 정산서] 암호는 방송이 멈추는 정파 시각 4자리(0217)입니다. 권오성 실장의 허위 철거·공금 횡령과 오병철 군수의 무허가 발파를 연결하십시오.',
-  ],
-  3: [
-    '4자리 숫자는 사람이 부른 간첩 암호가 아닐 가능성이 큽니다. 기계가 스스로 보고하는 수치로 읽어 보십시오.',
-    '[전파·자료실 > 1143 kHz 로그]와 [난수 해독기]를 여신 뒤, [문서함 D-08 · D-02 · D-07]을 순서대로 맞춰 보시면 바로 풀립니다.',
-    '예비 UPS (비상 배터리)가 켜지며 지하 B2 제어실과 이어졌고, 1992-07-15부터 장태식 씨가 CW TEST 접점 (모스 버튼)으로 생존 신호를 보냈습니다.',
-  ],
-  4: [
-    '이번 장부터 새로 열린 [전파·자료실] 도구들이 핵심입니다. 신호가 어디서 나왔는지 지도 위에서 직접 교차시켜 보십시오.',
-    '[삼각측량 지도]의 3개 지점을 모두 클릭하고, [CW 모스 분석기]와 [문서함 D-09 용접 일지], 한울통신 [쪽지함]을 함께 열어 보십시오.',
-    '대학생 박도현(HL0-DHY)이 야기 안테나 (방향 탐지)로 찾은 칸은 E-7입니다. 1992-07-21 밤 오른 뒤 다음 날(1992-07-22) 상부 보수 수직구가 용접 봉쇄됐습니다.',
-  ],
-  5: [
-    '두 사람만 들어갔다면 인원 숫자는 02여야 합니다. 기록에서 설명되지 않는 세 번째 인물과 날짜가 어긋난 서류를 찾으십시오.',
-    '[문서함 D-10 · D-11 · D-13]과 위키 [지하 B3 구역]을 대조하시면 됩니다. [운암 갤러리]에서 "윤서연"이나 "03"을 검색해 보십시오.',
-    '윤서연은 목련 원부 (원본 장부)를 숨기려다 1983-11-12 사망 처리됐습니다. ROM-83A (녹음 칩)에 없는 말이 났고, 1992-07-31 인원 03과 함께 [문밖 아님 아래 03] 신호가 남았습니다.',
-  ],
-  6: [
-    '지금은 1999년 연말입니다. 이 백업을 남긴 박민수 씨 본인에게 무슨 일이 생겼는지 위키의 수정 흔적을 따라가 보십시오.',
-    '위키 [접속 및 수정 기록]과 [대문 > 변경 이력(Diff)] 탭이 이제 열렸습니다. [문서함 D-14]와 [한울통신 #8]까지 함께 보시면 됩니다.',
-    '서울 영등포(02)에서만 접속하던 박민수 씨 계정으로 1999-12-30 02:18 강원 지역번호 033에서 문서 무단 삭제가 일어났습니다. 예고된 시각은 2000-01-01 02:17입니다.',
-  ],
 }
 
 const CHAR_DELAY_MS = 20
 
 export const MessengerApp: React.FC<MessengerAppProps> = ({
-  collectedClues,
   visitedApps,
   solvedChapters,
   visitedWiki = [],
@@ -68,13 +31,11 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   readBbs = [],
   readCommunity = [],
 }) => {
-  const [hintMessages, setHintMessages] = useState<ChatMessage[]>([])
   const [charCountById, setCharCountById] = useState<Record<string, number>>({})
   const logRef = useRef<HTMLDivElement | null>(null)
 
-  const extraClueCount = collectedClues.filter((id) => !STARTER_CLUE_IDS.includes(id)).length
   const hasSolvedAny = solvedChapters.length > 0
-  const step1Done = extraClueCount >= 1 || hasSolvedAny
+  const step1Done = visitedWiki.length >= 2 || hasSolvedAny
   const step2Done = visitedApps.includes('bbs') || visitedApps.includes('docs') || hasSolvedAny
   const step3Done = visitedApps.includes('media') || hasSolvedAny
 
@@ -149,7 +110,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm3b',
         time: '23:41',
         sender: 'sujin',
-        text: '자료가 방대해서 한꺼번에 펼치면 흐름을 놓치기 쉽습니다. 먼저 [운암 위키]에서 ‘1143 kHz 사건’ 개요를 보시고, 본문 안의 노란색 단서를 하나만 클릭해 수집해 보시겠습니까? 메모가 필요하시면 바탕화면의 [메모장]에 자유롭게 적어두시면 됩니다.',
+        text: '자료가 방대해서 한꺼번에 펼치면 흐름을 놓치기 쉽습니다. 먼저 [운암 위키]에서 ‘1992년 1143 kHz 사건’ 문서를 읽어 보시겠습니까? 중요한 날짜·인물·장소는 [메모장]에 직접 적어두신 뒤 [조사 보고서]에 입력하시면 됩니다.',
         unlocked: true,
       },
       // Step 1 -> deliver Community, BBS, Docs
@@ -164,7 +125,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm4',
         time: '23:42',
         sender: 'sujin',
-        text: '확인했습니다. 정상 수집되었습니다. 이제 1차 교차 검증에 쓸 [운암 갤러리]·[한울통신]·[문서함]을 바탕화면에 추가했습니다. 커뮤니티 검색창은 댓글 속 내용까지 찾아주니 막힐 때 활용해 보십시오.',
+        text: '사건 개요를 확인하셨군요. 이제 1차 교차 검증에 쓸 [운암 갤러리]·[한울통신]·[문서함]을 바탕화면에 추가했습니다. 커뮤니티 검색창은 댓글 속 내용까지 찾아주니 적극 활용해 보십시오.',
         unlocked: step1Done,
       },
       // Step 1 -> Ch1 route step 2
@@ -195,7 +156,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'm6',
         time: '23:44',
         sender: 'sujin',
-        text: '기본 도구는 모두 갖춰졌습니다. 제가 계속 대화로 다음 순서를 이어 드리겠습니다. 혹시 중간에 막히시면 아래 [? 현재 힌트 요청]을 눌러 주십시오.',
+        text: '기본 도구는 모두 갖춰졌습니다. 모든 기록을 직접 읽고 대조해 [조사 보고서] 빈칸을 채워 주십시오.',
         unlocked: step3Done,
       },
       // Ch1 route continuations
@@ -254,7 +215,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         id: 'ch2_s2',
         time: '23:52',
         sender: 'sujin',
-        text: '1992년 발파 정황이 보였습니다. 이제 세 번째 순서로 [문서함: D-06 정산서]를 열어 보십시오. 잠겨 있는 문서는 방송이 멈추는 정파 시각 4자리(0217)로 봉인이 풀립니다.',
+        text: '1992년 발파 정황이 보였습니다. 이제 세 번째 순서로 [문서함: D-06 정산서]를 열어 보십시오. 잠겨 있는 문서는 지금까지 확인한 기록 속 시각으로 봉인을 풀어보시면 됩니다.',
         unlocked: solvedChapters.includes(1) && ch2Read.doc05,
       },
       {
@@ -495,8 +456,8 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
   })
 
   const allUnlocked = useMemo(
-    () => [...baseMessages.filter((m) => m.unlocked), ...hintMessages],
-    [baseMessages, hintMessages]
+    () => baseMessages.filter((m) => m.unlocked),
+    [baseMessages]
   )
 
   // Derive the next message to stream during render (zero cascading setState)
@@ -539,45 +500,6 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
     setCompletedIds((prev) => (prev.includes(typingId) ? prev : [...prev, typingId]))
   }
 
-  const chapterHintCount = activeChapter
-    ? hintMessages.filter((m) => m.hintChapter === activeChapter.id).length
-    : 0
-  const nextHintTier = activeChapter ? Math.min(3, (chapterHintCount % 3) + 1) : 1
-
-  const askHint = () => {
-    retroAudio.playNewMail()
-    const id = `hint-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-    if (!activeChapter) {
-      setHintMessages((prev) => [
-        ...prev.slice(-3),
-        {
-          id,
-          time: '방금',
-          sender: 'sujin',
-          text: '제6장까지 모두 완료하셨습니다. [조사 보고서]의 [최종 보고서 전송 (결말)] 버튼을 눌러 주십시오. [인물 관계도]를 마저 채우셔도 좋습니다.',
-          unlocked: true,
-          isHint: true,
-        },
-      ])
-      return
-    }
-    const tier = nextHintTier
-    const tierLabel = tier === 1 ? '1/3 · 접근 방향' : tier === 2 ? '2/3 · 자료와 검색어' : '3/3 · 핵심 단서'
-    const text = `[제${activeChapter.id}장 참고 · ${tierLabel}] ${CHAPTER_HINTS[activeChapter.id][tier - 1]}`
-    setHintMessages((prev) => [
-      ...prev.slice(-3),
-      {
-        id,
-        time: '방금',
-        sender: 'sujin',
-        text,
-        unlocked: true,
-        isHint: true,
-        hintChapter: activeChapter.id,
-      },
-    ])
-  }
-
   return (
     <div className="msg-app">
       <div className="msg-profile">
@@ -595,7 +517,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         </div>
       </div>
 
-      {/* Pure Messenger Chat Log — all guidance, file handoffs, and route order live naturally inside messages */}
+      {/* Pure Messenger Chat Log */}
       <div
         className="msg-chat-log"
         ref={logRef}
@@ -610,7 +532,7 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
               {m.sender === 'system' ? (
                 <div className="msg-system-line">{m.text}</div>
               ) : (
-                <div className={`msg-bubble ${m.isHint ? 'msg-bubble--hint' : ''} ${isTyping ? 'is-typing' : ''}`}>
+                <div className={`msg-bubble ${isTyping ? 'is-typing' : ''}`}>
                   <div className="msg-bubble-meta">
                     <strong>이수진 기자</strong> · {m.time}
                   </div>
@@ -625,13 +547,10 @@ export const MessengerApp: React.FC<MessengerAppProps> = ({
         })}
       </div>
 
-      {/* Minimal Bottom Bar — Hint Request only (desktop icons already open apps) */}
+      {/* Minimal Status Bar (Hint Request removed) */}
       <div className="msg-actions msg-actions--minimal">
-        <button type="button" className="win98-btn win98-btn-primary" onClick={askHint}>
-          ? 현재 힌트 요청 {activeChapter ? `(${nextHintTier}/3)` : ''}
-        </button>
         <span className="msg-actions-hint">
-          {typingId ? '클릭 시 전체 문장 바로 표시' : '진행 시 다음 자료를 메시지로 안내합니다'}
+          {typingId ? '말풍선 클릭 시 전체 문장 바로 표시' : '직접 기록을 대조해 조사 보고서를 채워 주십시오'}
         </span>
       </div>
     </div>

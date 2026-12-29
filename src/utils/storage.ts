@@ -31,12 +31,12 @@ export const DEFAULT_SETTINGS: GameSettings = {
   muted: false,
   masterVolume: 80,
   displayMode: 'windowed',
-  windowWidth: 1280,
-  windowHeight: 820,
+  windowWidth: 1440,
+  windowHeight: 900,
   crtEnabled: true,
   crtIntensity: 'mid',
-  textScale: 'normal',
-  uiScale: 100,
+  textScale: 'large',
+  uiScale: 115,
 }
 
 export const ALL_APP_IDS: AppId[] = [

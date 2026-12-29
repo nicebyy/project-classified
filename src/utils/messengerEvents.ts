@@ -1,4 +1,3 @@
-import { STARTER_CLUE_IDS } from '../data/clues'
 import type { GameSave } from '../types'
 
 export interface MessengerNotiEvent {
@@ -14,10 +13,8 @@ export function getMessengerEvents(save: GameSave): MessengerNotiEvent[] {
   const docs = save.readDocs
   const bbs = save.readBbs
   const comm = save.readCommunity || []
-  const extraClue = save.collectedClues.filter((id) => !STARTER_CLUE_IDS.includes(id)).length > 0
   const hasSolved = solved.length > 0
-
-  const step1 = extraClue || hasSolved
+  const step1 = wiki.length >= 2 || hasSolved
   const step2 = visited.includes('bbs') || visited.includes('docs') || hasSolved
   const step3 = visited.includes('media') || hasSolved
 
@@ -26,7 +23,7 @@ export function getMessengerEvents(save: GameSave): MessengerNotiEvent[] {
   ]
 
   if (step1) {
-    events.push({ id: 'step1', preview: '단서 확인했습니다. [운암 갤러리]·[한울통신]·[문서함]을 추가했습니다.' })
+    events.push({ id: 'step1', preview: '사건 개요 확인하셨군요. [운암 갤러리]·[한울통신]·[문서함]을 추가했습니다.' })
   }
   if (step1 && (wiki.includes('incident_1143') || solved.includes(1))) {
     events.push({ id: 'ch1_s1', preview: '다음으로 [위키: 시작 벨소리 비교표]를 비교해 보시겠습니까?' })
@@ -35,7 +32,7 @@ export function getMessengerEvents(save: GameSave): MessengerNotiEvent[] {
     events.push({ id: 'step2', preview: '[전파·자료실]도 바탕화면에 올려 두었습니다.' })
   }
   if (step3) {
-    events.push({ id: 'step3', preview: '기본 도구는 다 모였습니다. 막히면 언제든 힌트를 요청해 주십시오.' })
+    events.push({ id: 'step3', preview: '기본 도구는 다 모였습니다. 기록을 대조해 직접 검증해 보십시오.' })
   }
   if (step1 && (wiki.includes('chime_comparison') || solved.includes(1))) {
     events.push({ id: 'ch1_s2', preview: '4음 차임벨 분석이 끝났다면 [갤러리: 차임벨 분석글]도 확인해 보십시오.' })
@@ -57,7 +54,7 @@ export function getMessengerEvents(save: GameSave): MessengerNotiEvent[] {
       events.push({ id: 'ch2_s1', preview: '다음은 [문서함: D-05 발파 허가서]에서 결재자를 찾아보겠습니다.' })
     }
     if (docs.includes('doc_05') || solved.includes(2)) {
-      events.push({ id: 'ch2_s2', preview: '[문서함: D-06 정산서]가 잠겨 있다면 정파 시각 4자리(0217)를 넣어 보십시오.' })
+      events.push({ id: 'ch2_s2', preview: '[문서함: D-06 정산서]가 잠겨 있다면 지금까지 본 기록 속 암호를 떠올려 보십시오.' })
     }
     if (docs.includes('doc_06') || solved.includes(2)) {
       events.push({ id: 'ch2_s3', preview: '이제 [운암 갤러리: 저수지 기름띠]에서 주민 증언을 확인해 보십시오.' })

@@ -12,7 +12,7 @@ interface OptionsModalProps {
 
 const SIZE_PRESETS: { label: string; w: number; h: number }[] = [
   { label: '1280×820', w: 1280, h: 820 },
-  { label: '1440×900', w: 1440, h: 900 },
+  { label: '1440×900 (기본)', w: 1440, h: 900 },
   { label: '1600×900', w: 1600, h: 900 },
   { label: '1920×1080 FHD', w: 1920, h: 1080 },
   { label: '2560×1440 QHD', w: 2560, h: 1440 },
@@ -22,7 +22,7 @@ const UI_SCALE_PRESETS: UiScale[] = [100, 115, 125, 150]
 
 const TEXT_SCALE_PRESETS: { id: TextScale; label: string }[] = [
   { id: 'normal', label: '보통 (13px)' },
-  { id: 'large', label: '크게 (15px)' },
+  { id: 'large', label: '크게 (15px · 기본)' },
   { id: 'xlarge', label: '아주 크게 (17px)' },
   { id: 'xxlarge', label: '특대 (19px)' },
 ]
@@ -148,7 +148,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     onApplyDisplayMode('fullscreen')
                   }}
                 >
-                  전체화면
+                  전체화면 (Alt+Enter)
                 </button>
               </div>
             </div>
@@ -184,7 +184,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       onChange({ uiScale: pct })
                     }}
                   >
-                    {pct}%{pct === 125 ? ' (큰 모니터)' : ''}
+                    {pct}%{pct === 115 ? ' (기본)' : pct === 125 ? ' (큰 모니터)' : ''}
                   </button>
                 ))}
               </div>

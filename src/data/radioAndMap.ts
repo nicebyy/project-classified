@@ -117,29 +117,29 @@ export const TRIANGULATION_POSTS = [
     id: 'post_town',
     name: '운암읍 우체국 옥상',
     bearing: '북서쪽 318°',
-    x: 82,
-    y: 78,
-    note: '방송탑보다 북서쪽에서 소리가 가장 크게 잡힘.',
+    x: 81,
+    y: 75,
+    note: '방송탑보다 북서쪽(318°)에서 소리가 가장 크게 잡힘.',
   },
   {
     id: 'post_dam',
     name: '운암저수지 둑 끝',
     bearing: '북쪽 002°',
-    x: 49,
-    y: 86,
-    note: '산악 무선 동호회 기록 — 저수지 정북쪽 능선.',
+    x: 43,
+    y: 85,
+    note: '산악 무선 동호회 기록 — 저수지 정북쪽(002°) 능선.',
   },
   {
     id: 'post_rest',
     name: '국도 38호선 옛 휴게소',
     bearing: '북동쪽 042°',
-    x: 19,
-    y: 76,
-    note: '박도현 야기 안테나 기록 — 옛 산길 4번 커브 부근에서 겹침.',
+    x: 14,
+    y: 70,
+    note: '박도현 야기 안테나 기록 — 북동쪽(042°), 옛 산길 4번 커브 부근에서 겹침.',
   },
 ]
 
-export const TARGET_POINT = { x: 50, y: 31, grid: 'E-7', label: '상부 보수 수직구 (지도 칸 E-7)' }
+export const TARGET_POINT = { x: 45, y: 35, grid: 'E-7', label: '상부 보수 수직구 (지도 칸 E-7)' }
 
 export const PHOTO_RECORDS: PhotoRecord[] = [
   {

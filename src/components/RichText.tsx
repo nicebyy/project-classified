@@ -11,11 +11,8 @@ interface RichTextProps {
 
 function renderInline(
   line: string,
-  collectedClues: string[],
   visitedWiki: string[],
-  onCollectClue: (id: string) => void,
-  onOpenWiki?: (id: string) => void,
-  theme: 'wiki' | 'bbs' | 'paper' = 'wiki'
+  onOpenWiki?: (id: string) => void
 ): React.ReactNode[] {
   // Match tokens: {{clue:id|label}}, [[wikiId|label]], [REDACTED:desc], **bold**, `code`
   const tokenRegex = /(\{\{clue:([^|}]+)\|([^}]+)\}\}|\[\[([^|\]]+)\|([^\]]+)\]\]|\[REDACTED:([^\]]+)\]|\*\*([^*]+)\*\*|`([^`]+)`)/g
@@ -30,24 +27,8 @@ function renderInline(
     }
 
     if (match[2] && match[3]) {
-      const clueId = match[2].trim()
       const label = match[3]
-      const collected = collectedClues.includes(clueId)
-      nodes.push(
-        <button
-          key={`clue-${keyIdx++}`}
-          type="button"
-          className={`clue-token clue-token--${theme} ${collected ? 'is-collected' : ''}`}
-          title={collected ? '수집된 단서 (보고서에서 사용 가능)' : '클릭하여 단서 수첩에 수집'}
-          onClick={(e) => {
-            e.stopPropagation()
-            onCollectClue(clueId)
-          }}
-        >
-          {collected ? '✓ ' : '+ '}
-          {label}
-        </button>
-      )
+      nodes.push(<React.Fragment key={`clue-${keyIdx++}`}>{label}</React.Fragment>)
     } else if (match[4] && match[5]) {
       const wikiId = match[4].trim()
       const label = match[5]
@@ -71,7 +52,7 @@ function renderInline(
     } else if (match[7]) {
       nodes.push(
         <strong key={`b-${keyIdx++}`}>
-          {renderInline(match[7], collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}
+          {renderInline(match[7], visitedWiki, onOpenWiki)}
         </strong>
       )
     } else if (match[8]) {
@@ -139,9 +120,7 @@ function splitTableRow(line: string): string[] {
 
 export const RichText: React.FC<RichTextProps> = ({
   text,
-  collectedClues,
   visitedWiki = [],
-  onCollectClue,
   onOpenWiki,
   theme = 'wiki',
 }) => {
@@ -167,7 +146,7 @@ export const RichText: React.FC<RichTextProps> = ({
             <thead>
               <tr>
                 {headerCells.map((h, hi) => (
-                  <th key={hi}>{renderInline(h.trim(), collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}</th>
+                  <th key={hi}>{renderInline(h.trim(), visitedWiki, onOpenWiki)}</th>
                 ))}
               </tr>
             </thead>
@@ -175,7 +154,7 @@ export const RichText: React.FC<RichTextProps> = ({
               {bodyRows.map((row, ri) => (
                 <tr key={ri}>
                   {row.map((cell, ci) => (
-                    <td key={ci}>{renderInline(cell.trim(), collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}</td>
+                    <td key={ci}>{renderInline(cell.trim(), visitedWiki, onOpenWiki)}</td>
                   ))}
                 </tr>
               ))}
@@ -190,7 +169,7 @@ export const RichText: React.FC<RichTextProps> = ({
     if (line.startsWith('### ')) {
       blocks.push(
         <h3 key={`h-${i}`} className="rt-h3">
-          {renderInline(line.slice(4), collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}
+          {renderInline(line.slice(4), visitedWiki, onOpenWiki)}
         </h3>
       )
       i++
@@ -201,7 +180,7 @@ export const RichText: React.FC<RichTextProps> = ({
     if (line.startsWith('> ')) {
       blocks.push(
         <blockquote key={`q-${i}`} className="rt-quote">
-          {renderInline(line.slice(2), collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}
+          {renderInline(line.slice(2), visitedWiki, onOpenWiki)}
         </blockquote>
       )
       i++
@@ -223,7 +202,7 @@ export const RichText: React.FC<RichTextProps> = ({
       blocks.push(
         <Tag key={`ul-${i}`} className="rt-list">
           {items.map((it, ii) => (
-            <li key={ii}>{renderInline(it.content, collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}</li>
+            <li key={ii}>{renderInline(it.content, visitedWiki, onOpenWiki)}</li>
           ))}
         </Tag>
       )
@@ -240,7 +219,7 @@ export const RichText: React.FC<RichTextProps> = ({
     // Paragraph
     blocks.push(
       <p key={`p-${i}`} className="rt-p">
-        {renderInline(line, collectedClues, visitedWiki, onCollectClue, onOpenWiki, theme)}
+        {renderInline(line, visitedWiki, onOpenWiki)}
       </p>
     )
     i++

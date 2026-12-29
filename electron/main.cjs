@@ -19,9 +19,13 @@ function resolveIconPath() {
 }
 
 function createWindow() {
+  const { screen } = require('electron')
+  const { width: waW, height: waH } = screen.getPrimaryDisplay().workAreaSize
+  const initialW = Math.min(waW, Math.max(1024, 1440))
+  const initialH = Math.min(waH, Math.max(680, 900))
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    width: initialW,
+    height: initialH,
     minWidth: 1024,
     minHeight: 680,
     title: 'project-classified',

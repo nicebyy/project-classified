@@ -164,8 +164,9 @@ async function run() {
 
     await page.locator('.menu-nav-btn', { hasText: '환경 설정' }).click()
     await page.locator('.modal-window', { hasText: '환경 설정 (옵션)' }).waitFor()
-    await page.getByRole('button', { name: '크게 (15px)' }).click()
-    await page.getByRole('button', { name: '보통 (13px)' }).click()
+    await page.getByRole('button', { name: /크게 \(15px/ }).click()
+    await page.getByRole('button', { name: /보통 \(13px/ }).click()
+    await page.getByRole('button', { name: /크게 \(15px/ }).click()
     await page.getByRole('button', { name: '확인 / 닫기' }).click()
 
     await page.locator('.menu-nav-btn', { hasText: '새로하기' }).click()
@@ -210,7 +211,7 @@ async function run() {
     assert.equal(await page.locator('.msg-next-goal').count(), 0, '지금 할 일 배너가 없어야 함')
     assert.equal(await page.locator('.msg-route-box').count(), 0, '취재 동선 박스가 없어야 함')
     assert.equal(await page.locator('.msg-checklist').count(), 0, '초기 조사 절차 체크리스트가 없어야 함')
-    assert.equal(await page.locator('.msg-actions .win98-btn').count(), 1, '하단 바에는 힌트 요청 버튼만 있어야 함')
+    assert.equal(await page.locator('.msg-actions .win98-btn').count(), 0, '힌트 요청 버튼이 없어야 함')
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).waitFor()
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).waitFor()
 
@@ -227,24 +228,18 @@ async function run() {
     assert.ok(afterBox.width > beforeBox.width + 40, `창 가로 크기 조절 실패: ${beforeBox.width} -> ${afterBox.width}`)
     assert.ok(afterBox.height > beforeBox.height + 20, `창 세로 크기 조절 실패: ${beforeBox.height} -> ${afterBox.height}`)
 
-    // Test typewriter hint streaming & conversational inline link
-    await page.getByRole('button', { name: '? 현재 힌트 요청' }).click()
-    await page.waitForTimeout(160)
-    for (let i = 0; i < 6; i++) {
-      await page.locator('.msg-chat-log').click()
-      await page.waitForTimeout(40)
-    }
     assert.equal(await page.locator('.msg-inline-link').count(), 0, '버디톡 말풍선 안에 직접 이동 링크가 없어야 함')
+    assert.equal(await page.getByRole('button', { name: /힌트 요청/ }).count(), 0, '힌트 요청 버튼이 제거되어야 함')
     await page.locator('.msg-bubble-text', { hasText: '운암 위키' }).first().waitFor()
-    await page.locator('.msg-bubble--hint', { hasText: '제1장 참고' }).waitFor()
-    console.log('✓ Pure BuddyTalk text-only chat UI, typewriter hints & mouse window resize OK')
+    console.log('✓ Pure BuddyTalk text-only chat UI (no hints) & mouse window resize OK')
 
-    // 2. Wiki (Ch1): Verify progressive gating — only 4 starter articles visible initially!
+    // 2. Wiki (Ch1): Verify progressive gating & zero yellow/green clue highlights!
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
     const ch1WikiCount = await page.locator('.wiki-nav-item').count()
     assert.equal(ch1WikiCount, 4, `제1장 시작 시 위키는 4개 문서만 보여야 함 (현재 ${ch1WikiCount})`)
     await page.locator('.wiki-sidebar .locked-batch-note', { hasText: '15건' }).waitFor()
     await page.locator('.wiki-nav-item', { hasText: '시작 벨소리 비교표' }).click()
+    assert.equal(await page.locator('.clue-token').count(), 0, '노란/초록 단서 하이라이트(.clue-token)가 전혀 없어야 함')
     // Verify inline archival image renders and opens Lightbox!
     const inlineOk = await page.locator('.wiki-paper .evidence-img').evaluate((img) => img.complete && img.naturalWidth > 0)
     assert.equal(inlineOk, true, '위키 본문 첨부 사진 로딩 실패')
@@ -254,10 +249,10 @@ async function run() {
     await page.locator('.lightbox-window').waitFor({ state: 'detached' })
     console.log('✓ Wiki inline archival image & click-to-zoom Lightbox OK!')
 
-    await page.locator('.wiki-paper .clue-token', { hasText: '4음 차임벨' }).first().click()
+    // Opening a second wiki article unlocks Community, BBS, Docs (no clue-click needed)
     await page.locator('.desktop-icon', { hasText: '한울통신' }).waitFor()
     await page.locator('.desktop-icon', { hasText: '문서함' }).waitFor()
-    console.log('✓ Progressive unlock OK: Ch1 wiki shows 4/19 docs, clue collected → BBS & Docs revealed!')
+    console.log('✓ Progressive unlock OK: Ch1 wiki shows 4/19 docs, pure prose (0 clue tokens) → BBS & Docs revealed!')
 
     // Check Wiki URL brand, main talk + Ch1 Diff spoiler gate!
     await page.locator('.wiki-nav-item', { hasText: '운암 기록보관소' }).first().click()
@@ -326,10 +321,12 @@ async function run() {
     // Future chapters must be locked in Ch1
     await page.locator('.report-ch-btn.is-locked', { hasText: '🔒 제2장' }).waitFor()
 
-    // Report must NOT spoon-feed objectives or clickable reference lists
+    // Report must NOT spoon-feed objectives, reference lists, hint buttons, or clue chips
     assert.equal(await page.locator('.report-objective').count(), 0, '조사 보고서에 이번 장 목표 박스가 없어야 함')
     assert.equal(await page.locator('.chapter-refs').count(), 0, '조사 보고서에 이번 장 볼 자료 박스가 없어야 함')
-    console.log('✓ Report UI cleaned: no objective or recommended refs spoon-feeding!')
+    assert.equal(await page.getByRole('button', { name: /힌트 보기/ }).count(), 0, '조사 보고서에 힌트 버튼이 없어야 함')
+    assert.equal(await page.locator('.picker-chip').count(), 0, '조사 보고서에 객관식 단서 칩이 없어야 함')
+    console.log('✓ Report UI cleaned: pure subjective direct input (no hints/chips/objective boxes)!')
 
     // Test wrong answer rejected first in Ch1
     await page.locator('.blank-slot', { hasText: '마을 이름' }).click()
@@ -387,7 +384,9 @@ async function run() {
         await page.locator('.post-btn-row button').nth(0).click()
         await page.locator('.post-btn-row button').nth(1).click()
         await page.locator('.post-btn-row button').nth(2).click()
-        await page.getByText('겹치기 완료! 지도 칸').waitFor()
+        await page.getByText('교차 완료! 지도 칸').waitFor()
+        const svgText = await page.locator('.topo-svg').textContent()
+        assert.ok(svgText?.includes('N') && svgText?.includes('E-7'), '삼각측량 지도 북쪽 화살표 및 E-7 표시 확인')
 
         await page.locator('.media-tab', { hasText: '현장 사진' }).click()
         const photoItems = page.locator('.photo-list-item')
@@ -399,7 +398,7 @@ async function run() {
           const ok = await page.locator('.archival-img').evaluate((img) => img.complete && img.naturalWidth > 0)
           assert.equal(ok, true, `현장 사진 #${i + 1} 로딩 실패`)
         }
-        console.log('✓ Ch4 Media unlocked: 4 Morse samples, 3-post map E-7 + sketch, 9/9 photos loaded!')
+        console.log('✓ Ch4 Media unlocked: 4 Morse samples, 3-post north-up map E-7 + sketch, 9/9 photos loaded!')
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
 
@@ -428,29 +427,24 @@ async function run() {
         await page.locator('.wiki-paper', { hasText: '033-741' }).waitFor()
         await page.locator('.wiki-nav-item', { hasText: '운암 기록보관소' }).first().click()
         await page.locator('.wiki-tab', { hasText: '변경 이력(Diff)' }).click()
-        await page.getByText(/033-741/).click()
-        console.log('✓ Ch5→Ch6 unlock verified: Wiki [접속 및 수정 기록] & [변경 이력(Diff)] unlocked!')
+        await page.locator('.diff-header', { hasText: '033-741' }).waitFor()
+        assert.equal(await page.locator('.diff-header .clue-token').count(), 0, '변경 이력에 단서 하이라이트 버튼이 없어야 함')
+        console.log('✓ Ch5→Ch6 unlock verified: Wiki [접속 및 수정 기록] & [변경 이력(Diff)] unlocked (plain text)!')
         await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
       }
     }
 
-    // 7. Complete Relationship Tree (7/7) using collected person clues
-    const wikiPersonPages = ['장태식', '박도현', '박민수', '정해강', '윤서연', '권오성', '김순희', '오병철']
-    await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
-    for (const name of wikiPersonPages) {
-      await page.locator('.wiki-nav-item', { hasText: name }).click()
-      const btn = page.locator('.clue-token', { hasText: name }).first()
-      if ((await btn.count()) > 0) await btn.click()
-    }
+    // 7. Complete Relationship Tree (7/7) via pure subjective direct text input!
     await page.locator('.desktop-icon', { hasText: '조사 보고서' }).click()
     await page.getByRole('button', { name: /인물 관계도/ }).click()
     for (const [roleSnippet, personName] of RELATIONS) {
       await page.locator('.rel-node', { hasText: roleSnippet }).click()
-      await page.locator('.rel-picker-bar .picker-chip', { hasText: personName }).click()
+      await page.locator('.rel-direct-form input').fill(personName)
+      await page.locator('.rel-direct-form button[type="submit"]').click()
     }
     await page.getByText('인물 관계도 (7/7)').waitFor()
     await page.getByText(/100%/).first().waitFor()
-    console.log('✓ Relationship tree 7/7 completed — Progress reached 100%!')
+    console.log('✓ Relationship tree 7/7 completed via subjective input — Progress reached 100%!')
 
     // 8. Verify Mail inbox received all 7 mails
     await page.locator('.desktop-icon', { hasText: '편지·수첩' }).click()
@@ -512,6 +506,12 @@ async function run() {
     await page.locator('.slot-card', { hasText: 'SLOT 01' }).getByRole('button', { name: '불러오기' }).click()
     await page.locator('.desktop-hud', { hasText: '100%' }).waitFor()
     console.log('✓ Manual Save SLOT 01 reload via ESC Pause Menu verified (0% → 100%)!')
+
+    // 13. Smoke-test Alt+Enter fullscreen shortcut (no errors thrown)
+    await page.keyboard.press('Alt+Enter')
+    await page.waitForTimeout(150)
+    await page.keyboard.press('Alt+Enter')
+    console.log('✓ Alt+Enter fullscreen toggle shortcut dispatched with 0 errors!')
 
     assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join('; ')}`)
     assert.deepEqual(pageErrors, [], `Page errors: ${pageErrors.join('; ')}`)

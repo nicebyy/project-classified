@@ -15,7 +15,7 @@ import { OptionsModal } from './components/OptionsModal'
 import { PauseMenuModal } from './components/PauseMenuModal'
 import { SaveLoadModal } from './components/SaveLoadModal'
 import { WindowFrame } from './components/WindowFrame'
-import { CLUE_MAP, CLUES, STARTER_CLUE_IDS } from './data/clues'
+import { CLUE_MAP, STARTER_CLUE_IDS } from './data/clues'
 import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
 import type {
@@ -50,7 +50,7 @@ import {
   persistSaveSlots,
   persistSettings,
 } from './utils/storage'
-import { computeEndingStatus, isBlankValueCorrect } from './utils/validation'
+import { computeEndingStatus, isBlankValueCorrect, isRelationValueCorrect } from './utils/validation'
 
 const APP_META: Record<AppId, { label: string; icon: string; title: string }> = {
   messenger: { label: '버디톡 99', icon: '💬', title: '버디톡 99 — 이수진 기자(sujin_92)님과 공동 취재 중' },
@@ -73,7 +73,19 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
   docs: { id: 'docs', title: APP_META.docs.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 205, y: 26, w: 760, h: 530 },
   media: { id: 'media', title: APP_META.media.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 180, y: 20, w: 820, h: 560 },
   mail: { id: 'mail', title: APP_META.mail.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10, x: 230, y: 44, w: 710, h: 480 },
-  notepad: { id: 'notepad', title: APP_META.notepad.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 13, x: 890, y: 160, w: 340, h: 360 },
+  notepad: { id: 'notepad', title: APP_META.notepad.title, isOpen: false, isMinimized: false, isMaximized: false, zIndex: 13, x: 740, y: 120, w: 340, h: 360 },
+}
+
+function clampWindowBounds(win: WindowState, cssZoom: number): WindowState {
+  const safeZoom = cssZoom > 0 ? cssZoom : 1
+  const vw = Math.max(480, Math.floor(window.innerWidth / safeZoom))
+  const vh = Math.max(360, Math.floor(window.innerHeight / safeZoom))
+  const taskbarH = 38
+  const w = Math.min(win.w, Math.max(320, vw - 16))
+  const h = Math.min(win.h, Math.max(240, vh - taskbarH - 12))
+  const x = Math.max(8, Math.min(win.x, vw - w - 8))
+  const y = Math.max(8, Math.min(win.y, vh - taskbarH - h))
+  return { ...win, x, y, w, h }
 }
 
 export default function App() {
@@ -282,6 +294,35 @@ export default function App() {
     [updateSettings]
   )
 
+  // Global Alt+Enter fullscreen toggle (works on menu, intro, and desktop)
+  useEffect(() => {
+    const onAltEnter = async (e: KeyboardEvent) => {
+      if (!e.altKey || (e.key !== 'Enter' && e.code !== 'Enter')) return
+      e.preventDefault()
+      if (window.electronAPI?.isElectron) {
+        const cur = await window.electronAPI.isFullscreen()
+        const nextMode: DisplayMode = cur ? 'windowed' : 'fullscreen'
+        await applyDisplayMode(nextMode)
+        pushToast(nextMode === 'fullscreen' ? '전체화면 모드 (Alt+Enter로 해제)' : '창 모드로 전환되었습니다.')
+      } else {
+        const nextMode: DisplayMode = document.fullscreenElement ? 'windowed' : 'fullscreen'
+        await applyDisplayMode(nextMode)
+        pushToast(nextMode === 'fullscreen' ? '전체화면 모드 (Alt+Enter로 해제)' : '창 모드로 전환되었습니다.')
+      }
+    }
+    const onFsChange = () => {
+      if (!window.electronAPI?.isElectron) {
+        updateSettings({ displayMode: document.fullscreenElement ? 'fullscreen' : 'windowed' })
+      }
+    }
+    window.addEventListener('keydown', onAltEnter)
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => {
+      window.removeEventListener('keydown', onAltEnter)
+      document.removeEventListener('fullscreenchange', onFsChange)
+    }
+  }, [applyDisplayMode, updateSettings, pushToast])
+
   const applyWindowSize = useCallback(
     async (w: number, h: number) => {
       updateSettings({ displayMode: 'windowed', windowWidth: w, windowHeight: h })
@@ -312,9 +353,10 @@ export default function App() {
         setSeenMsgIds((prev) => Array.from(new Set([...prev, ...ids])))
         ids.forEach((mid) => notifiedMsgIdsRef.current.add(mid))
       }
+      const cssZoom = window.electronAPI?.setZoomFactor ? 1 : (settings.uiScale ?? 100) / 100
       setWindows((prev) => ({
         ...prev,
-        [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: z },
+        [id]: clampWindowBounds({ ...prev[id], isOpen: true, isMinimized: false, zIndex: z }, cssZoom),
       }))
       setSave((prev) => {
         const visited = prev.visitedApps || []
@@ -341,7 +383,7 @@ export default function App() {
       setActiveApp(id)
       setStartOpen(false)
     },
-    [pushToast, messengerEvents]
+    [pushToast, messengerEvents, settings.uiScale]
   )
 
   const openApp = useCallback(
@@ -386,16 +428,8 @@ export default function App() {
       if (!clue) return
       setSave((prev) => {
         if (prev.collectedClues.includes(id)) {
-          retroAudio.playClick()
-          if (clue.starter && prev.collectedClues.length <= STARTER_CLUE_IDS.length) {
-            pushToast(`이미 등록된 기본 단서입니다(${clue.label}). 다른 노란 단어(예: 13분, 4음 차임벨)를 눌러보세요.`)
-          } else {
-            pushToast(`이미 수첩에 저장된 단서입니다: ${clue.label}`)
-          }
           return prev
         }
-        retroAudio.playCollect()
-        pushToast(`단서 수집: [${clue.category}] ${clue.label}`)
         const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
         const extraAdd: AppId[] = []
         if (!curUnlocked.includes('community')) extraAdd.push('community')
@@ -414,14 +448,31 @@ export default function App() {
     [pushToast]
   )
 
-  const navigateWiki = useCallback((id: string) => {
-    setWikiArticleId(id)
-    setSave((prev) =>
-      prev.visitedWiki.includes(id)
-        ? prev
-        : { ...prev, visitedWiki: [...prev.visitedWiki, id] }
-    )
-  }, [])
+  const navigateWiki = useCallback(
+    (id: string) => {
+      setWikiArticleId(id)
+      setSave((prev) => {
+        const nextVisited = prev.visitedWiki.includes(id) ? prev.visitedWiki : [...prev.visitedWiki, id]
+        const curUnlocked = prev.unlockedApps ?? ALL_APP_IDS
+        const extraAdd: AppId[] = []
+        if (nextVisited.length >= 2) {
+          if (!curUnlocked.includes('community')) extraAdd.push('community')
+          if (!curUnlocked.includes('bbs')) extraAdd.push('bbs')
+          if (!curUnlocked.includes('docs')) extraAdd.push('docs')
+        }
+        if (extraAdd.length > 0) {
+          pushToast('새 프로그램 도착: [운암 갤러리], [한울통신], [문서함]')
+        }
+        if (nextVisited === prev.visitedWiki && extraAdd.length === 0) return prev
+        return {
+          ...prev,
+          visitedWiki: nextVisited,
+          unlockedApps: extraAdd.length > 0 ? [...curUnlocked, ...extraAdd] : curUnlocked,
+        }
+      })
+    },
+    [pushToast]
+  )
 
   const syncAchievements = useCallback((nextSave: GameSave, newlySeenEnding?: EndingTier) => {
     const epId = nextSave.episodeId || 'ep01_ryeongha'
@@ -544,21 +595,22 @@ export default function App() {
   )
 
   const updateRelation = useCallback(
-    (slotId: string, clueLabel: string): boolean => {
+    (slotId: string, rawValue: string): boolean => {
       const slot = RELATION_SLOTS.find((r) => r.id === slotId)
       if (!slot) return false
+      if (!isRelationValueCorrect(slot, rawValue)) return false
       const targetClue = CLUE_MAP[slot.clueId]
-      if (!targetClue || targetClue.label !== clueLabel) return false
+      const canonical = targetClue ? targetClue.label : rawValue.trim()
       setSave((prev) => {
         const next = {
           ...prev,
-          relationAnswers: { ...prev.relationAnswers, [slotId]: clueLabel },
+          relationAnswers: { ...prev.relationAnswers, [slotId]: canonical },
           solvedRelations: Array.from(new Set([...prev.solvedRelations, slotId])),
         }
         syncAchievements(next)
         return next
       })
-      pushToast(`인물 관계 확인: ${clueLabel}`)
+      pushToast(`인물 관계 확인: ${canonical}`)
       return true
     },
     [pushToast, syncAchievements]
@@ -744,22 +796,21 @@ export default function App() {
             <div className="desktop-hud">
               <div className="desktop-hud-title">📁 사건 파일: EP.01 운암 1143 kHz</div>
               <div>보고서 완료: <strong>{save.solvedChapters.length} / 6장</strong> ({overallPct}%)</div>
-              <div>수집 단서: <strong>{save.collectedClues.length} / {CLUES.length}개</strong></div>
               <div>인물 관계도: <strong>{save.solvedRelations.length} / 7명</strong></div>
               <div className="desktop-hud-next">
                 {save.solvedChapters.length === 6
                   ? '★ [조사 보고서]에서 최종 결말 확인 가능!'
                   : save.solvedChapters.length > 0
-                    ? `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`
+                    ? `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 작성`
                     : !(save.visitedApps || []).includes('messenger')
                       ? '다음: [버디톡 99] 메시지를 먼저 확인하세요.'
-                      : save.collectedClues.length <= STARTER_CLUE_IDS.length
-                        ? '다음: [운암 위키]에서 노란 단서 1개 클릭'
+                      : save.visitedWiki.length < 2
+                        ? '다음: [운암 위키]에서 사건 문서 열람'
                         : !(save.visitedApps || []).includes('bbs') && !(save.visitedApps || []).includes('docs')
                           ? '다음: 새로 열린 [한울통신]·[문서함] 열람'
                           : !(save.visitedApps || []).includes('media')
                             ? '다음: 새로 열린 [전파·자료실] 확인'
-                            : `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 검증`}
+                            : `다음: [조사 보고서] 제${REPORT_CHAPTERS.find((c) => !save.solvedChapters.includes(c.id))?.id ?? 1}장 작성`}
               </div>
             </div>
 

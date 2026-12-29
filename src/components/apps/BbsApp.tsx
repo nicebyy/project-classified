@@ -29,7 +29,7 @@ export const BbsApp: React.FC<BbsAppProps> = ({
   const [board, setBoard] = useState<Board>('전파연구')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cmd, setCmd] = useState('')
-  const [statusMsg, setStatusMsg] = useState('한울통신(HANUL) 백업 터미널 연결됨. [노란 단서 클릭 시 자동 수집]')
+  const [statusMsg, setStatusMsg] = useState('한울통신(HANUL) 백업 터미널 연결됨. [게시글을 읽고 메모장에 핵심 내용을 기록하세요]')
 
   const visibleAll = useMemo(
     () => BBS_POSTS.filter((p) => (p.minChapter ?? 1) <= currentChapter),

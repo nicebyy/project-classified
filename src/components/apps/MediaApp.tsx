@@ -26,7 +26,6 @@ interface MediaAppProps {
 type Tab = 'logs' | 'morse' | 'map' | 'photos'
 
 export const MediaApp: React.FC<MediaAppProps> = ({
-  collectedClues,
   currentChapter = 6,
   focusTab,
   decodedMorse = [],
@@ -141,13 +140,6 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                 </button>
                 <button type="button" className="win98-btn" onClick={() => { retroAudio.playChime4(); onCollectClue('code_4note') }}>
                   ♪ 4음 차임벨 듣기
-                </button>
-                <button
-                  type="button"
-                  className={`clue-token clue-token--wiki ${collectedClues.includes('evt_telemetry') ? 'is-collected' : ''}`}
-                  onClick={() => onCollectClue('evt_telemetry')}
-                >
-                  {collectedClues.includes('evt_telemetry') ? '✓ ' : '+ '}상태 계측 보고 (자동 수치)
                 </button>
               </div>
               <div className="decoder-result">{decodeResult.summary}</div>
@@ -297,24 +289,35 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                       <line x1={0} y1={i * 10} x2={100} y2={i * 10} stroke="#b6c4b0" strokeWidth="0.25" />
                     </g>
                   ))}
-                  {/* Grid labels */}
+                  {/* Grid labels: X = A..J (left→right), Y = 10..1 (north-up northing so cell E-7 is x=40..50, y=30..40) */}
                   {['A','B','C','D','E','F','G','H','I','J'].map((col, idx) => (
-                    <text key={col} x={idx * 10 + 5} y={4.5} fontSize="2.8" fill="#496045" textAnchor="middle">{col}</text>
+                    <text key={col} x={idx * 10 + 5} y={4.2} fontSize="2.8" fill="#496045" textAnchor="middle" fontWeight="bold">{col}</text>
                   ))}
-                  {[1,2,3,4,5,6,7,8,9,10].map((r, idx) => (
-                    <text key={r} x={2.4} y={idx * 10 + 6} fontSize="2.6" fill="#496045">{r}</text>
+                  {[10,9,8,7,6,5,4,3,2,1].map((r, idx) => (
+                    <text key={r} x={2.4} y={idx * 10 + 6} fontSize="2.6" fill="#496045" fontWeight="bold">{r}</text>
                   ))}
 
-                  {/* Contour ellipses */}
-                  <ellipse cx="50" cy="36" rx="34" ry="26" fill="none" stroke="#89a180" strokeWidth="0.5" strokeDasharray="1.5 1.2" />
-                  <ellipse cx="50" cy="35" rx="24" ry="18" fill="none" stroke="#6f8d65" strokeWidth="0.6" />
-                  <ellipse cx="50" cy="34" rx="14" ry="10" fill="none" stroke="#53734a" strokeWidth="0.7" />
-                  <text x="50" y="42" fontSize="2.6" fill="#375130" textAnchor="middle">제3중계소 방송탑 (1,100m)</text>
-                  <rect x="48.5" y="37" width="3" height="3" fill="#444" />
+                  {/* North arrow & scale */}
+                  <g transform="translate(91, 9)">
+                    <polygon points="0,-4.2 -1.8,1.2 0,0 1.8,1.2" fill="#2c4428" />
+                    <text x="0" y="4.2" fontSize="2.6" fill="#2c4428" textAnchor="middle" fontWeight="bold">N</text>
+                  </g>
+                  <text x="97.5" y="97.5" fontSize="2.2" fill="#375130" textAnchor="end">1칸 ≈ 200m</text>
 
-                  {/* Reservoir */}
-                  <path d="M 38 78 Q 50 72 62 79 Q 58 88 46 87 Q 36 85 38 78 Z" fill="#9bc2cf" stroke="#5c8a99" strokeWidth="0.5" />
-                  <text x="50" y="83.5" fontSize="2.4" fill="#1e4959" textAnchor="middle">운암저수지</text>
+                  {/* Highlight cell E-7 when triangulated */}
+                  {triangulated && (
+                    <rect x={40} y={30} width={10} height={10} fill="rgba(185,28,28,0.12)" stroke="#b91c1c" strokeWidth="0.45" strokeDasharray="1.2 0.8" />
+                  )}
+
+                  {/* Contour ellipses centered around relay ridge (45, 42) */}
+                  <ellipse cx="45" cy="42" rx="34" ry="25" fill="none" stroke="#89a180" strokeWidth="0.5" strokeDasharray="1.5 1.2" />
+                  <ellipse cx="45" cy="42" rx="23" ry="17" fill="none" stroke="#6f8d65" strokeWidth="0.6" />
+                  <ellipse cx="45" cy="42" rx="13" ry="9.5" fill="none" stroke="#53734a" strokeWidth="0.7" />
+                  <rect x="43.6" y="42.6" width="2.8" height="2.8" fill="#444" />
+                  <text x="45" y="49.2" fontSize="2.5" fill="#375130" textAnchor="middle">제3중계소 방송탑 (1,100m)</text>
+
+                  {/* Reservoir (dam edge matches post_dam at x=43, y=85; labeled by post marker) */}
+                  <path d="M 32 82 Q 44 77 56 83 Q 53 91 41 90 Q 30 89 32 82 Z" fill="#9bc2cf" stroke="#5c8a99" strokeWidth="0.5" />
 
                   {/* Bearing Rays */}
                   {TRIANGULATION_POSTS.filter((p) => activePosts.includes(p.id)).map((p) => (
@@ -330,13 +333,13 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                     />
                   ))}
 
-                  {/* Target revealed */}
+                  {/* Target revealed at exact center of E-7 (45, 35) */}
                   {triangulated && (
                     <g>
-                      <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="3.6" fill="rgba(185,28,28,0.22)" stroke="#b91c1c" strokeWidth="0.7" />
+                      <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="3.4" fill="rgba(185,28,28,0.2)" stroke="#b91c1c" strokeWidth="0.7" />
                       <circle cx={TARGET_POINT.x} cy={TARGET_POINT.y} r="1.2" fill="#b91c1c" />
-                      <text x={TARGET_POINT.x} y={TARGET_POINT.y - 5} fontSize="3.1" fontWeight="bold" fill="#8b0000" textAnchor="middle">
-                        ★ 칸 E-7 (숲속 입구)
+                      <text x={TARGET_POINT.x} y={TARGET_POINT.y - 6.8} fontSize="3.0" fontWeight="bold" fill="#8b0000" textAnchor="middle">
+                        ★ E-7 (숲속 입구 · 북쪽 180m)
                       </text>
                     </g>
                   )}
@@ -346,8 +349,8 @@ export const MediaApp: React.FC<MediaAppProps> = ({
                     const active = activePosts.includes(p.id)
                     return (
                       <g key={p.id} style={{ cursor: 'pointer' }} onClick={() => togglePost(p.id)}>
-                        <circle cx={p.x} cy={p.y} r="2.8" fill={active ? '#b91c1c' : '#1d4ed8'} stroke="#fff" strokeWidth="0.7" />
-                        <text x={p.x} y={p.y + 6.2} fontSize="2.5" fill="#111" textAnchor="middle" fontWeight="bold">
+                        <circle cx={p.x} cy={p.y} r="2.6" fill={active ? '#b91c1c' : '#1d4ed8'} stroke="#fff" strokeWidth="0.7" />
+                        <text x={p.x} y={p.y + 6.0} fontSize="2.5" fill="#111" textAnchor="middle" fontWeight="bold">
                           {p.name.split(' ')[0]}
                         </text>
                       </g>
@@ -369,7 +372,7 @@ export const MediaApp: React.FC<MediaAppProps> = ({
               </div>
               {triangulated && (
                 <div className="tri-success">
-                  ★ 겹치기 완료! 지도 칸 <strong>E-7</strong> — 방송탑 북쪽 숲의 <strong>상부 보수 수직구</strong>를 찾았습니다. (단서 자동 수집)
+                  ★ 교차 완료! 지도 칸 <strong>E-7</strong> (방송탑 북쪽 약 180m 숲속) — <strong>상부 보수 수직구</strong> 위치를 확인했습니다.
                 </div>
               )}
             </div>

@@ -10,6 +10,7 @@ import {
   decodeMagnoliaCode,
   MORSE_SAMPLES,
   PHOTO_RECORDS,
+  TARGET_POINT,
   TRIANGULATION_POSTS,
 } from '../../src/data/radioAndMap'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from '../../src/data/reports'
@@ -20,7 +21,7 @@ import {
   createFreshSave,
   mergeSaveIntoAchievements,
 } from '../../src/utils/storage'
-import { computeEndingStatus, isBlankValueCorrect } from '../../src/utils/validation'
+import { computeEndingStatus, isBlankValueCorrect, isRelationValueCorrect } from '../../src/utils/validation'
 
 function extractClueTokens(text: string): string[] {
   return [...text.matchAll(/\{\{clue:([^|}]+)\|/g)].map((m) => m[1].trim())
@@ -373,4 +374,53 @@ describe('정답 검증기 및 난수 해독기 로직', () => {
     expect(counts.bonusCount).toBe(4)
     expect(counts.totalCount).toBe(7)
   })
+
+  it('주관식 유사 정답(날짜·조사·경미 오타·관계도)은 인정하고 다른 날짜/코드는 거부한다', () => {
+    const allBlanks = REPORT_CHAPTERS.flatMap((c) => c.blanks)
+    const dateBlank = allBlanks.find((b) => b.id === 'c1_date')!
+    expect(isBlankValueCorrect(dateBlank, '1992년 7월 14일')).toBe(true)
+    expect(isBlankValueCorrect(dateBlank, '92.7.14')).toBe(true)
+    expect(isBlankValueCorrect(dateBlank, '7월 14일')).toBe(true)
+    expect(isBlankValueCorrect(dateBlank, '1992-07-15')).toBe(false)
+
+    const blastBlank = allBlanks.find((b) => b.id === 'c2_blast')!
+    expect(isBlankValueCorrect(blastBlank, '불법 발파')).toBe(true)
+    expect(isBlankValueCorrect(blastBlank, '무허가발바')).toBe(true)
+
+    const fakeDemolish = allBlanks.find((b) => b.id === 'c2_demo')!
+    expect(isBlankValueCorrect(fakeDemolish, '가짜 철거')).toBe(true)
+    expect(isBlankValueCorrect(fakeDemolish, '허위 철거로')).toBe(true)
+
+    const sensorBlank = allBlanks.find((b) => b.id === 'c5_s03')!
+    expect(isBlankValueCorrect(sensorBlank, '03')).toBe(true)
+    expect(isBlankValueCorrect(sensorBlank, '3명')).toBe(true)
+    expect(isBlankValueCorrect(sensorBlank, '02')).toBe(false)
+
+    const kwonSlot = RELATION_SLOTS.find((r) => r.clueId === 'kwon_oseong')!
+    expect(isRelationValueCorrect(kwonSlot, '권오성')).toBe(true)
+    expect(isRelationValueCorrect(kwonSlot, '권오성 실장')).toBe(true)
+    expect(isRelationValueCorrect(kwonSlot, '권 실장')).toBe(true)
+    expect(isRelationValueCorrect(kwonSlot, '박도현')).toBe(false)
+  })
+
+  it('삼각측량 관측소 좌표·방위각이 E-7 격자 중앙과 수학적으로 일치한다', () => {
+    expect(TARGET_POINT.grid).toBe('E-7')
+    // E column = x in [40, 50], north-up row 7 = y in [30, 40]
+    expect(TARGET_POINT.x).toBeGreaterThan(40)
+    expect(TARGET_POINT.x).toBeLessThan(50)
+    expect(TARGET_POINT.y).toBeGreaterThan(30)
+    expect(TARGET_POINT.y).toBeLessThan(40)
+
+    for (const post of TRIANGULATION_POSTS) {
+      const m = post.bearing.match(/(\d+)/)
+      expect(m, `${post.id} bearing format`).toBeTruthy()
+      const expectedDeg = Number(m![1])
+      const dx = TARGET_POINT.x - post.x
+      const dyNorth = post.y - TARGET_POINT.y
+      const actualDeg = ((Math.atan2(dx, dyNorth) * 180) / Math.PI + 360) % 360
+      const diff = Math.min(Math.abs(actualDeg - expectedDeg), 360 - Math.abs(actualDeg - expectedDeg))
+      expect(diff, `${post.id} (${post.bearing}) actual=${actualDeg.toFixed(1)}°`).toBeLessThanOrEqual(1.0)
+    }
+  })
 })
+
