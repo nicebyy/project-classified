@@ -135,7 +135,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 }}
               >
                 <span>▶ CASE 03 이어하기</span>
-                <small>해원: 열세 번째 제령</small>
+                <small>제령</small>
               </button>
             )}
             <button
