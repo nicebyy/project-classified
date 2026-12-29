@@ -16,6 +16,9 @@ import { PauseMenuModal } from './components/PauseMenuModal'
 import { SaveLoadModal } from './components/SaveLoadModal'
 import { WindowFrame } from './components/WindowFrame'
 import { CLUE_MAP, STARTER_CLUE_IDS } from './data/clues'
+import { Ep2Game, loadEp2Save, persistEp2Save } from './ep2/Ep2Game'
+import { createFreshEp2Save } from './ep2/data'
+import type { Ep2EndingId, Ep2Save } from './ep2/types'
 import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
 import type {
@@ -89,7 +92,8 @@ function clampWindowBounds(win: WindowState, cssZoom: number): WindowState {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'menu' | 'intro' | 'playing'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'intro' | 'playing' | 'ep2'>('menu')
+  const [ep2Save, setEp2Save] = useState<Ep2Save | null>(() => loadEp2Save())
   const [save, setSave] = useState<GameSave>(() => loadAutosave() || createFreshSave('ep01_ryeongha', false))
   const [slots, setSlots] = useState<(SaveSlotRecord | null)[]>(loadSaveSlots)
   const [checkpoints, setCheckpoints] = useState<Record<number, ChapterCheckpoint>>(() => {
@@ -629,6 +633,15 @@ export default function App() {
 
   const startNewGame = (episodeId = 'ep01_ryeongha') => {
     retroAudio.stopAll()
+    if (episodeId === 'ep02_ironstake') {
+      const freshEp2 = createFreshEp2Save(true)
+      persistEp2Save(freshEp2)
+      setEp2Save(freshEp2)
+      setShowEnding(false)
+      setStartOpen(false)
+      setScreen('ep2')
+      return
+    }
     clearAutosave()
     const fresh = createFreshSave(episodeId, true)
     setSave(fresh)
@@ -739,19 +752,64 @@ export default function App() {
   const openWindowsList = (Object.values(windows) as WindowState[]).filter((w) => w.isOpen)
   const crtClass = `crt-overlay crt-overlay--${settings.crtIntensity}`
 
+  const handleEp2UnlockEnding = (
+    ending: Ep2EndingId,
+    flags: { rubbing: boolean; map: boolean; uv: boolean; box: boolean }
+  ) => {
+    const tier: EndingTier = ending === 'normal' ? 'normal' : ending === 'true' ? 'true' : 'hidden'
+    setAchievementsByEp((prev) => {
+      const curr = prev.ep02_ironstake ?? {
+        unlockedEndings: [],
+        completedChapters: [],
+        relationsComplete: false,
+        ciphersUnlocked: false,
+        allMorseDecoded: false,
+        triangulationDone: false,
+      }
+      const nextEp: EpisodeAchievements = {
+        unlockedEndings: Array.from(new Set([...curr.unlockedEndings, tier])),
+        completedChapters: curr.completedChapters,
+        relationsComplete: curr.relationsComplete || flags.rubbing,
+        triangulationDone: curr.triangulationDone || flags.map,
+        allMorseDecoded: curr.allMorseDecoded || flags.uv,
+        ciphersUnlocked: curr.ciphersUnlocked || flags.box,
+      }
+      const next = { ...prev, ep02_ironstake: nextEp }
+      persistAchievements(next)
+      return next
+    })
+  }
+
   return (
     <>
-      {settings.crtEnabled && <div className={crtClass} />}
+      {settings.crtEnabled && screen !== 'ep2' && <div className={crtClass} />}
 
-      {screen === 'menu' ? (
+      {screen === 'ep2' ? (
+        <Ep2Game
+          initialSave={ep2Save}
+          muted={settings.muted}
+          onToggleMute={() => updateSettings({ muted: !settings.muted })}
+          onOpenOptions={() => setShowOptions(true)}
+          onReturnToMenu={() => {
+            setEp2Save(loadEp2Save())
+            setScreen('menu')
+          }}
+          onUnlockEnding={handleEp2UnlockEnding}
+        />
+      ) : screen === 'menu' ? (
         <MainMenu
           hasProgress={hasProgress}
+          hasEp2Progress={Boolean(ep2Save?.started)}
           progressPct={overallPct}
           chaptersDone={save.solvedChapters.length}
           achievementsByEp={achievementsByEp}
           muted={settings.muted}
           onToggleMute={() => updateSettings({ muted: !settings.muted })}
           onContinue={continueGame}
+          onContinueEp2={() => {
+            setEp2Save(loadEp2Save())
+            setScreen('ep2')
+          }}
           onNewGame={startNewGame}
           onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}
           onOpenOptions={() => setShowOptions(true)}

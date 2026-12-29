@@ -7,12 +7,14 @@ import { computeAchievementCounts, createEmptyAchievements } from '../utils/stor
 
 interface MainMenuProps {
   hasProgress: boolean
+  hasEp2Progress?: boolean
   progressPct: number
   chaptersDone: number
   achievementsByEp: Record<string, EpisodeAchievements>
   muted: boolean
   onToggleMute: () => void
   onContinue: () => void
+  onContinueEp2?: () => void
   onNewGame: (episodeId: string) => void
   onOpenSaveLoad: () => void
   onOpenOptions: () => void
@@ -21,12 +23,14 @@ interface MainMenuProps {
 
 export const MainMenu: React.FC<MainMenuProps> = ({
   hasProgress,
+  hasEp2Progress,
   progressPct,
   chaptersDone,
   achievementsByEp,
   muted,
   onToggleMute,
   onContinue,
+  onContinueEp2,
   onNewGame,
   onOpenSaveLoad,
   onOpenOptions,
@@ -118,9 +122,23 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <small>{chaptersDone}/6장 · {progressPct}%</small>
               </button>
             )}
+            {hasEp2Progress && onContinueEp2 && (
+              <button
+                type="button"
+                className="menu-nav-btn"
+                onClick={() => {
+                  retroAudio.stopMenuBgm()
+                  retroAudio.playClick()
+                  onContinueEp2()
+                }}
+              >
+                <span>▶ CASE 02 이어하기</span>
+                <small>13번째 쇠말뚝</small>
+              </button>
+            )}
             <button
               type="button"
-              className={`menu-nav-btn ${!hasProgress ? 'menu-nav-btn--primary' : ''} ${view === 'episodes' ? 'is-active' : ''}`}
+              className={`menu-nav-btn ${!hasProgress && !hasEp2Progress ? 'menu-nav-btn--primary' : ''} ${view === 'episodes' ? 'is-active' : ''}`}
               onClick={() => {
                 retroAudio.playClick()
                 setView('episodes')
