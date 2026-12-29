@@ -155,6 +155,7 @@ async function run() {
     await page.locator('.menu-bgm-btn').waitFor()
 
     assert.equal(await page.locator('.ach-panel').count(), 0, '메인 화면 케이스 카드에는 업적 패널이 없어야 함')
+    assert.equal(await page.getByText(/엔딩 \d+\/\d+|업적 \d+\/\d+/).count(), 0, '메인 화면에 업적/엔딩 달성도가 보이지 않아야 함')
     await page.locator('.menu-nav-btn', { hasText: '업적 보관함' }).click()
     await page.getByRole('heading', { name: '엔딩 & 업적 보관함' }).waitFor()
     const hiddenCard = page.locator('.vault-card--hidden')
@@ -171,9 +172,10 @@ async function run() {
 
     await page.locator('.menu-nav-btn', { hasText: '새로하기' }).click()
     await page.getByText('새로하기 — 에피소드 선택').waitFor()
-    await page.getByText('지도에서 지워진 수몰 마을').waitFor()
-    await page.getByText('개장 하루 전 폐쇄된 국립 요양원').waitFor()
-    await page.locator('.ep-card.is-playable').getByRole('button', { name: /이 에피소드 시작/ }).click()
+    await page.getByText('열세 번째 쇠말뚝: 뽑지 말았어야 할 못').waitFor()
+    assert.equal(await page.getByText('제작 예정').count(), 0, '예정 에피소드는 제거되어야 함')
+    assert.equal(await page.getByText(/엔딩 \d+\/\d+|업적 \d+\/\d+/).count(), 0, '새로하기 화면에 업적/엔딩 달성도가 보이지 않아야 함')
+    await page.locator('.ep-card.is-playable').first().getByRole('button', { name: /이 에피소드 시작/ }).click()
 
     await page.getByText('꺼져 있어야 할 중계소의 13분').waitFor()
     await page.getByRole('button', { name: '다음 →' }).click()

@@ -27,30 +27,4 @@ export const EPISODES: EpisodeMeta[] = [
       '1995년 광복 50주년 사업으로 뽑힌 쇠말뚝 12개. 그날 이후 시작된 저주파 진동과 압수된 양철 유물함. 방 안의 사물을 직접 만지고, 인벤토리 도구를 조합·사용해 13번째 중심 못의 진실에 접근한다.',
     coverImage: './images/ep2/room_chamber.jpg',
   },
-  {
-    id: 'ep03_sanatorium',
-    code: 'CASE 03',
-    title: '개장 하루 전 폐쇄된 국립 요양원',
-    subtitle: '1997년 외환위기 직전 준공 취소 미스터리',
-    era: '1996 / 1997 / 2002',
-    location: '해안 폐쇄 단지 (기획 중)',
-    status: 'coming_soon',
-    playtime: '업데이트 예정',
-    summary:
-      '완공 다음 날 개장하기로 했던 대형 국립 요양원이 단 하루도 운영되지 못한 채 봉쇄됐다. 부도 공고보다 먼저 퇴직한 당직 직원들의 행적을 추적한다.',
-    coverImage: './images/bunker_door_1983.jpg',
-  },
-  {
-    id: 'ep04_submerged',
-    code: 'CASE 04',
-    title: '지도에서 지워진 수몰 마을',
-    subtitle: '1987년 개정 지도 누락 · 보상 대장 불일치 사건',
-    era: '1978 / 1987 / 2001',
-    location: '미공개 내륙 수몰 지구 (기획 중)',
-    status: 'coming_soon',
-    playtime: '업데이트 예정',
-    summary:
-      '어느 해 발행된 지형도부터 조용히 삭제된 산골 마을. 공식 기록상 집단 이주가 완료됐지만, 항공사진과 보건소 역학조사표의 시점이 맞지 않는다.',
-    coverImage: './images/reservoir_1992.jpg',
-  },
 ]

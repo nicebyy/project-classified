@@ -3077,7 +3077,7 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 
 .archive-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   flex-shrink: 0;
 }
@@ -3145,8 +3145,8 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 
 .archive-case-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -3178,7 +3178,7 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 .archive-case-thumb-wrap {
   position: relative;
   width: 100%;
-  height: 104px;
+  height: 148px;
   overflow: hidden;
   background: #070b09;
   border-bottom: 1px solid #26362b;
@@ -3645,8 +3645,8 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 
 .ep-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
 }
 
 .ep-card {

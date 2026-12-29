@@ -41,22 +41,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [vaultEpId, setVaultEpId] = useState<string>(EPISODES[0].id)
 
   const playableEps = EPISODES.filter((e) => e.status === 'playable')
-  const totalAchDone = playableEps.reduce(
-    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).totalCount,
-    0
-  )
-  const totalAchMax = playableEps.reduce(
-    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).totalMax,
-    0
-  )
-  const totalEndingsDone = playableEps.reduce(
-    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).endingsCount,
-    0
-  )
-  const totalEndingsMax = playableEps.reduce(
-    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).endingsMax,
-    0
-  )
 
   const vaultEp = EPISODES.find((e) => e.id === vaultEpId) ?? EPISODES[0]
   const vaultAch = achievementsByEp[vaultEp.id] ?? createEmptyAchievements()
@@ -166,7 +150,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               }}
             >
               <span>🏆 업적 보관함</span>
-              <small>{totalAchDone}/{totalAchMax}</small>
             </button>
             <button
               type="button"
@@ -230,19 +213,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <div className="archive-stat-card">
                   <div className="archive-stat-label">OPEN CASES · 공개 사건</div>
                   <div className="archive-stat-val">
-                    {playableEps.length} <span>/ {EPISODES.length}</span>
+                    {playableEps.length} <span>CASES</span>
                   </div>
                 </div>
                 <div className="archive-stat-card">
-                  <div className="archive-stat-label">ENDINGS · 수집 엔딩</div>
+                  <div className="archive-stat-label">ARCHIVE STATUS · 터미널 상태</div>
                   <div className="archive-stat-val">
-                    {totalEndingsDone} <span>/ {totalEndingsMax}</span>
-                  </div>
-                </div>
-                <div className="archive-stat-card">
-                  <div className="archive-stat-label">ACHIEVEMENTS · 달성 업적</div>
-                  <div className="archive-stat-val">
-                    {totalAchDone} <span>/ {totalAchMax}</span>
+                    ONLINE <span>· READY</span>
                   </div>
                 </div>
               </div>
@@ -262,50 +239,36 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   </button>
                 </div>
                 <div className="archive-case-grid">
-                  {EPISODES.map((ep) => {
-                    const locked = ep.status !== 'playable'
-                    const epCounts = computeAchievementCounts(achievementsByEp[ep.id])
-                    return (
-                      <button
-                        key={ep.id}
-                        type="button"
-                        className={`archive-case-card ${locked ? 'is-locked' : 'is-live'}`}
-                        onClick={() => {
-                          if (locked) {
-                            retroAudio.playError()
-                            return
-                          }
-                          retroAudio.playClick()
-                          setSelectedEp(ep)
-                          setView('episodes')
-                        }}
-                      >
-                        <div className="archive-case-thumb-wrap">
-                          {ep.coverImage && (
-                            <img src={ep.coverImage} alt={ep.title} className="archive-case-thumb" />
-                          )}
-                          <span className={`archive-case-pill ${locked ? 'is-soon' : 'is-open'}`}>
-                            {locked ? 'LOCKED' : 'OPEN'}
-                          </span>
-                        </div>
-                        <div className="archive-case-body">
-                          <div className="archive-case-code">{ep.code} · {ep.era}</div>
-                          <div className="archive-case-title">{ep.title}</div>
-                          <div className="archive-case-meta">
-                            {locked
-                              ? '기밀 해제 대기 (추후 추가)'
-                              : `엔딩 ${epCounts.endingsCount}/3 · 업적 ${epCounts.totalCount}/${epCounts.totalMax}`}
-                          </div>
-                        </div>
-                      </button>
-                    )
-                  })}
+                  {EPISODES.map((ep) => (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      className="archive-case-card is-live"
+                      onClick={() => {
+                        retroAudio.playClick()
+                        setSelectedEp(ep)
+                        setView('episodes')
+                      }}
+                    >
+                      <div className="archive-case-thumb-wrap">
+                        {ep.coverImage && (
+                          <img src={ep.coverImage} alt={ep.title} className="archive-case-thumb" />
+                        )}
+                        <span className="archive-case-pill is-open">OPEN</span>
+                      </div>
+                      <div className="archive-case-body">
+                        <div className="archive-case-code">{ep.code} · {ep.era}</div>
+                        <div className="archive-case-title">{ep.title}</div>
+                        <div className="archive-case-meta">{ep.location}</div>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="archive-foot">
                 <span>SYS: CLASSIFIED-OS 99 · LOCAL ARCHIVE READY</span>
-                <span>신규 사건 파일은 순차적으로 공개됩니다</span>
+                <span>등록 사건 {EPISODES.length}건 · 열람 가능</span>
               </div>
             </div>
           ) : view === 'achievements' ? (
@@ -449,45 +412,37 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 </button>
               </div>
               <div className="ep-grid">
-                {EPISODES.map((ep) => {
-                  const locked = ep.status !== 'playable'
-                  const epAch = achievementsByEp[ep.id]
-                  const epCounts = computeAchievementCounts(epAch)
-                  return (
-                    <div
-                      key={ep.id}
-                      className={`ep-card ${locked ? 'is-locked' : 'is-playable'} ${selectedEp.id === ep.id ? 'is-selected' : ''}`}
-                      onClick={() => {
-                        retroAudio.playClick()
-                        setSelectedEp(ep)
+                {EPISODES.map((ep) => (
+                  <div
+                    key={ep.id}
+                    className={`ep-card is-playable ${selectedEp.id === ep.id ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      retroAudio.playClick()
+                      setSelectedEp(ep)
+                    }}
+                  >
+                    <div className="ep-card-top">
+                      <span className="ep-code">{ep.code}</span>
+                      <span className="ep-pill is-live">OPEN</span>
+                    </div>
+                    {ep.coverImage && (
+                      <img src={ep.coverImage} alt={ep.title} className="ep-card-img" />
+                    )}
+                    <h3>{ep.title}</h3>
+                    <div className="ep-card-sub">{ep.era} · {ep.playtime}</div>
+                    <p>{ep.summary}</p>
+                    <button
+                      type="button"
+                      className="win98-btn win98-btn-primary"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleStartEpisode(ep)
                       }}
                     >
-                      <div className="ep-card-top">
-                        <span className="ep-code">{ep.code}</span>
-                        <span className={`ep-pill ${locked ? 'is-soon' : 'is-live'}`}>
-                          {locked ? '제작 예정' : `엔딩 ${epCounts.endingsCount}/3`}
-                        </span>
-                      </div>
-                      {ep.coverImage && (
-                        <img src={ep.coverImage} alt={ep.title} className="ep-card-img" />
-                      )}
-                      <h3>{ep.title}</h3>
-                      <div className="ep-card-sub">{ep.era} · {ep.playtime}</div>
-                      <p>{ep.summary}</p>
-                      <button
-                        type="button"
-                        disabled={locked}
-                        className="win98-btn win98-btn-primary"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleStartEpisode(ep)
-                        }}
-                      >
-                        {locked ? '추후 업데이트 예정' : '이 에피소드 시작 →'}
-                      </button>
-                    </div>
-                  )
-                })}
+                      이 에피소드 시작 →
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
           )}
