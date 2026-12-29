@@ -45,6 +45,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).totalMax,
     0
   )
+  const totalEndingsDone = playableEps.reduce(
+    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).endingsCount,
+    0
+  )
+  const totalEndingsMax = playableEps.reduce(
+    (sum, ep) => sum + computeAchievementCounts(achievementsByEp[ep.id]).endingsMax,
+    0
+  )
 
   const vaultEp = EPISODES.find((e) => e.id === vaultEpId) ?? EPISODES[0]
   const vaultAch = achievementsByEp[vaultEp.id] ?? createEmptyAchievements()
@@ -172,36 +180,114 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               onClick={() => onToggleMute()}
               title={muted ? 'BGM 켜기' : 'BGM 음소거'}
             >
-              {muted ? '🔇 BGM 음소거됨' : '♪ BGM · 1143 kHz AMBIENT'}
+              {muted ? '🔇 BGM 음소거됨' : '♪ BGM · ARCHIVE AMBIENT'}
             </button>
           </div>
 
           <div className="menu-footer-note">
-            AM 1143 kHz · STANDBY<br />
+            ARCHIVE TERMINAL · STANDBY<br />
             © nicebyy / project-classified
           </div>
         </aside>
 
-        {/* Right Panel: Home Dossier / Episode Selector / Dedicated Achievements Vault */}
+        {/* Right Panel: Anthology Home Hub / Episode Selector / Dedicated Achievements Vault */}
         <section className="menu-right">
           {view === 'home' ? (
-            <div className="dossier-card">
-              <div className="dossier-badge">SELECTED CASE · {selectedEp.code}</div>
-              <div className="dossier-cover-wrap">
-                {selectedEp.coverImage && (
-                  <img src={selectedEp.coverImage} alt={selectedEp.title} className="dossier-cover" />
-                )}
-                <div className="dossier-cover-overlay">
-                  <span>{selectedEp.era}</span>
-                  <span>{selectedEp.location}</span>
+            <div className="archive-hub">
+              <div className="archive-hero">
+                <div className="archive-radar" aria-hidden="true" />
+                <div className="archive-hero-inner">
+                  <div className="archive-status-pill">
+                    <span className="archive-dot" /> ARCHIVE TERMINAL · EYES ONLY
+                  </div>
+                  <h2 className="archive-headline">지워진 기록, 남겨진 흔적들.</h2>
+                  <p className="archive-lead">
+                    대한민국 근현대 미제·은폐·오컬트 사건의 백업을 복원해<br />
+                    진실과 기록의 빈틈을 맞춰 나가는 인터랙티브 아카이브 미스터리.
+                  </p>
                 </div>
               </div>
-              <h2 className="dossier-title">{selectedEp.title}</h2>
-              <div className="dossier-subtitle">{selectedEp.subtitle}</div>
-              <p className="dossier-summary">{selectedEp.summary}</p>
-              <div className="dossier-meta-row">
-                <span>분량: {selectedEp.playtime}</span>
-                <span>오디오: 앰비언트 BGM · 4음 차임벨 · 모스 부호</span>
+
+              <div className="archive-stats">
+                <div className="archive-stat-card">
+                  <div className="archive-stat-label">OPEN CASES · 공개 사건</div>
+                  <div className="archive-stat-val">
+                    {playableEps.length} <span>/ {EPISODES.length}</span>
+                  </div>
+                </div>
+                <div className="archive-stat-card">
+                  <div className="archive-stat-label">ENDINGS · 수집 엔딩</div>
+                  <div className="archive-stat-val">
+                    {totalEndingsDone} <span>/ {totalEndingsMax}</span>
+                  </div>
+                </div>
+                <div className="archive-stat-card">
+                  <div className="archive-stat-label">ACHIEVEMENTS · 달성 업적</div>
+                  <div className="archive-stat-val">
+                    {totalAchDone} <span>/ {totalAchMax}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="archive-index">
+                <div className="archive-index-head">
+                  <span>CASE DIRECTORY · 등록 사건 목록</span>
+                  <button
+                    type="button"
+                    className="archive-index-more"
+                    onClick={() => {
+                      retroAudio.playClick()
+                      setView('episodes')
+                    }}
+                  >
+                    전체 보기 / 시작 →
+                  </button>
+                </div>
+                <div className="archive-case-grid">
+                  {EPISODES.map((ep) => {
+                    const locked = ep.status !== 'playable'
+                    const epCounts = computeAchievementCounts(achievementsByEp[ep.id])
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        className={`archive-case-card ${locked ? 'is-locked' : 'is-live'}`}
+                        onClick={() => {
+                          if (locked) {
+                            retroAudio.playError()
+                            return
+                          }
+                          retroAudio.playClick()
+                          setSelectedEp(ep)
+                          setView('episodes')
+                        }}
+                      >
+                        <div className="archive-case-thumb-wrap">
+                          {ep.coverImage && (
+                            <img src={ep.coverImage} alt={ep.title} className="archive-case-thumb" />
+                          )}
+                          <span className={`archive-case-pill ${locked ? 'is-soon' : 'is-open'}`}>
+                            {locked ? 'LOCKED' : 'OPEN'}
+                          </span>
+                        </div>
+                        <div className="archive-case-body">
+                          <div className="archive-case-code">{ep.code} · {ep.era}</div>
+                          <div className="archive-case-title">{ep.title}</div>
+                          <div className="archive-case-meta">
+                            {locked
+                              ? '기밀 해제 대기 (추후 추가)'
+                              : `엔딩 ${epCounts.endingsCount}/3 · 업적 ${epCounts.totalCount}/${epCounts.totalMax}`}
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="archive-foot">
+                <span>SYS: CLASSIFIED-OS 99 · LOCAL ARCHIVE READY</span>
+                <span>신규 사건 파일은 순차적으로 공개됩니다</span>
               </div>
             </div>
           ) : view === 'achievements' ? (
