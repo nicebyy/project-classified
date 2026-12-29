@@ -1689,33 +1689,40 @@
 .ep2-poly-spot {
   fill: transparent;
   stroke: transparent;
-  stroke-width: 0.28;
+  stroke-width: 0;
   stroke-linejoin: round;
   cursor: pointer;
   pointer-events: all;
   vector-effect: non-scaling-stroke;
   outline: none;
-  transition: stroke 0.16s ease, fill 0.16s ease, filter 0.16s ease;
+  transition: stroke 0.22s ease, fill 0.22s ease, filter 0.22s ease;
 }
 
 .ep2-poly-spot:hover,
 .ep2-poly-spot:focus-visible {
-  fill: rgba(251, 191, 36, 0.06);
-  stroke: rgba(253, 224, 71, 0.88);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+  fill: rgba(255, 238, 196, 0.065);
+  stroke: rgba(255, 240, 200, 0.36);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 9px rgba(255, 224, 150, 0.38));
 }
 
-.ep2-poly-spot.has-alert {
-  stroke: rgba(56, 189, 248, 0.82);
-  stroke-width: 2.2;
-  fill: rgba(56, 189, 248, 0.08);
-  animation: ep2PolyAlert 1.8s ease-in-out infinite;
+/* Subtle pulsing screen-corner dot indicator instead of harsh full-object wireframe */
+.ep2-laptop-ping-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9), 0 0 2px #fff;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 8;
+  animation: ep2PingDot 1.6s ease-in-out infinite;
 }
 
-@keyframes ep2PolyAlert {
-  0%, 100% { stroke-opacity: 0.5; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.4)); }
-  50% { stroke-opacity: 1; filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.85)); }
+@keyframes ep2PingDot {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.88); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
 }
 
 /* Smooth Zoom-In Inspection HUD */
@@ -2183,3 +2190,573 @@
   gap: 8px;
   margin-top: 16px;
 }
+
+/* ──────────────────────────────────────────────────────────
+   Reconstructed Close-Up Scenes (Zero Flat CSS Zoom)
+   ────────────────────────────────────────────────────────── */
+.closeup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 5, 7, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: ep2BackdropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.closeup-shell {
+  width: min(920px, 95vw);
+  max-height: 90vh;
+  background: #101216;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+  animation: ep2CardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.closeup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: #161920;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.closeup-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f8fafc;
+  font-size: 15px;
+}
+
+.closeup-kicker {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.closeup-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #222630;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.closeup-close-btn:hover {
+  background: #333b4a;
+}
+
+.closeup-stage {
+  position: relative;
+  min-height: 440px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #1c1f24 0%, #090b0e 100%);
+  overflow: auto;
+}
+
+/* 1. Corkboard close-up */
+.cu-corkboard {
+  width: 100%;
+  min-height: 390px;
+  background:
+    radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 1px),
+    linear-gradient(145deg, #6e4f2f 0%, #523920 55%, #3f2b17 100%);
+  background-size: 6px 6px, 100% 100%;
+  border: 14px solid #2b1d12;
+  border-radius: 4px;
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.65), 0 18px 40px rgba(0, 0, 0, 0.65);
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 24px;
+  position: relative;
+}
+
+.cu-clip-paper {
+  position: relative;
+  background: linear-gradient(180deg, #dfd4ba 0%, #cbbca0 100%);
+  color: #1f1b16;
+  padding: 18px 14px 14px;
+  border-radius: 2px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.cu-clip-left { transform: rotate(-2.4deg); }
+.cu-clip-right { transform: rotate(1.9deg); }
+
+.cu-clip-pin {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f87171, #991b1b);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+
+.cu-paper-date {
+  font-size: 10px;
+  font-weight: 700;
+  color: #5c4b36;
+  margin-top: 6px;
+}
+
+.cu-paper-head {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1c1917;
+  margin: 4px 0 8px;
+  line-height: 1.25;
+}
+
+.cu-paper-note {
+  margin-top: 8px;
+  font-weight: 700;
+  color: #7f1d1d;
+  background: rgba(254, 226, 226, 0.5);
+  padding: 4px 6px;
+  border-left: 3px solid #991b1b;
+}
+
+.cu-map-center {
+  position: relative;
+  background: #d8cdb4;
+  padding: 10px 10px 26px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.6deg);
+}
+
+.cu-map-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.25) contrast(1.06);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.cu-map-label {
+  position: absolute;
+  bottom: 6px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #3f3428;
+}
+
+.cu-map-peel {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: #1f242c;
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.cu-map-peel.is-peeled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cu-hidden-key-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 18, 22, 0.94);
+  color: #fef3c7;
+  border: 1px solid #f59e0b;
+  padding: 6px 10px;
+  border-radius: 5px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  animation: ep2CardIn 0.25s ease;
+}
+
+.cu-hidden-key-btn img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.cu-hidden-key-btn span {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cu-board-action {
+  margin-top: 10px;
+  width: 100%;
+  font-size: 12px !important;
+  padding: 7px 10px !important;
+}
+
+/* 2. CRT TV Close-Up */
+.cu-crt-room {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.cu-crt-housing {
+  width: min(640px, 92%);
+  background: linear-gradient(180deg, #2d3138 0%, #191b20 100%);
+  border: 2px solid #424852;
+  border-radius: 18px;
+  padding: 20px 22px 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 2px 3px rgba(255, 255, 255, 0.14);
+}
+
+.cu-crt-screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 26px / 18px;
+  overflow: hidden;
+  background: #0c0f12;
+  border: 4px solid #090b0d;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+}
+
+.cu-crt-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.42) contrast(1.22) brightness(0.88) sepia(0.08);
+}
+
+.cu-crt-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.24) 0px,
+    rgba(0, 0, 0, 0.24) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.cu-crt-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 28% 22%, rgba(255, 255, 255, 0.16) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.cu-crt-bug {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: monospace;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.cu-crt-chyron {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  background: rgba(10, 14, 24, 0.88);
+  border-top: 2px solid #dc2626;
+  color: #f8fafc;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cu-crt-tag {
+  background: #dc2626;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.cu-crt-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 0 8px;
+}
+
+.cu-crt-brand {
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.cu-crt-knobs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cu-crt-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.cu-crt-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #14171c;
+  border: 1px solid #525866;
+}
+
+/* 3. Cracked Survey Window */
+.cu-window-wrap {
+  position: relative;
+  width: min(760px, 95%);
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cu-window-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 38%;
+  transform: scale(1.38);
+  filter: blur(1.2px) brightness(0.75) saturate(0.7);
+}
+
+.cu-window-fog {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(203, 213, 225, 0.22) 0%, rgba(15, 23, 42, 0.58) 100%);
+  pointer-events: none;
+}
+
+.cu-window-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cu-window-caption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  background: rgba(8, 10, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px 16px;
+  border-radius: 5px;
+  color: #e2e8f0;
+}
+
+.cu-window-caption strong {
+  color: #fde68a;
+  font-size: 13px;
+}
+
+.cu-window-caption p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* 4. 12-Zodiac Gate Close-Up */
+.cu-gate-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.cu-gate-mist {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(125, 211, 252, 0.14) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.cu-gate-svg {
+  width: min(360px, 68vw);
+  height: auto;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.85));
+}
+
+.cu-gate-note {
+  font-size: 13px;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  padding: 8px 16px;
+  border-radius: 4px;
+}
+
+.cu-gate-note strong {
+  color: #7dd3fc;
+}
+
+/* 5. Vestibule Moss-Wiping Stone Inscription */
+.cu-inscription-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.cu-stone-slab {
+  position: relative;
+  width: min(640px, 94%);
+  aspect-ratio: 2 / 1;
+  background:
+    radial-gradient(circle at 30% 35%, #373c41 0%, #202428 65%, #121518 100%);
+  border: 8px solid #181a1e;
+  border-radius: 6px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85), 0 18px 40px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cu-engraved-text {
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cu-engrave-hanja {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 22px;
+  padding-left: 22px;
+  color: #94a3b8;
+  text-shadow: 0 -2px 2px rgba(0, 0, 0, 0.9), 0 2px 1px rgba(255, 255, 255, 0.14);
+}
+
+.cu-engrave-sub {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.cu-engrave-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.cu-moss-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  transition: opacity 0.45s ease;
+}
+
+.cu-moss-canvas.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cu-inscription-meta {
+  font-size: 13px;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+/* Series lock styles on MainMenu episode cards */
+.ep-card.is-locked,
+.archive-case-card.is-locked {
+  opacity: 0.74;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+.ep-card.is-locked .ep-card-img,
+.archive-case-card.is-locked .archive-case-thumb {
+  filter: grayscale(0.9) brightness(0.45) blur(1px);
+}
+
+.ep-pill.is-locked,
+.archive-case-pill.is-locked {
+  background: rgba(51, 65, 85, 0.85) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+}
+
+.ep2-continue-series-btn {
+  background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+  color: #fffbeb;
+  border: 1px solid #f59e0b;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+}
+
+.ep2-continue-series-btn:hover {
+  filter: brightness(1.12);
+}
+

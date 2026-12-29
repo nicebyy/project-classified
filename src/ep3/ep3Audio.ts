@@ -309,41 +309,99 @@ class Ep3SpatialAudioEngine {
     })
   }
 
-  /** Subtle cassette motor click & gentle hiss */
+  /** Realistic stereo 4-step walking sequence for EP.03 room transitions */
+  public playFootstep(surface: 'wood' | 'dirt' | 'stone') {
+    const ctx = this.ensureCtx()
+    if (!ctx) return
+    const now = ctx.currentTime
+    let cursor = 0.02
+    for (let idx = 0; idx < 4; idx++) {
+      const t = now + cursor
+      const panner = ctx.createStereoPanner()
+      panner.pan.value = idx % 2 === 0 ? -0.32 : 0.32
+      panner.connect(ctx.destination)
+      const pitch = 0.92 + Math.random() * 0.16
+      const volScale = idx === 3 ? 0.6 : 0.9 + Math.random() * 0.14
+
+      const heel = ctx.createBufferSource()
+      heel.buffer = this.noiseBuffer(ctx, 0.085)
+      const hf = ctx.createBiquadFilter()
+      hf.type = 'bandpass'
+      hf.frequency.value = (surface === 'wood' ? 410 : surface === 'dirt' ? 1750 : 620) * pitch
+      hf.Q.value = surface === 'dirt' ? 0.85 : 2.3
+      const hg = ctx.createGain()
+      hg.gain.setValueAtTime(0.0001, t)
+      hg.gain.linearRampToValueAtTime(this.vol((surface === 'dirt' ? 0.13 : 0.15) * volScale), t + 0.007)
+      hg.gain.exponentialRampToValueAtTime(0.0001, t + (surface === 'dirt' ? 0.08 : 0.06))
+      heel.connect(hf)
+      hf.connect(hg)
+      hg.connect(panner)
+      heel.start(t)
+      heel.stop(t + 0.085)
+
+      const toeT = t + 0.06 + Math.random() * 0.014
+      const toe = ctx.createBufferSource()
+      toe.buffer = this.noiseBuffer(ctx, 0.08)
+      const tf = ctx.createBiquadFilter()
+      tf.type = 'bandpass'
+      tf.frequency.value = (surface === 'wood' ? 560 : surface === 'dirt' ? 2450 : 940) * pitch
+      tf.Q.value = surface === 'dirt' ? 0.75 : 1.9
+      const tg = ctx.createGain()
+      tg.gain.setValueAtTime(0.0001, toeT)
+      tg.gain.linearRampToValueAtTime(this.vol(0.085 * volScale), toeT + 0.01)
+      tg.gain.exponentialRampToValueAtTime(0.0001, toeT + 0.07)
+      toe.connect(tf)
+      tf.connect(tg)
+      tg.connect(panner)
+      toe.start(toeT)
+      toe.stop(toeT + 0.08)
+
+      cursor += 0.35 + Math.random() * 0.05
+    }
+  }
+
+  /** Crisp mechanical cassette button click */
   public playCassetteClick() {
     const ctx = this.ensureCtx()
     if (!ctx) return
     const now = ctx.currentTime
-    const o = ctx.createOscillator()
-    o.type = 'square'
-    o.frequency.setValueAtTime(420, now)
-    o.frequency.exponentialRampToValueAtTime(160, now + 0.04)
+    const snap = ctx.createBufferSource()
+    snap.buffer = this.noiseBuffer(ctx, 0.025)
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 2600
+    bp.Q.value = 3.0
     const g = ctx.createGain()
-    g.gain.setValueAtTime(this.vol(0.08), now)
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05)
-    o.connect(g)
+    g.gain.setValueAtTime(this.vol(0.14), now)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022)
+    snap.connect(bp)
+    bp.connect(g)
     g.connect(ctx.destination)
-    o.start(now)
-    o.stop(now + 0.055)
+    snap.start(now)
+    snap.stop(now + 0.025)
   }
 
-  /** Soft low thump when impurity ticks upward (NOT a jumpscare) */
+  /** Subtle cold stone whisper / distant air draft (NOT a jumpscare or booming thump) */
   public playDreadPulse() {
     const ctx = this.ensureCtx()
     if (!ctx) return
     const now = ctx.currentTime
-    const o = ctx.createOscillator()
-    o.type = 'sine'
-    o.frequency.setValueAtTime(68, now)
-    o.frequency.exponentialRampToValueAtTime(42, now + 0.55)
+    const src = ctx.createBufferSource()
+    src.buffer = this.noiseBuffer(ctx, 0.55)
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.setValueAtTime(320, now)
+    bp.frequency.exponentialRampToValueAtTime(160, now + 0.5)
+    bp.Q.value = 3.2
     const g = ctx.createGain()
     g.gain.setValueAtTime(0.0001, now)
-    g.gain.linearRampToValueAtTime(this.vol(0.18), now + 0.12)
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.6)
-    o.connect(g)
+    g.gain.linearRampToValueAtTime(this.vol(0.11), now + 0.14)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52)
+    src.connect(bp)
+    bp.connect(g)
     g.connect(ctx.destination)
-    o.start(now)
-    o.stop(now + 0.62)
+    src.start(now)
+    src.stop(now + 0.55)
   }
 }
 

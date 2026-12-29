@@ -786,12 +786,19 @@ export default function App() {
         triangulationDone: curr.triangulationDone || flags.map,
         allMorseDecoded: curr.allMorseDecoded || flags.uv,
         ciphersUnlocked: curr.ciphersUnlocked || flags.box,
+        ep3Unlocked: Boolean(curr.ep3Unlocked || ending === 'hidden_pull'),
       }
       const next = { ...prev, ep02_ironstake: nextEp }
       persistAchievements(next)
       return next
     })
   }
+
+  const ep3Unlocked = Boolean(
+    achievementsByEp.ep02_ironstake?.ep3Unlocked ||
+      ep2Save?.endingId === 'hidden_pull' ||
+      ep3Save?.started
+  )
 
   const handleEp3UnlockEnding = (
     ending: Ep3EndingId,
@@ -848,6 +855,15 @@ export default function App() {
             setEp2Save(loadEp2Save())
             setScreen('menu')
           }}
+          onContinueToEp3={() => {
+            const existing = loadEp3Save()
+            if (existing?.started) {
+              setEp3Save(existing)
+              setScreen('ep3')
+            } else {
+              startNewGame('ep03_exorcism')
+            }
+          }}
           onUnlockEnding={handleEp2UnlockEnding}
         />
       ) : screen === 'menu' ? (
@@ -855,6 +871,7 @@ export default function App() {
           hasProgress={hasProgress}
           hasEp2Progress={Boolean(ep2Save?.started)}
           hasEp3Progress={Boolean(ep3Save?.started)}
+          ep3Unlocked={ep3Unlocked}
           progressPct={overallPct}
           chaptersDone={save.solvedChapters.length}
           achievementsByEp={achievementsByEp}

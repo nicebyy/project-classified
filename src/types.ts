@@ -330,6 +330,7 @@ export interface EpisodeAchievements {
   ciphersUnlocked: boolean
   allMorseDecoded: boolean
   triangulationDone: boolean
+  ep3Unlocked?: boolean
 }
 
 export interface ElectronAPI {

@@ -9,6 +9,7 @@ interface MainMenuProps {
   hasProgress: boolean
   hasEp2Progress?: boolean
   hasEp3Progress?: boolean
+  ep3Unlocked?: boolean
   progressPct: number
   chaptersDone: number
   achievementsByEp: Record<string, EpisodeAchievements>
@@ -27,6 +28,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   hasProgress,
   hasEp2Progress,
   hasEp3Progress,
+  ep3Unlocked = false,
   progressPct,
   chaptersDone,
   achievementsByEp,
@@ -44,7 +46,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [selectedEp, setSelectedEp] = useState<EpisodeMeta>(EPISODES[0])
   const [vaultEpId, setVaultEpId] = useState<string>(EPISODES[0].id)
 
-  const playableEps = EPISODES.filter((e) => e.status === 'playable')
+  const isEpLocked = (ep: EpisodeMeta) => ep.id === 'ep03_exorcism' && !ep3Unlocked
+  const playableEps = EPISODES.filter((e) => e.status === 'playable' && !isEpLocked(e))
 
   const vaultEp = EPISODES.find((e) => e.id === vaultEpId) ?? EPISODES[0]
   const vaultAch = achievementsByEp[vaultEp.id] ?? createEmptyAchievements()
@@ -257,36 +260,43 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   </button>
                 </div>
                 <div className="archive-case-grid">
-                  {EPISODES.map((ep) => (
-                    <button
-                      key={ep.id}
-                      type="button"
-                      className="archive-case-card is-live"
-                      onClick={() => {
-                        retroAudio.playClick()
-                        setSelectedEp(ep)
-                        setView('episodes')
-                      }}
-                    >
-                      <div className="archive-case-thumb-wrap">
-                        {ep.coverImage && (
-                          <img src={ep.coverImage} alt={ep.title} className="archive-case-thumb" />
-                        )}
-                        <span className="archive-case-pill is-open">OPEN</span>
-                      </div>
-                      <div className="archive-case-body">
-                        <div className="archive-case-code">{ep.code} · {ep.era}</div>
-                        <div className="archive-case-title">{ep.title}</div>
-                        <div className="archive-case-meta">{ep.location}</div>
-                      </div>
-                    </button>
-                  ))}
+                  {EPISODES.map((ep) => {
+                    const locked = isEpLocked(ep)
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        className={`archive-case-card ${locked ? 'is-locked' : 'is-live'}`}
+                        onClick={() => {
+                          retroAudio.playClick()
+                          setSelectedEp(ep)
+                          setView('episodes')
+                        }}
+                      >
+                        <div className="archive-case-thumb-wrap">
+                          {ep.coverImage && (
+                            <img src={ep.coverImage} alt={ep.title} className="archive-case-thumb" />
+                          )}
+                          <span className={`archive-case-pill ${locked ? 'is-locked' : 'is-open'}`}>
+                            {locked ? 'LOCKED' : 'OPEN'}
+                          </span>
+                        </div>
+                        <div className="archive-case-body">
+                          <div className="archive-case-code">{ep.code} · {ep.era}</div>
+                          <div className="archive-case-title">{ep.title}</div>
+                          <div className="archive-case-meta">
+                            {locked ? 'CASE 02 특정 결말 달성 시 개방' : ep.location}
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 
               <div className="archive-foot">
                 <span>SYS: CLASSIFIED-OS 99 · LOCAL ARCHIVE READY</span>
-                <span>등록 사건 {EPISODES.length}건 · 열람 가능</span>
+                <span>등록 사건 {EPISODES.length}건 · 열람 가능 {playableEps.length}건</span>
               </div>
             </div>
           ) : view === 'achievements' ? (
@@ -430,37 +440,49 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 </button>
               </div>
               <div className="ep-grid">
-                {EPISODES.map((ep) => (
-                  <div
-                    key={ep.id}
-                    className={`ep-card is-playable ${selectedEp.id === ep.id ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      retroAudio.playClick()
-                      setSelectedEp(ep)
-                    }}
-                  >
-                    <div className="ep-card-top">
-                      <span className="ep-code">{ep.code}</span>
-                      <span className="ep-pill is-live">OPEN</span>
-                    </div>
-                    {ep.coverImage && (
-                      <img src={ep.coverImage} alt={ep.title} className="ep-card-img" />
-                    )}
-                    <h3>{ep.title}</h3>
-                    <div className="ep-card-sub">{ep.era} · {ep.playtime}</div>
-                    <p>{ep.summary}</p>
-                    <button
-                      type="button"
-                      className="win98-btn win98-btn-primary"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleStartEpisode(ep)
+                {EPISODES.map((ep) => {
+                  const locked = isEpLocked(ep)
+                  return (
+                    <div
+                      key={ep.id}
+                      className={`ep-card ${locked ? 'is-locked' : 'is-playable'} ${selectedEp.id === ep.id ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        retroAudio.playClick()
+                        setSelectedEp(ep)
                       }}
                     >
-                      이 에피소드 시작 →
-                    </button>
-                  </div>
-                ))}
+                      <div className="ep-card-top">
+                        <span className="ep-code">{ep.code}</span>
+                        <span className={`ep-pill ${locked ? 'is-locked' : 'is-live'}`}>
+                          {locked ? 'LOCKED' : 'OPEN'}
+                        </span>
+                      </div>
+                      {ep.coverImage && (
+                        <img src={ep.coverImage} alt={ep.title} className="ep-card-img" />
+                      )}
+                      <h3>{ep.title}</h3>
+                      <div className="ep-card-sub">
+                        {locked ? 'CASE 02 · 말뚝 후속편' : `${ep.era} · ${ep.playtime}`}
+                      </div>
+                      <p>
+                        {locked
+                          ? '이 기록은 봉인되어 있습니다. CASE 02(말뚝)의 특정 결말에 도달하면 이어서 진행할 수 있습니다.'
+                          : ep.summary}
+                      </p>
+                      <button
+                        type="button"
+                        className={`win98-btn ${locked ? '' : 'win98-btn-primary'}`}
+                        disabled={locked}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          if (!locked) handleStartEpisode(ep)
+                        }}
+                      >
+                        {locked ? '잠김 — CASE 02 먼저 진행' : '이 에피소드 시작 →'}
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}

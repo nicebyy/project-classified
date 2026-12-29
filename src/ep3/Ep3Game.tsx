@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArtifactInspectModal } from '../components/ArtifactInspectModal'
 import { BagDrawer } from '../components/BagDrawer'
+import { CloseUpSceneModal } from '../components/CloseUpSceneModal'
 import { BagIcon, BookIcon, LockSmallIcon, MenuLinesIcon, VolumeOffIcon, VolumeOnIcon } from '../components/icons/EscapeIcons'
 import { retroAudio } from '../utils/audio'
 import { getItemVisual } from '../utils/itemAssets'
@@ -98,8 +99,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
   const [overlay, setOverlay] = useState<Ep3OverlayMode>('none')
   const [showBag, setShowBag] = useState(false)
   const [inspectItem, setInspectItem] = useState<string | null>(null)
-  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number } | null>(null)
-  const [zoomInspect, setZoomInspect] = useState<{ title: string; caption: string } | null>(null)
+  const [showInscriptionCloseUp, setShowInscriptionCloseUp] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [transitioning, setTransitioning] = useState(false)
   const [showPause, setShowPause] = useState(false)
@@ -176,14 +176,12 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
         setShowBag(false)
         return
       }
-      if (zoomInspect) {
-        setZoomInspect(null)
-        setZoomOrigin(null)
+      if (showInscriptionCloseUp) {
+        setShowInscriptionCloseUp(false)
         return
       }
       if (overlay !== 'none') {
         setOverlay('none')
-        setZoomOrigin(null)
         return
       }
       if (showEnding) return
@@ -191,7 +189,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [showBag, zoomInspect, overlay, showEnding])
+  }, [showBag, showInscriptionCloseUp, overlay, showEnding])
 
   const unreadMsgCount = useMemo(
     () => EP3_MESSENGER_EVENTS.filter((m) => m.cond(save) && !save.seenMsgIds.includes(m.id)).length,
@@ -200,7 +198,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
 
   const moveToRoom = (target: Ep3RoomId) => {
     if (transitioning || target === save.currentRoom) return
-    ep3Audio.playPageFlip()
+    ep3Audio.playFootstep(EP3_ROOMS[target].surface)
     setTransitioning(true)
     window.setTimeout(() => {
       updateSave((prev) => {
@@ -357,10 +355,9 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
       return
     }
 
-    if (spot.id === 'vestibule_inscription' && spot.zoomInspect) {
+    if (spot.id === 'vestibule_inscription') {
       ep3Audio.playSpiritBell(-0.4, 0.92)
-      setZoomOrigin({ x: spot.x + spot.w / 2, y: spot.y + spot.h / 2 })
-      setZoomInspect(spot.zoomInspect)
+      setShowInscriptionCloseUp(true)
       return
     }
 
@@ -621,17 +618,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
           ref={stageRef}
           className={`ep2-stage ep3-stage-3d ${transitioning ? 'is-fade' : ''}`}
         >
-          <div
-            className="ep2-zoom-layer"
-            style={
-              zoomOrigin
-                ? {
-                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                    transform: 'scale(2.0)',
-                  }
-                : { transformOrigin: '50% 50%', transform: 'scale(1)' }
-            }
-          >
+          <div className="ep2-zoom-layer">
             <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
             <ThreeAtmosphereCanvas
               mood={room.mood}
@@ -644,8 +631,8 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
               style={{ opacity: Math.min(0.85, 0.25 + save.impurity / 130) }}
             />
 
-            {/* Exact Perspective SVG Polygon Hotspots — ZERO hover text tooltips! */}
-            {!zoomInspect && (
+            {/* Exact Perspective SVG Polygon Hotspots — soft warm glow on hover only, ZERO wireframe alerts */}
+            {!showInscriptionCloseUp && (
               <svg
                 className="ep2-poly-layer"
                 viewBox="0 0 100 100"
@@ -655,12 +642,11 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
                   const pts =
                     spot.polygon ??
                     `${spot.x},${spot.y} ${spot.x + spot.w},${spot.y} ${spot.x + spot.w},${spot.y + spot.h} ${spot.x},${spot.y + spot.h}`
-                  const showPulse = spot.id === 'hideout_laptop' && unreadMsgCount > 0
                   return (
                     <polygon
                       key={spot.id}
                       points={pts}
-                      className={`ep2-poly-spot ${showPulse ? 'has-alert' : ''}`}
+                      className="ep2-poly-spot"
                       role="button"
                       tabIndex={0}
                       aria-label={spot.label}
@@ -676,29 +662,16 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
                 })}
               </svg>
             )}
-          </div>
 
-          {zoomInspect && (
-            <div className="ep2-zoom-hud">
-              <div className="ep2-zoom-card">
-                <div className="ep2-zoom-title">{zoomInspect.title}</div>
-                <p>{zoomInspect.caption}</p>
-                <div className="ep2-zoom-actions">
-                  <button
-                    type="button"
-                    className="win98-btn"
-                    onClick={() => {
-                      retroAudio.playClick()
-                      setZoomInspect(null)
-                      setZoomOrigin(null)
-                    }}
-                  >
-                    ← 뒤로 물러나기
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+            {/* Subtle pulsing screen-corner dot on hideout laptop for unread messages */}
+            {!showInscriptionCloseUp && save.currentRoom === 'hideout' && unreadMsgCount > 0 && (
+              <span
+                className="ep2-laptop-ping-dot"
+                style={{ left: '61.5%', top: '53.0%' }}
+                aria-hidden="true"
+              />
+            )}
+          </div>
 
           {notice && <div className="ep2-notice-toast">{notice}</div>}
         </div>
@@ -1071,6 +1044,19 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
           onTriggerEnding={triggerEnding}
           onNotice={showNotice}
           onClose={() => setOverlay('none')}
+        />
+      )}
+
+      {showInscriptionCloseUp && (
+        <CloseUpSceneModal
+          sceneId="vestibule_inscription"
+          onInscriptionRevealed={() => {
+            showNotice('석벽의 이끼 아래에서 지워진 이름 [설이 (雪伊)]를 확인했습니다!')
+          }}
+          onClose={() => {
+            retroAudio.playClick()
+            setShowInscriptionCloseUp(false)
+          }}
         />
       )}
 

@@ -208,79 +208,173 @@ class Ep2FoleyEngine {
     this.currentAmbience = 'none'
   }
 
-  /** Two soft footsteps when moving between rooms */
+  /** Realistic stereo 4-step walking sequence (heel + toe layering, surface-specific EQ) */
   public playFootstep(surface: 'wood' | 'concrete' | 'gravel' | 'stone') {
     const ctx = this.ensureCtx()
     if (!ctx) return
     const now = ctx.currentTime
-    const steps = [0, 0.22]
-    steps.forEach((offset, idx) => {
-      const t = now + offset
-      const src = ctx.createBufferSource()
-      src.buffer = this.makeNoiseBuffer(ctx, 0.09)
-      const filt = ctx.createBiquadFilter()
+    const stepCount = 4
+    let cursor = 0.02
+    for (let idx = 0; idx < stepCount; idx++) {
+      const t = now + cursor
+      const pan = idx % 2 === 0 ? -0.34 : 0.34
+      const panner = ctx.createStereoPanner()
+      panner.pan.value = pan
+      panner.connect(ctx.destination)
+
+      const pitchJitter = 0.92 + Math.random() * 0.18
+      const volScale = (idx === stepCount - 1 ? 0.62 : 0.9 + Math.random() * 0.16)
+
+      // Heel contact (crisp localized impact)
+      const heel = ctx.createBufferSource()
+      heel.buffer = this.makeNoiseBuffer(ctx, 0.08)
+      const hFilt = ctx.createBiquadFilter()
       if (surface === 'wood') {
-        filt.type = 'bandpass'
-        filt.frequency.value = idx === 0 ? 290 : 340
-        filt.Q.value = 1.8
+        hFilt.type = 'bandpass'
+        hFilt.frequency.value = 390 * pitchJitter
+        hFilt.Q.value = 2.6
       } else if (surface === 'concrete') {
-        filt.type = 'highpass'
-        filt.frequency.value = 600
+        hFilt.type = 'bandpass'
+        hFilt.frequency.value = 1150 * pitchJitter
+        hFilt.Q.value = 1.9
       } else if (surface === 'gravel') {
-        filt.type = 'bandpass'
-        filt.frequency.value = 1650
-        filt.Q.value = 0.8
+        hFilt.type = 'bandpass'
+        hFilt.frequency.value = 2150 * pitchJitter
+        hFilt.Q.value = 0.75
       } else {
-        filt.type = 'lowpass'
-        filt.frequency.value = 480
+        hFilt.type = 'bandpass'
+        hFilt.frequency.value = 640 * pitchJitter
+        hFilt.Q.value = 2.1
       }
-      const g = ctx.createGain()
-      g.gain.setValueAtTime(0.0001, t)
-      g.gain.linearRampToValueAtTime(this.vol(surface === 'gravel' ? 0.14 : 0.18), t + 0.01)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085)
-      src.connect(filt)
-      filt.connect(g)
-      g.connect(ctx.destination)
-      src.start(t)
-      src.stop(t + 0.09)
-    })
+      const hg = ctx.createGain()
+      hg.gain.setValueAtTime(0.0001, t)
+      hg.gain.linearRampToValueAtTime(
+        this.vol((surface === 'gravel' ? 0.13 : 0.16) * volScale),
+        t + 0.006
+      )
+      hg.gain.exponentialRampToValueAtTime(0.0001, t + (surface === 'gravel' ? 0.075 : 0.055))
+      heel.connect(hFilt)
+      hFilt.connect(hg)
+      hg.connect(panner)
+      heel.start(t)
+      heel.stop(t + 0.08)
+
+      // Toe roll / scuff slightly delayed for human gait realism
+      const toeT = t + 0.058 + Math.random() * 0.015
+      const toe = ctx.createBufferSource()
+      toe.buffer = this.makeNoiseBuffer(ctx, 0.095)
+      const tFilt = ctx.createBiquadFilter()
+      tFilt.type = 'bandpass'
+      tFilt.frequency.value =
+        surface === 'gravel' ? 2800 * pitchJitter : surface === 'wood' ? 540 * pitchJitter : 920 * pitchJitter
+      tFilt.Q.value = surface === 'gravel' ? 0.7 : 1.8
+      const tg = ctx.createGain()
+      tg.gain.setValueAtTime(0.0001, toeT)
+      tg.gain.linearRampToValueAtTime(this.vol(0.095 * volScale), toeT + 0.012)
+      tg.gain.exponentialRampToValueAtTime(0.0001, toeT + (surface === 'gravel' ? 0.09 : 0.068))
+      toe.connect(tFilt)
+      tFilt.connect(tg)
+      tg.connect(panner)
+      toe.start(toeT)
+      toe.stop(toeT + 0.095)
+
+      // Subtle dry floorboard creak on wood
+      if (surface === 'wood' && idx === 1) {
+        const creak = ctx.createBufferSource()
+        creak.buffer = this.makeNoiseBuffer(ctx, 0.14)
+        const cf = ctx.createBiquadFilter()
+        cf.type = 'bandpass'
+        cf.frequency.setValueAtTime(780, t + 0.02)
+        cf.frequency.linearRampToValueAtTime(640, t + 0.13)
+        cf.Q.value = 11
+        const cg = ctx.createGain()
+        cg.gain.setValueAtTime(0.0001, t + 0.02)
+        cg.gain.linearRampToValueAtTime(this.vol(0.04), t + 0.05)
+        cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.14)
+        creak.connect(cf)
+        cf.connect(cg)
+        cg.connect(panner)
+        creak.start(t + 0.02)
+        creak.stop(t + 0.15)
+      }
+
+      cursor += 0.34 + Math.random() * 0.05
+    }
   }
 
+  /** Dry mechanical door latch & hinge friction (zero booming triangle thump) */
   public playDoor(kind: 'wood' | 'iron' | 'stone') {
     const ctx = this.ensureCtx()
     if (!ctx) return
     const now = ctx.currentTime
+    // 1. Crisp metallic latch snap
+    const snap = ctx.createBufferSource()
+    snap.buffer = this.makeNoiseBuffer(ctx, 0.03)
+    const sf = ctx.createBiquadFilter()
+    sf.type = 'bandpass'
+    sf.frequency.value = kind === 'iron' ? 2400 : 1850
+    sf.Q.value = 3.2
+    const sg = ctx.createGain()
+    sg.gain.setValueAtTime(this.vol(0.11), now)
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.026)
+    snap.connect(sf)
+    sf.connect(sg)
+    sg.connect(ctx.destination)
+    snap.start(now)
+    snap.stop(now + 0.03)
+
+    // 2. Short hinge rub noise
     if (kind === 'wood') {
-      const o = ctx.createOscillator()
-      o.type = 'triangle'
-      o.frequency.setValueAtTime(160, now)
-      o.frequency.exponentialRampToValueAtTime(92, now + 0.22)
-      const g = ctx.createGain()
-      g.gain.setValueAtTime(this.vol(0.18), now)
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26)
-      o.connect(g)
-      g.connect(ctx.destination)
-      o.start(now)
-      o.stop(now + 0.28)
+      const rub = ctx.createBufferSource()
+      rub.buffer = this.makeNoiseBuffer(ctx, 0.16)
+      const rf = ctx.createBiquadFilter()
+      rf.type = 'bandpass'
+      rf.frequency.setValueAtTime(920, now + 0.02)
+      rf.frequency.linearRampToValueAtTime(680, now + 0.16)
+      rf.Q.value = 7
+      const rg = ctx.createGain()
+      rg.gain.setValueAtTime(0.0001, now + 0.02)
+      rg.gain.linearRampToValueAtTime(this.vol(0.055), now + 0.05)
+      rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.17)
+      rub.connect(rf)
+      rf.connect(rg)
+      rg.connect(ctx.destination)
+      rub.start(now + 0.02)
+      rub.stop(now + 0.18)
     } else if (kind === 'iron') {
-      const o = ctx.createOscillator()
-      o.type = 'sawtooth'
-      o.frequency.setValueAtTime(210, now)
-      o.frequency.linearRampToValueAtTime(145, now + 0.34)
-      const bp = ctx.createBiquadFilter()
-      bp.type = 'bandpass'
-      bp.frequency.value = 540
-      bp.Q.value = 4
-      const g = ctx.createGain()
-      g.gain.setValueAtTime(this.vol(0.12), now)
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38)
-      o.connect(bp)
-      bp.connect(g)
-      g.connect(ctx.destination)
-      o.start(now)
-      o.stop(now + 0.4)
+      const rub = ctx.createBufferSource()
+      rub.buffer = this.makeNoiseBuffer(ctx, 0.24)
+      const rf = ctx.createBiquadFilter()
+      rf.type = 'bandpass'
+      rf.frequency.setValueAtTime(1250, now + 0.02)
+      rf.frequency.linearRampToValueAtTime(840, now + 0.24)
+      rf.Q.value = 10
+      const rg = ctx.createGain()
+      rg.gain.setValueAtTime(0.0001, now + 0.02)
+      rg.gain.linearRampToValueAtTime(this.vol(0.075), now + 0.06)
+      rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.25)
+      rub.connect(rf)
+      rf.connect(rg)
+      rg.connect(ctx.destination)
+      rub.start(now + 0.02)
+      rub.stop(now + 0.26)
     } else {
-      this.playEarthTremor(0.65)
+      const scrape = ctx.createBufferSource()
+      scrape.buffer = this.makeNoiseBuffer(ctx, 0.34)
+      const rf = ctx.createBiquadFilter()
+      rf.type = 'bandpass'
+      rf.frequency.setValueAtTime(420, now + 0.02)
+      rf.frequency.linearRampToValueAtTime(260, now + 0.32)
+      rf.Q.value = 2.4
+      const rg = ctx.createGain()
+      rg.gain.setValueAtTime(0.0001, now + 0.02)
+      rg.gain.linearRampToValueAtTime(this.vol(0.11), now + 0.08)
+      rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34)
+      scrape.connect(rf)
+      rf.connect(rg)
+      rg.connect(ctx.destination)
+      scrape.start(now + 0.02)
+      scrape.stop(now + 0.36)
     }
   }
 
