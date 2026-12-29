@@ -19,6 +19,9 @@ import { CLUE_MAP, STARTER_CLUE_IDS } from './data/clues'
 import { Ep2Game, loadEp2Save, persistEp2Save } from './ep2/Ep2Game'
 import { createFreshEp2Save } from './ep2/data'
 import type { Ep2EndingId, Ep2Save } from './ep2/types'
+import { Ep3Game, loadEp3Save, persistEp3Save } from './ep3/Ep3Game'
+import { createFreshEp3Save } from './ep3/data'
+import type { Ep3EndingId, Ep3Save } from './ep3/types'
 import { EPISODES } from './data/episodes'
 import { INITIAL_MAILS, RELATION_SLOTS, REPORT_CHAPTERS } from './data/reports'
 import type {
@@ -92,8 +95,9 @@ function clampWindowBounds(win: WindowState, cssZoom: number): WindowState {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'menu' | 'intro' | 'playing' | 'ep2'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'intro' | 'playing' | 'ep2' | 'ep3'>('menu')
   const [ep2Save, setEp2Save] = useState<Ep2Save | null>(() => loadEp2Save())
+  const [ep3Save, setEp3Save] = useState<Ep3Save | null>(() => loadEp3Save())
   const [save, setSave] = useState<GameSave>(() => loadAutosave() || createFreshSave('ep01_ryeongha', false))
   const [slots, setSlots] = useState<(SaveSlotRecord | null)[]>(loadSaveSlots)
   const [checkpoints, setCheckpoints] = useState<Record<number, ChapterCheckpoint>>(() => {
@@ -642,6 +646,15 @@ export default function App() {
       setScreen('ep2')
       return
     }
+    if (episodeId === 'ep03_exorcism') {
+      const freshEp3 = createFreshEp3Save(true)
+      persistEp3Save(freshEp3)
+      setEp3Save(freshEp3)
+      setShowEnding(false)
+      setStartOpen(false)
+      setScreen('ep3')
+      return
+    }
     clearAutosave()
     const fresh = createFreshSave(episodeId, true)
     setSave(fresh)
@@ -780,11 +793,52 @@ export default function App() {
     })
   }
 
+  const handleEp3UnlockEnding = (
+    ending: Ep3EndingId,
+    flags: { manual: boolean; bell: boolean; obang: boolean; tablets: boolean }
+  ) => {
+    const tier: EndingTier =
+      ending === 'true_exorcism' ? 'true' : ending === 'hidden_echo' ? 'hidden' : 'normal'
+    setAchievementsByEp((prev) => {
+      const curr = prev.ep03_exorcism ?? {
+        unlockedEndings: [],
+        completedChapters: [],
+        relationsComplete: false,
+        ciphersUnlocked: false,
+        allMorseDecoded: false,
+        triangulationDone: false,
+      }
+      const nextEp: EpisodeAchievements = {
+        unlockedEndings: Array.from(new Set([...curr.unlockedEndings, tier])),
+        completedChapters: curr.completedChapters,
+        relationsComplete: curr.relationsComplete || flags.manual,
+        allMorseDecoded: curr.allMorseDecoded || flags.bell,
+        triangulationDone: curr.triangulationDone || flags.obang,
+        ciphersUnlocked: curr.ciphersUnlocked || flags.tablets,
+      }
+      const next = { ...prev, ep03_exorcism: nextEp }
+      persistAchievements(next)
+      return next
+    })
+  }
+
   return (
     <>
-      {settings.crtEnabled && screen !== 'ep2' && <div className={crtClass} />}
+      {settings.crtEnabled && screen !== 'ep2' && screen !== 'ep3' && <div className={crtClass} />}
 
-      {screen === 'ep2' ? (
+      {screen === 'ep3' ? (
+        <Ep3Game
+          initialSave={ep3Save}
+          muted={settings.muted}
+          onToggleMute={() => updateSettings({ muted: !settings.muted })}
+          onOpenOptions={() => setShowOptions(true)}
+          onReturnToMenu={() => {
+            setEp3Save(loadEp3Save())
+            setScreen('menu')
+          }}
+          onUnlockEnding={handleEp3UnlockEnding}
+        />
+      ) : screen === 'ep2' ? (
         <Ep2Game
           initialSave={ep2Save}
           muted={settings.muted}
@@ -800,6 +854,7 @@ export default function App() {
         <MainMenu
           hasProgress={hasProgress}
           hasEp2Progress={Boolean(ep2Save?.started)}
+          hasEp3Progress={Boolean(ep3Save?.started)}
           progressPct={overallPct}
           chaptersDone={save.solvedChapters.length}
           achievementsByEp={achievementsByEp}
@@ -809,6 +864,10 @@ export default function App() {
           onContinueEp2={() => {
             setEp2Save(loadEp2Save())
             setScreen('ep2')
+          }}
+          onContinueEp3={() => {
+            setEp3Save(loadEp3Save())
+            setScreen('ep3')
           }}
           onNewGame={startNewGame}
           onOpenSaveLoad={() => setShowSaveLoad('loadOnly')}

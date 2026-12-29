@@ -1,0 +1,677 @@
+/* ──────────────────────────────────────────────────────────
+   project-classified — CASE 03 (해원: 열세 번째 제령)
+   3D Parallax · Three.js Atmosphere · Shamanic Exorcism UI
+   ────────────────────────────────────────────────────────── */
+
+.ep3-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #07080b;
+  color: #f1ede4;
+  font-family: 'Malgun Gothic', 'Pretendard', system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ep3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, #161419 0%, #0d0c10 100%);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+  z-index: 25;
+}
+
+.ep3-case-pill {
+  background: #4c1d95;
+  color: #ede9fe;
+  border: 1px solid #a78bfa;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  letter-spacing: 0.08em;
+}
+
+.ep3-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ep3-impurity-pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.ep3-impurity-pill strong {
+  color: #93c5fd;
+}
+
+.ep3-manual-btn {
+  background: #422006;
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ep3-manual-btn:hover {
+  background: #78350f;
+}
+
+/* ── 3D Perspective Stage & Three.js Overlay ── */
+.ep3-perspective-wrap {
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+.ep3-stage-3d {
+  transition: transform 0.14s ease-out, opacity 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+.ep3-three-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ep3-impurity-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(8, 12, 22, 0.88) 100%);
+  transition: opacity 0.8s ease;
+}
+
+.ep3-inv-chip {
+  padding: 6px 11px;
+  gap: 6px;
+  cursor: pointer;
+  color: #f3f4f6;
+}
+
+.ep3-inv-chip:hover {
+  border-color: #fbbf24;
+  background: #2f2514;
+}
+
+/* ── Shared EP3 Modals ── */
+.ep3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 5, 10, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 65;
+  padding: 16px;
+}
+
+.ep3-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c4b5fd;
+  letter-spacing: 0.08em;
+}
+
+.ep3-close-btn {
+  background: #27272a;
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 5px 11px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.ep3-btn {
+  background: #27272a;
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.ep3-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ep3-primary-btn {
+  background: #6d28d9;
+  color: #fff;
+  border: 1px solid #a78bfa;
+  padding: 7px 15px;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.ep3-primary-btn:hover:not(:disabled) {
+  background: #7c3aed;
+}
+
+.ep3-primary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Illustrated Shamanic Manual Book ── */
+.ep3-manual-book {
+  width: min(680px, 94vw);
+  background: #f5ecd6;
+  color: #261d12;
+  border: 3px solid #6b4e2e;
+  border-radius: 6px;
+  padding: 20px 24px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
+}
+
+.ep3-manual-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ep3-manual-book .ep3-kicker {
+  color: #854d0e;
+}
+
+.ep3-manual-book h3 {
+  margin: 3px 0 0;
+  font-family: 'Batang', 'Noto Serif KR', serif;
+  font-size: 21px;
+}
+
+.ep3-manual-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ep3-manual-tabs button {
+  background: #e5d8ba;
+  color: #44331d;
+  border: 1px solid #9c825c;
+  padding: 5px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ep3-manual-tabs button.is-active {
+  background: #5c3d1e;
+  color: #fef3c7;
+}
+
+.ep3-manual-tabs button.is-read {
+  border-color: #15803d;
+}
+
+.ep3-manual-page {
+  background: #fcf8ee;
+  border: 1px solid #cbb794;
+  padding: 16px 20px;
+}
+
+.ep3-manual-page h4 {
+  margin: 0 0 6px;
+  font-family: 'Batang', 'Noto Serif KR', serif;
+  font-size: 17px;
+  color: #3f2b16;
+}
+
+.ep3-manual-summary {
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.ep3-manual-diagram {
+  background: #efe5ce;
+  border-left: 3px solid #92400e;
+  padding: 10px 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: #292014;
+}
+
+.ep3-manual-body {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+
+.ep3-manual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.ep3-manual-count {
+  font-size: 12px;
+  color: #5c462b;
+  font-weight: 700;
+}
+
+/* ── Altar, Candles, Obang, Tablets, Craft ── */
+.ep3-altar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.ep3-altar-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #1b1d24;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.ep3-altar-slot select {
+  background: #0d0f14;
+  color: #fef3c7;
+  border: 1px solid #6b7280;
+  padding: 6px;
+  font-size: 13px;
+}
+
+.ep3-candle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.ep3-candle-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px;
+  background: #1b1d24;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e5e7eb;
+  font-size: 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ep3-candle-btn span {
+  font-size: 28px;
+}
+
+.ep3-candle-btn.is-lit {
+  background: #422006;
+  border-color: #fbbf24;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+
+.ep3-cassette-box {
+  padding: 16px;
+  background: #101217;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.ep3-transcript {
+  margin-top: 14px;
+  text-align: left;
+  background: #1a1c22;
+  padding: 12px 14px;
+  border-left: 3px solid #a78bfa;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.ep3-cross-note {
+  color: #d8b4fe;
+  font-weight: 700;
+}
+
+.ep3-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ep3-roster-real {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ep3-roster-real span {
+  color: #64748b;
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.ep3-tablet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ep3-tablet-btn {
+  padding: 10px;
+  background: #27221d;
+  border: 1px solid #78716c;
+  color: #fef3c7;
+  font-family: 'Batang', serif;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ep3-tablet-btn:hover:not(:disabled) {
+  background: #44332a;
+  border-color: #fbbf24;
+}
+
+.ep3-tablet-btn.is-removed {
+  background: #14261c;
+  border-color: #10b981;
+  color: #6ee7b7;
+  text-decoration: line-through;
+}
+
+.ep3-craft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ep3-craft-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1a1d24;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 12px 14px;
+  border-radius: 4px;
+}
+
+.ep3-craft-row.is-done {
+  border-color: #10b981;
+  background: #0d261d;
+}
+
+.ep3-craft-row small {
+  display: block;
+  color: #9ca3af;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* ── Grand 3-Stage Exorcism Ritual Overlay ── */
+.ep3-ritual-card {
+  width: min(860px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(12, 13, 20, 0.96);
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  border-radius: 6px;
+  padding: 20px 22px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+}
+
+.ep3-ritual-steps {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ep3-ritual-steps span {
+  font-size: 12px;
+  padding: 4px 11px;
+  border-radius: 3px;
+  background: #1f2430;
+  color: #9ca3af;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ep3-ritual-steps span.is-active {
+  background: #2e1065;
+  color: #ede9fe;
+  border-color: #a78bfa;
+  font-weight: 700;
+}
+
+.ep3-ritual-steps span.is-done {
+  background: #064e3b;
+  color: #a7f3d0;
+  border-color: #10b981;
+}
+
+.ep3-r1-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+}
+
+.ep3-subhead {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+
+.ep3-salt-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 440 / 300;
+  background: radial-gradient(circle, #1e1b18 0%, #090a0d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ep3-salt-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 216px;
+  height: 216px;
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(248, 250, 252, 0.35);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ep3-salt-center-stake {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #2b1815;
+  border: 2px solid #991b1b;
+  color: #fecaca;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.ep3-salt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ep3-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.ep3-obang-map {
+  position: relative;
+  height: 196px;
+  background: #14161e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+
+.ep3-obang-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 36px;
+  border: 2px solid;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ep3-incense-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ep3-incense-btn {
+  flex: 1;
+  padding: 7px 6px;
+  background: #1e2028;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e5e7eb;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ep3-incense-btn.is-lit {
+  background: #451a03;
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+
+.ep3-r2-panel,
+.ep3-r3-panel {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.ep3-r2-desc {
+  font-size: 14px;
+  color: #d1d5db;
+}
+
+.ep3-name-chips {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.ep3-name-chips span {
+  padding: 10px 18px;
+  background: #231d18;
+  border: 1px solid #f59e0b;
+  color: #fef3c7;
+  font-family: 'Batang', serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ep3-bell-action {
+  background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+  color: #fef3c7;
+  border: 2px solid #fbbf24;
+  padding: 12px 26px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+}
+
+.ep3-name-input-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.ep3-name-input {
+  width: 220px;
+  padding: 9px 14px;
+  font-size: 18px;
+  font-family: 'Batang', serif;
+  background: #0b0c10;
+  color: #fef3c7;
+  border: 2px solid #a78bfa;
+  text-align: center;
+}
+
+.ep3-r3-alt {
+  margin-top: 16px;
+}
+
+.ep3-ritual-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ep3-danger-link {
+  background: transparent;
+  color: #f87171;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+}

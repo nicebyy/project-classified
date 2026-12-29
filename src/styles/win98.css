@@ -3145,7 +3145,7 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 
 .archive-case-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 12px;
   overflow-y: auto;
   padding-right: 2px;
@@ -3645,7 +3645,7 @@ html.text-xxlarge .blank-slot { font-size: 18px; }
 
 .ep-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 14px;
 }
 

@@ -8,6 +8,7 @@ import { computeAchievementCounts, createEmptyAchievements } from '../utils/stor
 interface MainMenuProps {
   hasProgress: boolean
   hasEp2Progress?: boolean
+  hasEp3Progress?: boolean
   progressPct: number
   chaptersDone: number
   achievementsByEp: Record<string, EpisodeAchievements>
@@ -15,6 +16,7 @@ interface MainMenuProps {
   onToggleMute: () => void
   onContinue: () => void
   onContinueEp2?: () => void
+  onContinueEp3?: () => void
   onNewGame: (episodeId: string) => void
   onOpenSaveLoad: () => void
   onOpenOptions: () => void
@@ -24,6 +26,7 @@ interface MainMenuProps {
 export const MainMenu: React.FC<MainMenuProps> = ({
   hasProgress,
   hasEp2Progress,
+  hasEp3Progress,
   progressPct,
   chaptersDone,
   achievementsByEp,
@@ -31,6 +34,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onToggleMute,
   onContinue,
   onContinueEp2,
+  onContinueEp3,
   onNewGame,
   onOpenSaveLoad,
   onOpenOptions,
@@ -120,9 +124,23 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <small>13번째 쇠말뚝</small>
               </button>
             )}
+            {hasEp3Progress && onContinueEp3 && (
+              <button
+                type="button"
+                className="menu-nav-btn"
+                onClick={() => {
+                  retroAudio.stopMenuBgm()
+                  retroAudio.playClick()
+                  onContinueEp3()
+                }}
+              >
+                <span>▶ CASE 03 이어하기</span>
+                <small>해원: 열세 번째 제령</small>
+              </button>
+            )}
             <button
               type="button"
-              className={`menu-nav-btn ${!hasProgress && !hasEp2Progress ? 'menu-nav-btn--primary' : ''} ${view === 'episodes' ? 'is-active' : ''}`}
+              className={`menu-nav-btn ${!hasProgress && !hasEp2Progress && !hasEp3Progress ? 'menu-nav-btn--primary' : ''} ${view === 'episodes' ? 'is-active' : ''}`}
               onClick={() => {
                 retroAudio.playClick()
                 setView('episodes')

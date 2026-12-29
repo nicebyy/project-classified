@@ -27,4 +27,17 @@ export const EPISODES: EpisodeMeta[] = [
       '1995년 광복 50주년 사업으로 뽑힌 쇠말뚝 12개. 그날 이후 시작된 저주파 진동과 압수된 양철 유물함. 방 안의 사물을 직접 만지고, 인벤토리 도구를 조합·사용해 13번째 중심 못의 진실에 접근한다.',
     coverImage: './images/ep2/room_chamber.jpg',
   },
+  {
+    id: 'ep03_exorcism',
+    code: 'CASE 03',
+    title: '해원(解冤): 열세 번째 제령',
+    subtitle: 'CASE 02 히든 결말 후속 · 3D 입체 음향 & 무속 제령 의식',
+    era: '1879 / 1995 / 2000.03.06 02:17',
+    location: '폐 산신각 · 은신처 · 굴혈 전실 · 제령 석실',
+    status: 'playable',
+    playtime: '제령 의식 · 3D 연출(노 점프스퀘어) · 4분기 엔딩',
+    summary:
+      '뽑혀버린 13번째 못 이후 새벽 02:17, 월령산 밖으로 한기와 원혼이 새어 나왔다. 「월령 무속·제례 편람」을 익히고 제령구를 제작해 12인의 산역 인부와 지워진 어린 만신 「설이」를 해원하라.',
+    coverImage: './images/ep3/room_shrine.jpg',
+  },
 ]
