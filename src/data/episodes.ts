@@ -17,15 +17,15 @@ export const EPISODES: EpisodeMeta[] = [
   {
     id: 'ep02_ironstake',
     code: 'CASE 02',
-    title: '열세 번째 쇠말뚝: 뽑지 말았어야 할 못',
-    subtitle: '1995년 월령산 철거 사업 은폐 · 방탈출형 오컬트 미스터리',
-    era: '1879 / 1938 / 1995 / 2000',
-    location: '월령산 · 임시 조사실 / 창고 / 측량 막사 / 석실',
+    title: '말뚝',
+    subtitle: '1995년 월령산 철거 사업 · 현장 조사 기록',
+    era: '1938 / 1995 / 2000',
+    location: '강원 · 월령산 일대',
     status: 'playable',
-    playtime: '방탈출 탐색 · 4개 공간 · 멀티 엔딩 4분기',
+    playtime: '방탈출 탐색 · 4개 공간 · 멀티 엔딩',
     summary:
-      '1995년 광복 50주년 사업으로 뽑힌 쇠말뚝 12개. 그날 이후 시작된 저주파 진동과 압수된 양철 유물함. 방 안의 사물을 직접 만지고, 인벤토리 도구를 조합·사용해 13번째 중심 못의 진실에 접근한다.',
-    coverImage: './images/ep2/room_chamber.jpg',
+      '1995년 광복 50주년, 월령산의 일제시대 쇠말뚝을 철거했다는 보도 이후 이상한 소문이 끊이지 않는다. 그러나 공식 기록은 거기서 멈춰 있었다.',
+    coverImage: './images/ep2/room_storage.jpg',
   },
   {
     id: 'ep03_exorcism',

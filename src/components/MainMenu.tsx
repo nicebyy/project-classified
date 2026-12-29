@@ -121,7 +121,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 }}
               >
                 <span>▶ CASE 02 이어하기</span>
-                <small>13번째 쇠말뚝</small>
+                <small>말뚝</small>
               </button>
             )}
             {hasEp3Progress && onContinueEp3 && (

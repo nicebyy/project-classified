@@ -407,7 +407,7 @@ export const Ep2LaptopOS: React.FC<Ep2LaptopOSProps> = ({
 
         {/* Exact EP.01 Top-Right Case Status HUD */}
         <div className="desktop-hud">
-          <div className="desktop-hud-title">📁 사건 파일: CASE 02 월령산 13번째 쇠말뚝</div>
+          <div className="desktop-hud-title">📁 사건 파일: CASE 02 말뚝</div>
           <div>보고서 완료: <strong>{save.solvedReportChapters.length} / {EP2_REPORT_CHAPTERS.length}장</strong> ({pct}%)</div>
           <div>유물함 상태: <strong>{save.flags.boxOpened ? '개방 완료 ✓' : '봉인됨'}</strong></div>
           <div className="desktop-hud-next">
