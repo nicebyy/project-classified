@@ -19,8 +19,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 16px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 8px 14px;
   background: linear-gradient(180deg, #171a20 0%, #0f1216 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   flex-shrink: 0;
@@ -30,8 +31,9 @@
 .ep2-loc-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  white-space: nowrap;
 }
 
 .ep2-case-pill {
@@ -42,32 +44,45 @@
   padding: 2px 7px;
   letter-spacing: 0.08em;
   border: 1px solid #b91c1c;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ep2-loc-info strong {
-  font-size: 15px;
+  font-size: 14px;
   color: #f8fafc;
+  white-space: nowrap;
 }
 
 .ep2-loc-info small {
-  font-size: 12px;
+  font-size: 11px;
   color: #9ca3af;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1380px) {
+  .ep2-loc-info small {
+    display: none;
+  }
 }
 
 .ep2-room-nav {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .ep2-room-nav button {
   background: #1f242d;
   color: #cbd5e1;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 5px 11px;
+  padding: 5px 10px;
   font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
   border-radius: 3px;
   transition: all 0.15s ease;
@@ -1646,4 +1661,379 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ──────────────────────────────────────────────────────────
+   UX Polish Pass: Exact SVG Polygon Silhouettes,
+   Smooth Zoom-In/Zoom-Out, Top-Right Bag Drawer,
+   and Authentic EP.01 Win98 Laptop Desktop Wrapper
+   ────────────────────────────────────────────────────────── */
+
+.ep2-zoom-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ep2-poly-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.ep2-poly-spot {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 0.28;
+  stroke-linejoin: round;
+  cursor: pointer;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+  outline: none;
+  transition: stroke 0.16s ease, fill 0.16s ease, filter 0.16s ease;
+}
+
+.ep2-poly-spot:hover,
+.ep2-poly-spot:focus-visible {
+  fill: rgba(251, 191, 36, 0.06);
+  stroke: rgba(253, 224, 71, 0.88);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+}
+
+.ep2-poly-spot.has-alert {
+  stroke: rgba(56, 189, 248, 0.82);
+  stroke-width: 2.2;
+  fill: rgba(56, 189, 248, 0.08);
+  animation: ep2PolyAlert 1.8s ease-in-out infinite;
+}
+
+@keyframes ep2PolyAlert {
+  0%, 100% { stroke-opacity: 0.5; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.4)); }
+  50% { stroke-opacity: 1; filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.85)); }
+}
+
+/* Smooth Zoom-In Inspection HUD */
+.ep2-zoom-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(180deg, transparent 55%, rgba(5, 6, 9, 0.82) 100%);
+  z-index: 18;
+  animation: ep2BackdropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ep2-zoom-card {
+  width: min(640px, 92%);
+  background: rgba(12, 14, 18, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 6px;
+  padding: 16px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+  animation: ep2CardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ep2-zoom-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+
+.ep2-zoom-card p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #e5e7eb;
+}
+
+.ep2-zoom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Top-Right Bag Button & Equipped Pill */
+.ep2-bag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #3b2d18 0%, #241b0f 100%);
+  color: #fef3c7;
+  border: 1px solid #d97706;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.ep2-bag-btn:hover {
+  background: #5c3d1e;
+  transform: translateY(-1px);
+}
+
+.ep2-bag-btn span {
+  background: #d97706;
+  color: #0b0d10;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+
+.ep2-equipped-pill {
+  background: #422006;
+  color: #fde68a;
+  border: 1px solid #fbbf24;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+/* Visual Grid Bag Drawer */
+.bag-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 10, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 56px 18px 18px;
+  z-index: 70;
+  animation: ep2BackdropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bag-drawer-card {
+  width: min(520px, 94vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: #14171d;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  border-radius: 8px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+  animation: ep2CardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bag-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bag-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f59e0b;
+}
+
+.bag-header h3 {
+  margin: 2px 0;
+  font-size: 18px;
+  color: #f8fafc;
+}
+
+.bag-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.bag-head-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bag-extra-btn {
+  background: #422006;
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bag-close-btn {
+  background: #272b33;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bag-empty {
+  padding: 40px 12px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+.bag-empty span {
+  font-size: 42px;
+  display: block;
+  margin-bottom: 8px;
+  opacity: 0.55;
+}
+
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.bag-slot-card {
+  display: flex;
+  flex-direction: column;
+  background: #1d212a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.bag-slot-card:hover {
+  border-color: rgba(251, 191, 36, 0.6);
+  transform: translateY(-2px);
+}
+
+.bag-slot-card.is-equipped {
+  border-color: #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+.bag-slot-main {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bag-slot-art {
+  position: relative;
+  height: 76px;
+  background: radial-gradient(circle, #2a2f3c 0%, #151820 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bag-slot-icon {
+  font-size: 36px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+
+.bag-eq-tag,
+.bag-badge-tag {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.bag-eq-tag {
+  background: #fbbf24;
+  color: #111;
+}
+
+.bag-badge-tag {
+  background: #312e81;
+  color: #e0e7ff;
+}
+
+.bag-slot-info {
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bag-slot-info strong {
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.bag-slot-info small {
+  font-size: 10px;
+  color: #9ca3af;
+  line-height: 1.35;
+}
+
+.bag-slot-inspect {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fde68a;
+  padding: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bag-slot-inspect:hover {
+  background: rgba(251, 191, 36, 0.18);
+}
+
+/* Fullscreen authentic EP.01 Win98 Laptop OS wrapper */
+.ep-laptop-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  flex-direction: column;
+  color: #111;
+  animation: ep2BackdropIn 0.2s ease;
+}
+
+.ep-laptop-fullscreen .ep2-chat-bubble,
+.ep-laptop-fullscreen .ep2-chat-bubble p,
+.ep-laptop-fullscreen .ep2-chat-footer,
+.ep-laptop-fullscreen .tray-clock,
+.ep-laptop-fullscreen .ep2-doc-view,
+.ep-laptop-fullscreen .ep2-report-card {
+  color: #111;
+}
+
+.ep-laptop-fullscreen .desktop {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: calc(100vh - 38px);
+}
+
+.ep-laptop-fullscreen .taskbar {
+  position: relative;
+  flex-shrink: 0;
 }

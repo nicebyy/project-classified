@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BagDrawer } from '../components/BagDrawer'
 import { retroAudio } from '../utils/audio'
 import { Ep3LaptopOS } from './components/Ep3LaptopOS'
 import { ExorcismRitualOverlay } from './components/ExorcismRitualOverlay'
@@ -92,6 +93,9 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
   const [save, setSave] = useState<Ep3Save>(() => initialSave ?? createFreshEp3Save(true))
   const [introIdx, setIntroIdx] = useState(0)
   const [overlay, setOverlay] = useState<Ep3OverlayMode>('none')
+  const [showBag, setShowBag] = useState(false)
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number } | null>(null)
+  const [zoomInspect, setZoomInspect] = useState<{ title: string; caption: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [transitioning, setTransitioning] = useState(false)
   const [showPause, setShowPause] = useState(false)
@@ -164,8 +168,18 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      if (showBag) {
+        setShowBag(false)
+        return
+      }
+      if (zoomInspect) {
+        setZoomInspect(null)
+        setZoomOrigin(null)
+        return
+      }
       if (overlay !== 'none') {
         setOverlay('none')
+        setZoomOrigin(null)
         return
       }
       if (showEnding) return
@@ -173,7 +187,7 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [overlay, showEnding])
+  }, [showBag, zoomInspect, overlay, showEnding])
 
   const unreadMsgCount = useMemo(
     () => EP3_MESSENGER_EVENTS.filter((m) => m.cond(save) && !save.seenMsgIds.includes(m.id)).length,
@@ -339,9 +353,10 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
       return
     }
 
-    if (spot.id === 'vestibule_inscription') {
+    if (spot.id === 'vestibule_inscription' && spot.zoomInspect) {
       ep3Audio.playSpiritBell(-0.4, 0.92)
-      showNotice('희미한 끌 자국으로 남은 조선의 이름: 「……눈(雪) 설, 아이 이(伊).」 → [설이]')
+      setZoomOrigin({ x: spot.x + spot.w / 2, y: spot.y + spot.h / 2 })
+      setZoomInspect(spot.zoomInspect)
       return
     }
 
@@ -578,7 +593,18 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
             귀기 <strong>{save.impurity}%</strong>
           </div>
           <button type="button" className="ep3-manual-btn" onClick={() => { ep3Audio.playPageFlip(); setOverlay('manual') }}>
-            📖 제례 편람
+            📖 편람
+          </button>
+          <button
+            type="button"
+            className="ep2-bag-btn"
+            onClick={() => {
+              retroAudio.playClick()
+              setShowBag(true)
+            }}
+            aria-label="가방 열기"
+          >
+            🎒 가방 <span>{save.inventory.length}</span>
           </button>
           <button type="button" className="ep2-icon-btn" onClick={onToggleMute}>{muted ? '🔇' : '🔊'}</button>
           <button type="button" className="ep2-icon-btn" onClick={() => setShowPause(true)}>☰</button>
@@ -591,74 +617,126 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
           ref={stageRef}
           className={`ep2-stage ep3-stage-3d ${transitioning ? 'is-fade' : ''}`}
         >
-          <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
-          <ThreeAtmosphereCanvas
-            mood={room.mood}
-            calmness={calmness}
-            showSealRing={save.currentRoom === 'sanctum'}
-            pointerRef={pointerRef}
-          />
           <div
-            className="ep3-impurity-vignette"
-            style={{ opacity: Math.min(0.85, 0.25 + save.impurity / 130) }}
-          />
+            className="ep2-zoom-layer"
+            style={
+              zoomOrigin
+                ? {
+                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                    transform: 'scale(2.0)',
+                  }
+                : { transformOrigin: '50% 50%', transform: 'scale(1)' }
+            }
+          >
+            <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
+            <ThreeAtmosphereCanvas
+              mood={room.mood}
+              calmness={calmness}
+              showSealRing={save.currentRoom === 'sanctum'}
+              pointerRef={pointerRef}
+            />
+            <div
+              className="ep3-impurity-vignette"
+              style={{ opacity: Math.min(0.85, 0.25 + save.impurity / 130) }}
+            />
 
-          {room.hotspots.map((spot) => (
-            <button
-              key={spot.id}
-              type="button"
-              className={`ep2-hotspot ${spot.id === 'hideout_laptop' && unreadMsgCount > 0 ? 'has-alert' : ''}`}
-              style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.w}%`, height: `${spot.h}%` }}
-              onClick={() => handleHotspot(spot)}
-              aria-label={spot.label}
-            >
-              <span className="ep2-hotspot-tag">
-                [{spot.verb}] {spot.label}
-                {spot.id === 'hideout_laptop' && unreadMsgCount > 0 && ` · 버디톡(${unreadMsgCount})`}
-              </span>
-            </button>
-          ))}
+            {/* Exact Perspective SVG Polygon Hotspots — ZERO hover text tooltips! */}
+            {!zoomInspect && (
+              <svg
+                className="ep2-poly-layer"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                {room.hotspots.map((spot) => {
+                  const pts =
+                    spot.polygon ??
+                    `${spot.x},${spot.y} ${spot.x + spot.w},${spot.y} ${spot.x + spot.w},${spot.y + spot.h} ${spot.x},${spot.y + spot.h}`
+                  const showPulse = spot.id === 'hideout_laptop' && unreadMsgCount > 0
+                  return (
+                    <polygon
+                      key={spot.id}
+                      points={pts}
+                      className={`ep2-poly-spot ${showPulse ? 'has-alert' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={spot.label}
+                      onClick={() => handleHotspot(spot)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleHotspot(spot)
+                        }
+                      }}
+                    />
+                  )
+                })}
+              </svg>
+            )}
+          </div>
+
+          {zoomInspect && (
+            <div className="ep2-zoom-hud">
+              <div className="ep2-zoom-card">
+                <div className="ep2-zoom-title">{zoomInspect.title}</div>
+                <p>{zoomInspect.caption}</p>
+                <div className="ep2-zoom-actions">
+                  <button
+                    type="button"
+                    className="win98-btn"
+                    onClick={() => {
+                      retroAudio.playClick()
+                      setZoomInspect(null)
+                      setZoomOrigin(null)
+                    }}
+                  >
+                    ← 뒤로 물러나기
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {notice && <div className="ep2-notice-toast">{notice}</div>}
         </div>
       </main>
 
-      {/* Bottom Inventory Bar */}
-      <footer className="ep2-inventory-bar">
-        <div className="ep2-inv-label">
-          <strong>제령 준비 ({readinessCount}/4)</strong>
-          <small>📖 편람을 눌러 언제든 해설 확인</small>
-        </div>
-        <div className="ep2-inv-slots">
-          {save.inventory.length === 0 ? (
-            <span className="ep2-inv-empty">산신각의 깃발·제사상부터 조사해 제례 편람과 도구를 확보하세요.</span>
-          ) : (
-            save.inventory.map((id) => {
-              const item = EP3_ITEMS[id]
-              if (!item) return null
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className="ep2-inv-item ep3-inv-chip"
-                  title={item.shortDesc}
-                  onClick={() => {
-                    if (item.isManual) {
-                      ep3Audio.playPageFlip()
-                      setOverlay('manual')
-                    } else {
-                      showNotice(`${item.icon} ${item.name} — ${item.inspectBody}`)
-                    }
-                  }}
-                >
-                  <span className="ep2-inv-icon">{item.icon}</span>
-                  <span className="ep2-inv-name">{item.name}</span>
-                </button>
-              )
-            })
-          )}
-        </div>
-      </footer>
+      {/* Top-Right Bag Inventory Drawer */}
+      {showBag && (
+        <BagDrawer
+          title={`제령 가방 (준비 ${readinessCount}/4)`}
+          subtitle="제령 편람은 언제든 펼쳐 읽을 수 있습니다."
+          items={save.inventory
+            .map((id) => EP3_ITEMS[id])
+            .filter(Boolean)
+            .map((item) => ({
+              id: item.id,
+              name: item.name,
+              icon: item.icon,
+              shortDesc: item.shortDesc,
+              badge: item.isManual ? '책자 열기' : undefined,
+            }))}
+          extraAction={{
+            label: '📖 제례 편람 열기',
+            onClick: () => {
+              ep3Audio.playPageFlip()
+              setShowBag(false)
+              setOverlay('manual')
+            },
+          }}
+          onSelect={(id) => {
+            const item = EP3_ITEMS[id]
+            if (!item) return
+            if (item.isManual) {
+              ep3Audio.playPageFlip()
+              setShowBag(false)
+              setOverlay('manual')
+            } else {
+              showNotice(`${item.icon} ${item.name} — ${item.inspectBody}`)
+            }
+          }}
+          onClose={() => setShowBag(false)}
+        />
+      )}
 
       {/* ── MODALS ── */}
       {overlay === 'manual' && (

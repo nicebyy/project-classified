@@ -52,13 +52,20 @@ export interface Ep2ItemDef {
 export interface Ep2Hotspot {
   id: string
   label: string
-  /** Percentage bounding box (0..100) aligned directly to the 16:9 room image */
+  /** Percentage bounding box (0..100) fallback & zoom origin center */
   x: number
   y: number
   w: number
   h: number
+  /** Exact SVG polygon points (0..100 coordinate space) tracing the real object silhouette */
+  polygon?: string
   cursor?: 'inspect' | 'move' | 'use' | 'laptop' | 'pickup'
   hintVerb?: string
+  /** If true, clicking smoothly zooms the room camera into this object before inspecting */
+  zoomInspect?: {
+    title: string
+    caption: string
+  }
 }
 
 export interface Ep2RoomDef {

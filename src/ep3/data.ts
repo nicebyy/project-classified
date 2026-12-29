@@ -13,11 +13,11 @@ export const EP3_ROOMS: Record<Ep3RoomId, Ep3RoomDef> = {
     ambience: 'shrine',
     mood: 'warm',
     hotspots: [
-      { id: 'shrine_banners', label: '오방 천 깃발 & 편람', x: 8, y: 24, w: 18, h: 36, verb: '조사' },
-      { id: 'shrine_chest', label: '낡은 목함(제령 상자)', x: 11, y: 63, w: 15, h: 24, verb: '확인' },
-      { id: 'shrine_altar', label: '목조 제사상', x: 34, y: 48, w: 34, h: 34, verb: '진설' },
-      { id: 'shrine_candles', label: '4방위 놋쇠 촛대', x: 31, y: 31, w: 38, h: 22, verb: '점화' },
-      { id: 'door_to_hideout', label: '열린 격자문 (은신처)', x: 74, y: 18, w: 20, h: 66, verb: '이동' },
+      { id: 'shrine_banners', label: '오방 천 깃발 & 편람', x: 9, y: 26, w: 18, h: 30, polygon: '9.0,26.0 26.5,31.5 26.0,55.5 9.0,53.5', verb: '조사' },
+      { id: 'shrine_chest', label: '낡은 목함(제령 상자)', x: 13, y: 64, w: 13, h: 16, polygon: '12.6,65.2 25.0,63.8 25.5,76.5 13.0,79.8', verb: '확인' },
+      { id: 'shrine_altar', label: '목조 제사상', x: 30, y: 53, w: 40, h: 28, polygon: '30.2,52.5 69.8,52.5 69.8,80.5 30.2,80.5', verb: '진설' },
+      { id: 'shrine_candles', label: '4방위 놋쇠 촛대', x: 33, y: 36, w: 35, h: 16, polygon: '32.5,35.5 67.5,35.5 67.5,51.5 32.5,51.5', verb: '점화' },
+      { id: 'door_to_hideout', label: '열린 격자문 (은신처)', x: 76, y: 15, w: 16, h: 70, polygon: '76.0,19.0 91.5,14.5 91.5,84.5 76.0,80.0', verb: '이동' },
     ],
   },
   hideout: {
@@ -30,11 +30,11 @@ export const EP3_ROOMS: Record<Ep3RoomId, Ep3RoomDef> = {
     ambience: 'hideout',
     mood: 'warm',
     hotspots: [
-      { id: 'obang_wall', label: '좌측 벽 · 오방 부적 판', x: 2, y: 18, w: 23, h: 48, verb: '배열' },
-      { id: 'cassette_deck', label: '구본석 카세트 녹음기', x: 30, y: 58, w: 12, h: 14, verb: '재생' },
-      { id: 'craft_bench', label: '중앙 작업대 · 제령구 제작', x: 38, y: 49, w: 14, h: 20, verb: '제작' },
-      { id: 'hideout_laptop', label: '1999 노트북 (이수진·명단)', x: 51, y: 41, w: 15, h: 22, verb: '접속' },
-      { id: 'tablets_shelf', label: '우측 선반 · 12인 위패', x: 75, y: 18, w: 22, h: 66, verb: '대조' },
+      { id: 'obang_wall', label: '좌측 벽 · 오방 부적 판', x: 2, y: 17, w: 21, h: 31, polygon: '2.0,17.0 22.8,24.5 22.8,47.5 2.0,45.5', verb: '배열' },
+      { id: 'cassette_deck', label: '구본석 카세트 녹음기', x: 31, y: 59, w: 11, h: 12, polygon: '30.6,59.5 40.6,58.8 41.2,69.5 30.8,70.2', verb: '재생' },
+      { id: 'craft_bench', label: '중앙 작업대 · 제령구 제작', x: 41, y: 53, w: 11, h: 14, polygon: '41.5,52.5 50.8,52.5 52.0,66.0 41.0,66.0', verb: '제작' },
+      { id: 'hideout_laptop', label: '1999 노트북 (이수진·명단)', x: 52, y: 43, w: 14, h: 20, polygon: '51.8,43.0 64.6,43.0 65.2,63.0 51.4,63.0', verb: '접속' },
+      { id: 'tablets_shelf', label: '우측 선반 · 12인 위패', x: 76, y: 14, w: 21, h: 72, polygon: '75.5,19.0 96.5,14.0 96.5,86.0 75.5,80.0', verb: '대조' },
     ],
   },
   vestibule: {
@@ -47,8 +47,21 @@ export const EP3_ROOMS: Record<Ep3RoomId, Ep3RoomDef> = {
     ambience: 'vestibule',
     mood: 'dread',
     hotspots: [
-      { id: 'vestibule_inscription', label: '벽면 음각 (지워진 이름 흔적)', x: 10, y: 24, w: 24, h: 48, verb: '읽기' },
-      { id: 'vestibule_threshold', label: '석실 문턱 (결계 확인)', x: 36, y: 22, w: 28, h: 58, verb: '입장' },
+      {
+        id: 'vestibule_inscription',
+        label: '벽면 음각 (지워진 이름 흔적)',
+        x: 11,
+        y: 28,
+        w: 17,
+        h: 44,
+        polygon: '10.5,28.0 27.5,30.0 27.5,68.0 10.5,72.0',
+        verb: '읽기',
+        zoomInspect: {
+          title: '석벽 음각 흔적',
+          caption: '축축한 이끼 아래 끌로 긁어 남긴 희미한 기록: “……눈(雪) 설, 아이 이(伊).” 지워진 열세 번째 이름의 흔적은 [설이]다.',
+        },
+      },
+      { id: 'vestibule_threshold', label: '석실 문턱 (결계 확인)', x: 43, y: 32, w: 14, h: 36, polygon: '43.0,32.0 56.5,32.0 56.5,68.0 43.0,68.0', verb: '입장' },
     ],
   },
   sanctum: {
@@ -61,7 +74,7 @@ export const EP3_ROOMS: Record<Ep3RoomId, Ep3RoomDef> = {
     ambience: 'sanctum',
     mood: 'sacred',
     hotspots: [
-      { id: 'sanctum_ritual', label: '제단 & 뽑힌 13번째 못', x: 30, y: 24, w: 40, h: 62, verb: '제령 의식' },
+      { id: 'sanctum_ritual', label: '제단 & 뽑힌 13번째 못', x: 37, y: 22, w: 26, h: 56, polygon: '44,18 56,18 63,32 63,76 37,76 37,32', verb: '제령 의식' },
     ],
   },
 }

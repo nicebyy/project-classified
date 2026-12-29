@@ -50,7 +50,12 @@ export interface Ep3Hotspot {
   y: number
   w: number
   h: number
+  polygon?: string
   verb: string
+  zoomInspect?: {
+    title: string
+    caption: string
+  }
 }
 
 export interface Ep3RoomDef {

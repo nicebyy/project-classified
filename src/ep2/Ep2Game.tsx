@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BagDrawer } from '../components/BagDrawer'
 import { retroAudio } from '../utils/audio'
 import { Ep2LaptopOS } from './components/Ep2LaptopOS'
 import { MapOverlayPuzzle } from './components/MapOverlayPuzzle'
@@ -65,8 +66,10 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
   const [overlay, setOverlay] = useState<Ep2OverlayMode>('none')
   const [equippedItem, setEquippedItem] = useState<Ep2ItemId | null>(null)
   const [inspectItem, setInspectItem] = useState<Ep2ItemId | null>(null)
+  const [showBag, setShowBag] = useState(false)
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number } | null>(null)
+  const [zoomInspect, setZoomInspect] = useState<{ title: string; caption: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [hoveredSpot, setHoveredSpot] = useState<string | null>(null)
   const [transitioning, setTransitioning] = useState(false)
   const [showPause, setShowPause] = useState(false)
   const [showEnding, setShowEnding] = useState<Ep2EndingId | null>(null)
@@ -139,8 +142,18 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
         setInspectItem(null)
         return
       }
+      if (showBag) {
+        setShowBag(false)
+        return
+      }
+      if (zoomInspect) {
+        setZoomInspect(null)
+        setZoomOrigin(null)
+        return
+      }
       if (overlay !== 'none') {
         setOverlay('none')
+        setZoomOrigin(null)
         return
       }
       if (showEnding) return
@@ -148,7 +161,7 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [inspectItem, overlay, showEnding])
+  }, [inspectItem, showBag, zoomInspect, overlay, showEnding])
 
   // Unread BuddyTalk count for pulsing laptop indicator
   const unreadMsgCount = useMemo(
@@ -246,12 +259,26 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
     }
   }
 
+  const zoomInto = (spot: Ep2Hotspot) => {
+    setZoomOrigin({ x: spot.x + spot.w / 2, y: spot.y + spot.h / 2 })
+  }
+
   // Hotspot interaction router across all 4 rooms
   const handleHotspot = (spot: Ep2Hotspot) => {
+    if (spot.zoomInspect) {
+      retroAudio.playIeTick()
+      zoomInto(spot)
+      setZoomInspect(spot.zoomInspect)
+      return
+    }
+
     if (spot.id === 'laptop') {
       ep2Audio.playLaptopBoot()
-      setLaptopInitialApp('messenger')
-      setOverlay('laptop')
+      zoomInto(spot)
+      window.setTimeout(() => {
+        setLaptopInitialApp('messenger')
+        setOverlay('laptop')
+      }, 220)
       updateSave((prev) => ({
         ...prev,
         flags: { ...prev.flags, laptopBootedOnce: true },
@@ -259,19 +286,18 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
       return
     }
 
-    if (spot.id === 'crt_tv') {
-      retroAudio.playIeTick()
-      showNotice('지지직거리는 1995년 지방 뉴스 녹화 테이프. “…광복 50주년 월령산 일제 쇠말뚝 12본 제거 완료…”')
-      return
-    }
-
     if (spot.id === 'board') {
+      zoomInto(spot)
       if (!save.flags.keyFoundOnBoard) {
         updateSave((prev) => ({ ...prev, flags: { ...prev.flags, keyFoundOnBoard: true } }))
         addItem('brass_key', '게시판 지도 뒤편에서 [🔑 황동 서랍 열쇠]를 발견했습니다!')
+        setZoomInspect({
+          title: '벽면 코르크 지도 게시판',
+          caption: '1995년 철거 전후의 산악 지형도가 꽂혀 있다. 지도 뒤편에서 [🔑 황동 서랍 열쇠]를 확보했다! 나중에 두 장의 지도를 모아 여기서 겹쳐 볼 수 있다.',
+        })
       } else {
         retroAudio.playIeTick()
-        setOverlay('map_board')
+        window.setTimeout(() => setOverlay('map_board'), 220)
       }
       return
     }
@@ -638,74 +664,135 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
           </button>
         </nav>
         <div className="ep2-top-actions">
+          {equippedDef && (
+            <button
+              type="button"
+              className="ep2-equipped-pill"
+              onClick={() => setEquippedItem(null)}
+              title="클릭하여 장착 해제"
+            >
+              {equippedDef.icon} {equippedDef.name} ✕
+            </button>
+          )}
+          <button
+            type="button"
+            className="ep2-bag-btn"
+            onClick={() => {
+              retroAudio.playClick()
+              setShowBag(true)
+            }}
+            aria-label="가방 열기"
+          >
+            🎒 가방 <span>{save.inventory.length}</span>
+          </button>
           <button type="button" className="ep2-icon-btn" onClick={onToggleMute} title="음소거">
             {muted ? '🔇' : '🔊'}
           </button>
           <button type="button" className="ep2-icon-btn" onClick={() => setShowPause(true)} title="메뉴 (ESC)">
-            ☰ ESC
+            ☰
           </button>
         </div>
       </header>
 
-      {/* Main 16:9 Point-and-Click Room Viewport */}
+      {/* Main 16:9 Full-Bleed Point-and-Click Room Viewport */}
       <main className="ep2-viewport">
         <div className={`ep2-stage ${transitioning ? 'is-fade' : ''}`}>
-          <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
-          <div className="ep2-vignette" />
+          <div
+            className="ep2-zoom-layer"
+            style={
+              zoomOrigin
+                ? {
+                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                    transform: 'scale(2.05)',
+                  }
+                : { transformOrigin: '50% 50%', transform: 'scale(1)' }
+            }
+          >
+            <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
+            <div className="ep2-vignette" />
 
-          {/* Interactive Hotspots */}
-          {room.hotspots.map((spot) => {
-            const showPulse = spot.id === 'laptop' && unreadMsgCount > 0
-            return (
-              <button
-                key={spot.id}
-                type="button"
-                className={`ep2-hotspot ${hoveredSpot === spot.id ? 'is-hover' : ''} ${showPulse ? 'has-alert' : ''}`}
-                style={{
-                  left: `${spot.x}%`,
-                  top: `${spot.y}%`,
-                  width: `${spot.w}%`,
-                  height: `${spot.h}%`,
-                }}
-                onMouseEnter={() => setHoveredSpot(spot.id)}
-                onMouseLeave={() => setHoveredSpot(null)}
-                onClick={() => handleHotspot(spot)}
-                aria-label={spot.label}
+            {/* Exact Perspective SVG Polygon Hotspots — ZERO hover text tooltips! */}
+            {!zoomInspect && (
+              <svg
+                className="ep2-poly-layer"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
               >
-                <span className="ep2-hotspot-tag">
-                  {spot.hintVerb ? `[${spot.hintVerb}] ` : ''}
-                  {spot.label}
-                  {spot.id === 'laptop' && unreadMsgCount > 0 && ` · 버디톡(${unreadMsgCount})`}
-                </span>
-              </button>
-            )
-          })}
+                {room.hotspots.map((spot) => {
+                  const pts =
+                    spot.polygon ??
+                    `${spot.x},${spot.y} ${spot.x + spot.w},${spot.y} ${spot.x + spot.w},${spot.y + spot.h} ${spot.x},${spot.y + spot.h}`
+                  const showPulse = spot.id === 'laptop' && unreadMsgCount > 0
+                  return (
+                    <polygon
+                      key={spot.id}
+                      points={pts}
+                      className={`ep2-poly-spot ${showPulse ? 'has-alert' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={spot.label}
+                      onClick={() => handleHotspot(spot)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleHotspot(spot)
+                        }
+                      }}
+                    />
+                  )
+                })}
+              </svg>
+            )}
+          </div>
 
-          {/* Room directional return arrows for immersive escape-room navigation */}
-          {save.currentRoom === 'storage' && (
-            <button
-              type="button"
-              className="ep2-back-arrow"
-              onClick={() => moveToRoom('office', 'wood')}
-            >
+          {/* Smooth Zoom-In Inspection Card + Zoom Out button */}
+          {zoomInspect && (
+            <div className="ep2-zoom-hud">
+              <div className="ep2-zoom-card">
+                <div className="ep2-zoom-title">{zoomInspect.title}</div>
+                <p>{zoomInspect.caption}</p>
+                <div className="ep2-zoom-actions">
+                  {zoomInspect.title.includes('게시판') && (
+                    <button
+                      type="button"
+                      className="ep2-primary-btn"
+                      onClick={() => {
+                        setZoomInspect(null)
+                        setOverlay('map_board')
+                      }}
+                    >
+                      지도 중첩기 열기
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="win98-btn"
+                    onClick={() => {
+                      retroAudio.playClick()
+                      setZoomInspect(null)
+                      setZoomOrigin(null)
+                    }}
+                  >
+                    ← 뒤로 물러나기
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Room directional return arrows */}
+          {!zoomInspect && save.currentRoom === 'storage' && (
+            <button type="button" className="ep2-back-arrow" onClick={() => moveToRoom('office', 'wood')}>
               ← 임시 조사실로 돌아가기
             </button>
           )}
-          {save.currentRoom === 'survey' && (
-            <button
-              type="button"
-              className="ep2-back-arrow"
-              onClick={() => moveToRoom('storage', 'iron')}
-            >
+          {!zoomInspect && save.currentRoom === 'survey' && (
+            <button type="button" className="ep2-back-arrow" onClick={() => moveToRoom('storage', 'iron')}>
               ← 현장 창고로 내려가기
             </button>
           )}
-          {save.currentRoom === 'chamber' && (
-            <button
-              type="button"
-              className="ep2-back-arrow"
-              onClick={() => moveToRoom('survey', 'stone')}
-            >
+          {!zoomInspect && save.currentRoom === 'chamber' && (
+            <button type="button" className="ep2-back-arrow" onClick={() => moveToRoom('survey', 'stone')}>
               ↑ 폐 측량 막사로 올라가기
             </button>
           )}
@@ -715,58 +802,50 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
         </div>
       </main>
 
-      {/* Classic Bottom Escape-Room Inventory Bar */}
-      <footer className="ep2-inventory-bar">
-        <div className="ep2-inv-label">
-          <strong>인벤토리</strong>
-          <small>
-            {equippedDef
-              ? `장착: ${equippedDef.icon} ${equippedDef.name} (다른 아이템 클릭 시 조합)`
-              : '클릭: 장착/조합 · 우측 [돋보기]: 상세 보기'}
-          </small>
-        </div>
-        <div className="ep2-inv-slots">
-          {save.inventory.length === 0 ? (
-            <span className="ep2-inv-empty">아직 획득한 물건이 없습니다. 방 안의 사물을 조사해 보세요.</span>
-          ) : (
-            save.inventory.map((id) => {
-              const item = EP2_ITEMS[id]
-              const active = equippedItem === id
-              return (
-                <div key={id} className={`ep2-inv-item ${active ? 'is-equipped' : ''}`}>
-                  <button
-                    type="button"
-                    className="ep2-inv-main"
-                    onClick={() => handleInventoryClick(id)}
-                    title={item.shortDesc}
-                  >
-                    <span className="ep2-inv-icon">{item.icon}</span>
-                    <span className="ep2-inv-name">{item.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="ep2-inv-inspect"
-                    title="상세 보기"
-                    onClick={() => {
-                      retroAudio.playClick()
-                      setInspectItem(id)
-                    }}
-                  >
-                    🔍
-                  </button>
-                </div>
-              )
-            })
-          )}
-        </div>
-      </footer>
+      {/* Top-Right Bag Inventory Drawer */}
+      {showBag && (
+        <BagDrawer
+          title="현장 가방 (소지품)"
+          equippedName={equippedDef?.name}
+          items={save.inventory.map((id) => ({
+            id,
+            name: EP2_ITEMS[id].name,
+            icon: EP2_ITEMS[id].icon,
+            shortDesc: EP2_ITEMS[id].shortDesc,
+            equipped: equippedItem === id,
+            badge: EP2_ITEMS[id].combinableWith ? '조합 가능' : undefined,
+          }))}
+          onSelect={(id) => {
+            const itemId = id as Ep2ItemId
+            const itemDef = EP2_ITEMS[itemId]
+            const isCombining =
+              equippedItem !== null &&
+              equippedItem !== itemId &&
+              (itemDef.combinableWith === equippedItem ||
+                EP2_ITEMS[equippedItem].combinableWith === itemId)
+            const hasPair =
+              itemDef.combinableWith && save.inventory.includes(itemDef.combinableWith)
+            handleInventoryClick(itemId)
+            if (!isCombining && !hasPair) setShowBag(false)
+          }}
+          onInspect={(id) => {
+            retroAudio.playClick()
+            setShowBag(false)
+            setInspectItem(id as Ep2ItemId)
+          }}
+          onClose={() => setShowBag(false)}
+        />
+      )}
 
       {/* ── OVERLAYS & PUZZLES ── */}
       {overlay === 'laptop' && (
         <Ep2LaptopOS
           save={save}
           initialApp={laptopInitialApp}
-          onCloseLaptop={() => setOverlay('none')}
+          onCloseLaptop={() => {
+            setOverlay('none')
+            setZoomOrigin(null)
+          }}
           onUpdateSave={updateSave}
           onNotice={showNotice}
           onSubmitReportEnding={() => {
@@ -785,7 +864,10 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
           rubbingDone={save.flags.stakeRubbingDone}
           onSelectTool={(id) => setEquippedItem(id)}
           onNotice={showNotice}
-          onClose={() => setOverlay('none')}
+          onClose={() => {
+            setOverlay('none')
+            setZoomOrigin(null)
+          }}
           onProgress={(rust, tar, done) => {
             updateSave((prev) => ({
               ...prev,
@@ -808,7 +890,10 @@ export const Ep2Game: React.FC<Ep2GameProps> = ({
           has1938={save.obtainedItems.includes('map_1938')}
           has1995={save.obtainedItems.includes('map_1995')}
           alreadyAligned={save.flags.mapAligned}
-          onClose={() => setOverlay('none')}
+          onClose={() => {
+            setOverlay('none')
+            setZoomOrigin(null)
+          }}
           onAligned={() => {
             updateSave((prev) => ({
               ...prev,
