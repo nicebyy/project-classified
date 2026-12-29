@@ -158,7 +158,7 @@ export const BBS_POSTS: BbsPost[] = [
     body: `형({{clue:seo_minsu|박민수}}), 아버지 옛 수첩 봤어.
 4번 커브 숲속에 도면에 없는 {{clue:vent_shaft|상부 보수 수직구}}가 있대.
 그 아래 **{{clue:b2_control|지하 B2 제어실}}**에 누가 갇힌 게 확실해. 사진만 찍고 금방 올게.
-(비밀 암호 필요하면 방송 시작 시각 {{clue:code_magnolia_pw|0217}} 기억해.)`,
+(비밀 암호 필요하면 방송 시작 시각 {{clue:code_magnolia_pw|네 자리}} 기억해.)`,
   },
   {
     id: 'bbs_13',

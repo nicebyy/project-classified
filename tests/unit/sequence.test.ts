@@ -203,12 +203,17 @@ describe('시퀀스 잠금/해제 & 소프트락 없음(진행 가능성) 검증
       return found
     }
 
-    // Verify password 0217 is discoverable before unlocking password-gated items
-    const initialBbsAndDocs =
+    // Verify dawn outage time (02:17) is discoverable before unlocking password-gated items, without spoiling literal password
+    const initialRecords =
+      WIKI_ARTICLES.filter((a) => !a.password && (a.minChapter ?? 1) <= 2).map((a) => a.body).join('\n') +
       BBS_POSTS.filter((p) => !p.unlockChapter && (p.minChapter ?? 1) <= 2).map((p) => p.body).join('\n') +
-      OFFICIAL_DOCS.filter((d) => !d.password && (d.minChapter ?? 1) <= 2).map((d) => d.body).join('\n') +
-      REPORT_CHAPTERS.filter((c) => c.id <= 2).map((c) => c.hint).join('\n')
-    expect(initialBbsAndDocs).toContain('0217')
+      OFFICIAL_DOCS.filter((d) => !d.password && (d.minChapter ?? 1) <= 2).map((d) => d.body).join('\n')
+    expect(initialRecords).toContain('02:17')
+    const lockHints = [
+      ...OFFICIAL_DOCS.filter((d) => d.password).map((d) => d.password!.hint),
+      ...WIKI_ARTICLES.filter((a) => a.password).map((a) => `${a.title} ${a.password!.hint}`),
+    ].join('\n')
+    expect(lockHints).not.toContain('0217')
 
     for (const ch of REPORT_CHAPTERS) {
       const currentChapter = Math.min(REPORT_CHAPTERS.length, solvedChapters.size + 1)

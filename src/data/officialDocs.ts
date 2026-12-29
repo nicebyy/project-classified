@@ -104,7 +104,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
 ※ **연필로 몰래 적힌 메모**: 실제 철거 인원 0명. 공사 반장 {{clue:jang_taesik|장태식}} 등 3명이 문 바깥만 용접해 막음({{clue:evt_fake_demo|허위 철거}}). 남은 돈은 [REDACTED:비밀 계좌로 빼돌림]({{clue:evt_embezzlement|공금 횡령}}).`,
     password: {
       answer: '0217',
-      hint: '새벽 괴방송이 시작되는 시각 4자리 숫자 (예: 02시 17분 → 0217)',
+      hint: '매일 새벽 방송이 끊기고 괴방송이 시작되는 시각 (숫자 4자리)',
     },
   },
   // ── Chapter 3 (3 docs) ──
@@ -200,7 +200,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
     body: `"중계소 외주 측량 보조로 동원됐을 당시 몰래 적어둠.
 숲길 4번 커브 북동쪽 70m(지도 **{{clue:coord_e7|E-7}}** 칸).
 공식 지도엔 없는 콘크리트 **{{clue:vent_shaft|상부 보수 수직구}}**가 있음. 사다리로 14m 내려가면 지하 2층과 바로 연결됨.
-윗선에서 절대 도면에 올리지 말라고 입단속했다. 열쇠 메모: \`0217\`."`,
+윗선에서 절대 도면에 올리지 말라고 입단속했다. 문서함 봉인 메모: 정파 시작 시각."`,
   },
   // ── Chapter 5 (3 docs) ──
   {

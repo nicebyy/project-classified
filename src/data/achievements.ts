@@ -36,7 +36,7 @@ export const EP01_BADGES: BadgeDef[] = [
     label: '트루 엔딩',
     title: '기록은 남는다',
     image: './images/badges/true_ending.jpg',
-    howToUnlock: '제1~6장 완료 + 인물 관계도 7/7 완성 + 0217 봉인 2건(D-06 · 비공개 위키)을 모두 해제한 상태로 엔딩을 확인하세요.',
+    howToUnlock: '제1~6장 완료 + 인물 관계도 7/7 완성 + 암호 봉인 2건(D-06 · 비공개 위키)을 모두 해제한 상태로 엔딩을 확인하세요.',
     unlockedDesc: '누군가 지우려 해도, 한 번 기록된 진실은 다음 수신자를 기다린다.',
   },
   {
@@ -65,13 +65,13 @@ export const EP01_BADGES: BadgeDef[] = [
   },
   {
     id: 'mas_cipher',
-    code: 'SEAL 0217',
+    code: 'SEALED',
     group: 'mastery',
     masteryKey: 'ciphersUnlocked',
-    label: '0217 봉인 해제',
+    label: '이중 봉인 해제',
     title: '봉인 열람자',
     image: './images/badges/cipher.jpg',
-    howToUnlock: '문서함 [D-06 정산서]와 위키 [비공개 기록]의 암호(0217)를 모두 해제하세요.',
+    howToUnlock: '문서함 [D-06 정산서]와 위키 [비공개 목련 폴더]의 암호를 모두 해제하세요.',
     unlockedDesc: '폐기보류 문서와 삭제된 디렉터리의 이중 봉인이 모두 풀렸다.',
   },
   {

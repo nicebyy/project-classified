@@ -238,7 +238,7 @@ export const PHOTO_RECORDS: PhotoRecord[] = [
     source: '비공개 기록보관소 사본',
     image: './images/archive_room_1983.jpg',
     caption: '목련 사업의 예산 정산서, 기름 유출 검사표, 주민 증상 기록이 함께 묶여 보관되던 지하 문서실.',
-    hiddenDetail: '봉투에 적힌 0217 코드는 새벽 방송이 시작되는 시각이자 비밀 폴더 암호였다.',
+    hiddenDetail: '봉투에 적힌 4자리 코드는 새벽 정파가 시작되는 시각과 같았다.',
     clueId: 'evt_magnolia',
   },
 ]

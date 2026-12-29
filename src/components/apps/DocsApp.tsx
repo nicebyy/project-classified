@@ -150,7 +150,7 @@ export const DocsApp: React.FC<DocsAppProps> = ({
               <div className="lock-panel paper-lock">
                 <div className="lock-icon">🔒</div>
                 <h3>폐기보류 문서 — 열람 암호 필요</h3>
-                <p className="lock-hint">힌트: {doc.password.hint}</p>
+                <p className="lock-hint">봉인 메모: {doc.password.hint}</p>
                 <form className="lock-form" onSubmit={handleUnlock}>
                   <input
                     type="text"

@@ -194,7 +194,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       lines: [
         { type: 'same', text: '운암산 제3중계소는 산 정상의 무인 방송탑이다.' },
         { type: 'removed', text: '- 경고: 1992-07-22 용접된 숲속 입구는 지도 E-7 칸에 있으며 아래 사다리가 지하 2층과 이어진다.' },
-        { type: 'removed', text: '- 비밀 열람 암호는 0217 (새벽 방송 시작 시각). 지하 3층은 도면에서 빠졌다.' },
+        { type: 'removed', text: '- 비밀 열람 암호는 새벽 방송 시작 시각 4자리다. 지하 3층은 도면에서 빠졌다.' },
         { type: 'added', text: '+ 공식 기록상 모든 지하 공간은 1983년 완전히 메워졌으며 재조사 계획은 없다.' },
       ],
     },
@@ -292,9 +292,9 @@ export const WIKI_ARTICLES: WikiArticle[] = [
   {
     id: 'archive_0217',
     image: './images/archive_room_1983.jpg',
-    imageCaption: '0217 암호로 봉인돼 있던 목련 사업 원본 문서함',
+    imageCaption: '암호로 봉인돼 있던 목련 사업 원본 문서함',
     imageSource: '박민수 백업 아카이브',
-    title: '비밀 폴더: 0217',
+    title: '비공개 목련 폴더',
     category: '제한문서',
     minChapter: 5,
     lastEdited: '1999-12-26 22:02',
@@ -307,8 +307,8 @@ export const WIKI_ARTICLES: WikiArticle[] = [
 > *"권오성은 2층만 막은 게 아니었다. 1983년에 3층을 먼저 막아둔 것 같다. 왜 7월 31일에 숫자가 **{{clue:code_sensor_03|03}}**이 됐는지 나도 모른다."*`,
     password: {
       answer: '0217',
-      hint: '새벽 괴방송이 시작되는 시각 (숫자 4자리)',
-      label: '비밀 폴더 암호 (4자리 숫자)',
+      hint: '정파 시각 4자리',
+      label: '비공개 폴더 열람 암호 (4자리 숫자)',
     },
     autoClues: ['code_magnolia_pw'],
   },

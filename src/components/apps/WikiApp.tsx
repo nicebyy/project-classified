@@ -114,7 +114,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
       }
     } else {
       retroAudio.playError()
-      setPwError('암호가 일치하지 않습니다. 힌트를 확인하세요.')
+      setPwError('암호가 일치하지 않습니다. 기록과 봉인 메모를 다시 확인하세요.')
     }
   }
 
@@ -236,7 +236,7 @@ export const WikiApp: React.FC<WikiAppProps> = ({
                 <div className="lock-icon">🔑</div>
                 <h3>제한된 위키 디렉터리</h3>
                 <p>{article.password.label}</p>
-                <p className="lock-hint">힌트: {article.password.hint}</p>
+                <p className="lock-hint">봉인 메모: {article.password.hint}</p>
                 <form className="lock-form" onSubmit={handleUnlockPw}>
                   <input
                     type="text"

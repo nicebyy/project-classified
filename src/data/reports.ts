@@ -49,11 +49,11 @@ export const REPORT_CHAPTERS: ReportChapter[] = [
     title: '제2장: 운암저수지와 사라진 1983년',
     subtitle: '두 번의 기름 유출, 두 번의 은폐',
     objective: '새로 열린 운암저수지·권오성·오병철 자료와 문서함 D-03~D-06을 맞춰보세요.',
-    hint: '문서함 [목련 사업 정산서(D-06)]는 잠겨 있습니다. 암호는 정파(방송 중단) 시각 4자리(0217)입니다.',
+    hint: '문서함 [목련 사업 정산서(D-06)]는 잠겨 있습니다. 새벽 정파 시각을 확인해 보세요.',
     recommendedRefs: [
       { app: 'docs', label: '문서함: D-03 수질 검사표', targetId: 'doc_03' },
       { app: 'docs', label: '문서함: D-05 발파 허가서', targetId: 'doc_05' },
-      { app: 'docs', label: '문서함: D-06 정산서(0217)', targetId: 'doc_06' },
+      { app: 'docs', label: '문서함: D-06 정산서', targetId: 'doc_06' },
       { app: 'community', label: '갤러리: 저수지 기름띠', targetId: 'cm_06' },
       { app: 'wiki', label: '위키: 권오성', targetId: 'person_kwon' },
     ],
@@ -337,7 +337,7 @@ export const INITIAL_MAILS: MailItem[] = [
     unlockChapter: 4,
     isAlert: true,
     body: `박도현이 내려간 다음 날 입구가 용접 봉쇄되었습니다.
-이제 위키의 **[지하 B3 구역]**, **윤서연**, **정해강**, **비밀 폴더 0217**과
+이제 위키의 **[지하 B3 구역]**, **윤서연**, **정해강**, **비공개 목련 폴더**와
 문서함 **D-10·D-11·D-13**이 새로 열렸습니다.`,
   },
   {

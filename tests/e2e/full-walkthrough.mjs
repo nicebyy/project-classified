@@ -353,6 +353,8 @@ async function run() {
         await page.locator('.docs-cat-btn', { hasText: '목련사업' }).click()
         await page.locator('.docs-list-item', { hasText: '내무-83-M01' }).click()
         await page.getByText('폐기보류 문서 — 열람 암호 필요').waitFor()
+        const d06Lock = await page.locator('.docs-viewer .lock-panel').textContent()
+        assert.ok(!d06Lock?.includes('0217'), 'D-06 잠금 화면에 암호 0217이 직접 노출되면 안 됨')
         await page.locator('.docs-viewer .lock-form input').fill('0217')
         await page.locator('.docs-viewer .lock-form button[type="submit"]').click()
         await page.getByText('실제 철거 인원 0명').waitFor()
@@ -405,8 +407,10 @@ async function run() {
       // Ch4 solved -> Ch5 opens: Wiki archive_0217 (password 0217) & b3_record!
       if (ch === 4) {
         await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
-        await page.locator('.wiki-nav-item', { hasText: '비밀 폴더: 0217' }).click()
+        await page.locator('.wiki-nav-item', { hasText: '비공개 목련 폴더' }).click()
         await page.getByText('제한된 위키 디렉터리').waitFor()
+        const lockText = await page.locator('.lock-panel').textContent()
+        assert.ok(!lockText?.includes('0217'), '잠긴 폴더 화면에 암호 0217이 직접 노출되면 안 됨')
         await page.locator('.lock-form input').fill('9999')
         await page.locator('.lock-form button[type="submit"]').click()
         await page.getByText('암호가 일치하지 않습니다').waitFor()
