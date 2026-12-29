@@ -36,6 +36,7 @@ export const ExorcismRitualOverlay: React.FC<ExorcismRitualOverlayProps> = ({
   const [saltPct, setSaltPct] = useState(save.flags.saltCirclePct)
   const [nameInput, setNameInput] = useState('')
   const [wrongAttempts, setWrongAttempts] = useState(0)
+  const [bellPulse, setBellPulse] = useState(0)
 
   const hasSalt = save.inventory.includes('coarse_salt')
   const hasTalismans = save.flags.talismansCrafted
@@ -168,6 +169,7 @@ export const ExorcismRitualOverlay: React.FC<ExorcismRitualOverlayProps> = ({
       return
     }
     const nextBell = bellRung + 1
+    setBellPulse((p) => p + 1)
     ep3Audio.playSpiritBell(nextBell % 2 === 0 ? 0.5 : -0.5, 0.96 + nextBell * 0.04)
 
     if (nextBell >= 3) {
@@ -317,9 +319,17 @@ export const ExorcismRitualOverlay: React.FC<ExorcismRitualOverlayProps> = ({
                 <span key={n}>{n}</span>
               ))}
             </div>
-            <button type="button" className="ep3-bell-action" onClick={ringBellForBatch}>
-              🔔 신령 방울 울리기 ({bellRung} / 3 타)
-            </button>
+            <div className="ep3-bell-wrap">
+              {bellPulse > 0 && <span key={bellPulse} className="ep3-bell-ripple" aria-hidden="true" />}
+              <button
+                key={`bell-${bellPulse}`}
+                type="button"
+                className={`ep3-bell-action ${bellPulse > 0 ? 'ep3-bell-swing' : ''}`}
+                onClick={ringBellForBatch}
+              >
+                🔔 신령 방울 울리기 ({bellRung} / 3 타)
+              </button>
+            </div>
           </div>
         )}
 

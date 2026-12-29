@@ -97,7 +97,30 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
   const [showPause, setShowPause] = useState(false)
   const [showEnding, setShowEnding] = useState<Ep3EndingId | null>(null)
   const [calmness, setCalmness] = useState(0)
-  const [pointer, setPointer] = useState({ x: 0, y: 0 })
+  const pointerRef = useRef({ x: 0, y: 0 })
+  const stageRef = useRef<HTMLDivElement | null>(null)
+
+  // Silky 60fps frame-rate-independent 3D parallax tilt directly on DOM (ZERO React re-renders!)
+  useEffect(() => {
+    if (!save.introSeen || showEnding) return
+    let rafId = 0
+    let last = performance.now()
+    let curX = 0
+    let curY = 0
+    const tick = (now: number) => {
+      rafId = requestAnimationFrame(tick)
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
+      last = now
+      const lerp = 1 - Math.exp(-dt * 5.2)
+      curX += (pointerRef.current.x - curX) * lerp
+      curY += (pointerRef.current.y - curY) * lerp
+      if (stageRef.current) {
+        stageRef.current.style.transform = `perspective(1250px) rotateY(${(curX * 1.9).toFixed(3)}deg) rotateX(${(-curY * 1.25).toFixed(3)}deg) scale(1.055)`
+      }
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [save.introSeen, showEnding])
 
   // Interactive local puzzle states
   const [altarPlaced, setAltarPlaced] = useState<Record<string, Ep3ItemId | ''>>({})
@@ -524,9 +547,8 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
     <div
       className="ep3-root"
       onPointerMove={(e) => {
-        const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
-        const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
-        setPointer({ x: nx, y: ny })
+        pointerRef.current.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
+        pointerRef.current.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
       }}
     >
       {/* Top Bar */}
@@ -566,18 +588,15 @@ export const Ep3Game: React.FC<Ep3GameProps> = ({
       {/* Main 3D Parallax Room Stage + Three.js WebGL Atmosphere */}
       <main className="ep2-viewport ep3-perspective-wrap">
         <div
+          ref={stageRef}
           className={`ep2-stage ep3-stage-3d ${transitioning ? 'is-fade' : ''}`}
-          style={{
-            transform: `perspective(1200px) rotateY(${pointer.x * 2.1}deg) rotateX(${-pointer.y * 1.4}deg) scale(1.02)`,
-          }}
         >
           <img src={room.image} alt={room.name} className="ep2-room-img" draggable={false} />
           <ThreeAtmosphereCanvas
             mood={room.mood}
             calmness={calmness}
             showSealRing={save.currentRoom === 'sanctum'}
-            pointerX={pointer.x}
-            pointerY={pointer.y}
+            pointerRef={pointerRef}
           />
           <div
             className="ep3-impurity-vignette"
