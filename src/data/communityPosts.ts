@@ -131,7 +131,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 915,
     votes: 54,
     isHot: true,
-    minChapter: 2,
+    minChapter: 1,
     image: './images/reservoir_1992.jpg',
     imageCaption: '1992년 7월 15일 운암저수지 제방 가장자리에 번진 검은 유막',
     imageSource: '산악회원B 소장 필름 스캔',
@@ -155,7 +155,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     date: '1999-12-22 10:15',
     views: 688,
     votes: 31,
-    minChapter: 2,
+    minChapter: 1,
     body: `우리 삼촌이 92년 여름에 산길 공사 일당 뛰셨는데,
 당시 군수 **{{clue:mayor_oh|오병철}}**이 산림청 허가도 안 받고 **{{clue:evt_blasting|무허가 발파}}** 강행했다고 함.
 폭약 6번 터뜨린 직후에 장대비 쏟아지면서 지하 암반이 갈라졌다는 얘기까지 들었음.`,
@@ -176,7 +176,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 1120,
     votes: 58,
     isHot: true,
-    minChapter: 2,
+    minChapter: 1,
     image: './images/bunker_door_1983.jpg',
     imageCaption: '서류에는 완전 철거로 적혀 있었지만 실제로는 닫아만 둔 지하 B2 방화문',
     imageSource: '철거 대장 첨부 사본',
@@ -203,7 +203,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 1580,
     votes: 84,
     isHot: true,
-    minChapter: 3,
+    minChapter: 1,
     body: `옛날 녹취록의 7월 14일 숫자 \`0218\`부터 쭉 맞춰보니까 규칙이 딱 나옴.
 정파 때 **{{clue:equip_ups|예비 UPS}}**가 켜지면서
 없앤 줄 알았던 **{{clue:b2_control|지하 B2 제어실}}** 회선이 방송탑이랑 자동으로 연결된 거고,
@@ -228,7 +228,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     date: '1999-12-23 14:50',
     views: 742,
     votes: 41,
-    minChapter: 3,
+    minChapter: 1,
     body: `{{clue:jang_taesik|장태식}} 반장님 옛날 군 통신병 출신이셔서 전파 기계는 눈 감고도 만지시는 분이었음.
 1983년에 권오성 시켜서 지하 2층 문 막은 걸 평생 후회하셨다는데,
 숙직실 사물함에서 나온 편지 보면 7월 14일 밤에 기름 밸브 잠그러 직접 내려가신 거 맞음.`,
@@ -248,7 +248,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     date: '1999-12-24 07:45',
     views: 254,
     votes: 12,
-    minChapter: 3,
+    minChapter: 1,
     body: `괜히 분위기 잡는다고 불 끄고 이어폰 꽂고 있었다가
 알람 소리 크게 울려서 엄마 깨워버림 ㅋㅋ
 근데 다들 유출된 지하 단면 스케치 봄? 지하 2층 밑에 하나 더 있는 것 같던데`,
@@ -270,7 +270,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 2140,
     votes: 112,
     isHot: true,
-    minChapter: 4,
+    minChapter: 1,
     image: './images/yagi_antenna_1992.jpg',
     imageCaption: '실종 당일 능선에 들고 올라간 것으로 보이는 야기 안테나와 휴대용 녹음기',
     imageSource: '한울통신 백업 사진',
@@ -295,7 +295,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 963,
     votes: 62,
     isHot: true,
-    minChapter: 4,
+    minChapter: 1,
     image: './images/vent_shaft_1992.jpg',
     imageCaption: '7월 22일 새벽 급하게 용접 봉쇄된 상부 보수 수직구 뚜껑',
     imageSource: '약초꾼 제보 필름 복원',
@@ -319,7 +319,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     date: '1999-12-25 22:08',
     views: 610,
     votes: 35,
-    minChapter: 4,
+    minChapter: 1,
     body: `한울통신에 남아 있던 3곳 방위 기록 지도 위에 직접 그어보셈.
 1. 운암읍 우체국 옥상 (북서쪽 318°)
 2. 운암저수지 둑 끝 (북쪽 002°)
@@ -344,7 +344,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 1310,
     votes: 76,
     isHot: true,
-    minChapter: 5,
+    minChapter: 1,
     body: `전파 조사관 **{{clue:jeong_haegang|정해강}}** 씨 선배였던 **{{clue:yun_seoyeon|윤서연}}** 아나운서.
 1983년 가을에 **{{clue:equip_ledger|목련 원부}}**를 복사해서 폭로하려 했는데,
 검안서 사망일은 **{{clue:date_1983_11|1983-11-12}}**인데 본인 도장 찍힌 이사 신고가 나흘 뒤인 11월 16일임.
@@ -366,7 +366,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 1890,
     votes: 105,
     isHot: true,
-    minChapter: 5,
+    minChapter: 1,
     image: './images/bunker_blueprint_sketch.jpg',
     imageCaption: '비공식 복원 도면의 최하층 — 도면에서 지워진 지하 B3 구역 (SEALED)',
     imageSource: '1984 메모 복원 사본',
@@ -395,7 +395,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 2450,
     votes: 138,
     isHot: true,
-    minChapter: 6,
+    minChapter: 1,
     body: `방금 **{{clue:date_1999_1230|1999-12-30 02:18}}**에 새로고침했는데 위키 대문 좌표랑 메모가 통째로 **{{clue:evt_wiki_wipe|문서 무단 삭제}}**됨!!
 원래 개설자 **{{clue:seo_minsu|박민수}}** 씨는 줄곧 **{{clue:origin_seoul|서울 영등포}}**(02)에서만 접속했는데,
 방금 지운 계정은 \`guest_033\` — 강원도 운암군 지역번호 **{{clue:code_area_033|033}}**(` + '`033-741`' + `)임.`,
@@ -416,7 +416,7 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     views: 1720,
     votes: 94,
     isHot: true,
-    minChapter: 6,
+    minChapter: 1,
     body: `92년 8월 2일 마지막 **{{clue:evt_y2k_rollover|9초 음성}}**이랑
 군청 철거 공고문이 정확히 **{{clue:date_2000_0101|2000-01-01 02:17}}**를 가리키고 있음.
 괜히 어그로 끌지 말고 마지막 기록까지 다 백업해 둬라. 박민수 씨도 별일 없었으면 좋겠다.`,

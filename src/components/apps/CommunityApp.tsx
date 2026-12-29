@@ -23,7 +23,6 @@ const TAGS: ('전체' | CommunityTag)[] = ['전체', '공지', '제보', '목격
 
 export const CommunityApp: React.FC<CommunityAppProps> = ({
   collectedClues,
-  currentChapter,
   focusPostId,
   readCommunity = [],
   upvotedIds = [],
@@ -43,11 +42,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
   const [commentDraft, setCommentDraft] = useState('')
   const [lightboxOpen, setLightboxOpen] = useState(false)
 
-  const visibleAll = useMemo(
-    () => COMMUNITY_POSTS.filter((p) => (p.minChapter ?? 1) <= currentChapter),
-    [currentChapter]
-  )
-  const hiddenCount = COMMUNITY_POSTS.length - visibleAll.length
+  const visibleAll = COMMUNITY_POSTS
 
   const effectiveSelectedId =
     focusPostId && visibleAll.some((p) => p.id === focusPostId) ? focusPostId : selectedId
@@ -172,7 +167,7 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
           <div>
             <div className="comm-title">운암 미스터리 갤러리</div>
             <div className="comm-sub">
-              http://gall.unam-net.co.kr/mystery · 공개 {visibleAll.length}/{COMMUNITY_POSTS.length}글
+              http://gall.unam-net.co.kr/mystery · 전체 {COMMUNITY_POSTS.length}글
             </div>
           </div>
         </div>
@@ -312,11 +307,6 @@ export const CommunityApp: React.FC<CommunityAppProps> = ({
               </div>
             )}
 
-            {hiddenCount > 0 && (
-              <div className="comm-hidden-note">
-                🔒 아직 작성되지 않은 다음 장 게시글 {hiddenCount}건 (조사 보고서 장 완료 시 순차 공개)
-              </div>
-            )}
           </div>
         ) : (
           <article className="comm-article">
