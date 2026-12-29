@@ -235,10 +235,10 @@ async function run() {
     await page.locator('.msg-bubble-text', { hasText: '운암 위키' }).first().waitFor()
     console.log('✓ Pure BuddyTalk text-only chat UI (no hints) & mouse window resize OK')
 
-    // 2. Wiki (Ch1): Verify progressive gating & zero yellow/green clue highlights!
+    // 2. Wiki (Ch1): Verify progressive gating (4 core + 7 mundane town articles = 11 visible, 15 gated) & zero yellow/green clue highlights!
     await page.locator('.desktop-icon', { hasText: '운암 위키' }).click()
     const ch1WikiCount = await page.locator('.wiki-nav-item').count()
-    assert.equal(ch1WikiCount, 4, `제1장 시작 시 위키는 4개 문서만 보여야 함 (현재 ${ch1WikiCount})`)
+    assert.equal(ch1WikiCount, 11, `제1장 시작 시 위키는 11개 문서(핵심 4 + 일상 7)가 보여야 함 (현재 ${ch1WikiCount})`)
     await page.locator('.wiki-sidebar .locked-batch-note', { hasText: '15건' }).waitFor()
     await page.locator('.wiki-nav-item', { hasText: '시작 벨소리 비교표' }).click()
     assert.equal(await page.locator('.clue-token').count(), 0, '노란/초록 단서 하이라이트(.clue-token)가 전혀 없어야 함')
@@ -254,7 +254,7 @@ async function run() {
     // Opening a second wiki article unlocks Community, BBS, Docs (no clue-click needed)
     await page.locator('.desktop-icon', { hasText: '한울통신' }).waitFor()
     await page.locator('.desktop-icon', { hasText: '문서함' }).waitFor()
-    console.log('✓ Progressive unlock OK: Ch1 wiki shows 4/19 docs, pure prose (0 clue tokens) → BBS & Docs revealed!')
+    console.log('✓ Progressive unlock OK: Ch1 wiki shows 11/26 docs (4 core + 7 noise), pure prose (0 clue tokens) → BBS & Docs revealed!')
 
     // Check Wiki URL brand, main talk + Ch1 Diff spoiler gate!
     await page.locator('.wiki-nav-item', { hasText: '운암 기록보관소' }).first().click()
@@ -266,10 +266,10 @@ async function run() {
     await page.getByText('변경 이력 복원 대기').waitFor()
     console.log('✓ Wiki URL (unam-archive.co.kr) & Ch1 Diff spoiler gate OK!')
 
-    // 2b. Community Gallery (DC/FMK style): all 18 posts unlocked from start, comment search works, upvote & reply work!
+    // 2b. Community Gallery (DC/FMK style): all 28 posts (18 core + 10 noise) unlocked from start, comment search works, upvote & reply work!
     await page.locator('.desktop-icon', { hasText: '운암 갤러리' }).click()
     const ch1CommCount = await page.locator('.comm-row').count()
-    assert.equal(ch1CommCount, 18, `운암 갤러리는 처음부터 18개 글이 모두 열려 있어야 함 (현재 ${ch1CommCount})`)
+    assert.equal(ch1CommCount, 28, `운암 갤러리는 처음부터 28개 글(핵심 18 + 노이즈 10)이 모두 열려 있어야 함 (현재 ${ch1CommCount})`)
     assert.equal(await page.locator('.comm-hidden-note').count(), 0, '갤러리 순차 공개 잠금 안내가 없어야 함')
     // Search a keyword that appears inside a comment ("기름띠" in cm_03 reply!)
     await page.locator('.comm-search-input').fill('기름띠')
@@ -284,7 +284,7 @@ async function run() {
     await page.locator('.comm-cmt-form button[type="submit"]').click()
     await page.locator('.comm-cmt-item', { hasText: '테스트 메모 댓글입니다' }).waitFor()
     await page.locator('.comm-search-form').getByRole('button', { name: '초기화' }).click()
-    console.log('✓ Community Gallery OK: all 18/18 posts unlocked, comment search, upvote & live reply verified!')
+    console.log('✓ Community Gallery OK: all 28/28 posts unlocked (18 core + 10 noise), comment search, upvote & live reply verified!')
 
     // 3. BBS (Ch1): Only 2 posts visible initially, opening unlocks Media app!
     await page.locator('.desktop-icon', { hasText: '한울통신' }).click()
